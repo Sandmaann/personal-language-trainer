@@ -94,7 +94,7 @@ Committed in `.claude/`; local overrides go into `.claude/settings.local.json` a
 
 - `settings.json`
   - allow list: routine commands (npm scripts, read-only and committing git commands, reading issues and pull requests, `gh pr create --draft`).
-  - deny list: `gh pr merge`, `gh pr ready`, pushing to `main`, force pushes, `git reset --hard`, `git commit --no-verify`/`-n`, reading `.env` files.
+  - deny list: `gh pr merge`, `gh pr ready`, pushing to `main`, force pushes (including `--force-with-lease`), `git reset --hard`, `git commit --no-verify`/`-n`, reading `.env` files.
   - Anything else prompts.
 - `hooks/format.mjs`: PostToolUse hook that formats files edited by Claude with the Prettier Node API. It skips files outside the project and in `.prettierignore`, and always exits 0. Covered by `tooling/format-hook.test.ts`.
 - `skills/plan-story`, `skills/draft-pr`: the workflow above.

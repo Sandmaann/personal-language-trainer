@@ -31,16 +31,17 @@ describe('commitlint configuration', () => {
   });
 
   it.each([
-    ['a missing type', 'add reveal stages'],
-    ['an unknown type', 'feature: add reveal stages'],
-    ['the revert type', 'revert: add reveal stages'],
-    ['a header longer than 72 characters', `chore: ${'x'.repeat(66)}`],
-    ['an upper-case subject', 'feat: Add reveal stages'],
-    ['a trailing period', 'feat: add reveal stages.'],
-  ])('rejects %s', (_case, header) => {
-    const { exitCode } = lint(`${header}\n\n${trailer}`);
+    ['a missing type', 'add reveal stages', 'type-empty'],
+    ['an unknown type', 'feature: add reveal stages', 'type-enum'],
+    ['the revert type', 'revert: add reveal stages', 'type-enum'],
+    ['a header longer than 72 characters', `chore: ${'x'.repeat(66)}`, 'header-max-length'],
+    ['an upper-case subject', 'feat: Add reveal stages', 'subject-case'],
+    ['a trailing period', 'feat: add reveal stages.', 'subject-full-stop'],
+  ])('rejects %s', (_case, header, rule) => {
+    const { exitCode, output } = lint(`${header}\n\n${trailer}`);
 
-    expect(exitCode).not.toBe(0);
+    expect(output).toContain(`[${rule}]`);
+    expect(exitCode).toBe(1);
   });
 
   it('warns but does not fail when the issue reference is missing', () => {
