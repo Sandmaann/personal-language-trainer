@@ -18,5 +18,5 @@
     "moduleDetection": "force",
     "skipLibCheck": true
   },
-  "include": ["app/src"]
+  "include": ["app/src", "tooling/vitest.setup.ts"]
 }
