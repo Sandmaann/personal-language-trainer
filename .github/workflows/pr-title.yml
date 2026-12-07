@@ -1,0 +1,34 @@
+name: PR title
+
+# With squash merge, the pull request title becomes the commit on main, so it follows the
+# same Conventional Commit rules as local commits (commitlint.config.js).
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-title-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # The job name "pr-title" is used as a required status check in the main ruleset; do not rename it.
+  # No `if:` to skip body-only edits: a skipped required check counts as passed.
+  pr-title:
+    name: pr-title
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # The title goes through env, never interpolated into the script (script injection).
+      - name: Check title with commitlint
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | npx commitlint
