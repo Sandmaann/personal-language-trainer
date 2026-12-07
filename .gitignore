@@ -29,3 +29,10 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Local Claude Code files
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Temporary files written by tooling tests
+.tmp/
