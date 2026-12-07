@@ -108,6 +108,12 @@ Agreed in the plan:
 - S0.1: `npm run check` = typecheck + lint + Prettier check + tests with coverage; CI job `check` also runs `npm run build`.
 - S0.1: TypeScript pinned to `~6.0` because typescript-eslint supports only `<6.1`; Node.js 26 LTS via `.nvmrc`.
 - S0.1: `main.tsx` only renders the app; the context provider arrives with the first use cases (S0.3).
+- S0.8: `git push` to feature branches is not on the Claude Code allow list and stays prompted.
+- S0.8: Deny rules are pattern-based and a safety net only; the `main` ruleset is the real protection. The `--no-verify` rules can be bypassed (`-anm`, `HUSKY=0`, `core.hooksPath`).
+- S0.8: Commit header (type, scope and summary) at most 72 characters; commit subject case follows the `config-conventional` default (no upper-case start).
+- S0.8: Missing issue reference in a commit is a commitlint warning, not an error.
+- S0.8: The commitlint test runs the commitlint binary; `@commitlint/lint` and `@commitlint/load` are not direct dependencies.
+- S0.8: The PR title check in CI is a separate story (#39).
 
 Found during the work:
 
@@ -118,6 +124,9 @@ Found during the work:
 - S0.1: `domain` is type-checked with its own `tsconfig.domain.json` without DOM lib and ambient types (review follow-up, agreed with the maintainer).
 - S0.1: Test files in `application` and `ui` may import `app/src/adapters/in-memory/**`; the folder name is fixed here and can be adjusted in S0.3.
 - S0.1: Current versions at planning time: React Router 8.5, Dexie 4.4, ts-fsrs 6.0, zod 4.6, Node.js 26 LTS.
+- S0.8: The format hook honours only `.prettierignore`, not `.gitignore`, so it can format gitignored files Claude edits (e.g. `CLAUDE.local.md`, test files in `.tmp/`).
+- S0.8: Tooling tests that spawn processes run in the Vitest `node` environment (`// @vitest-environment node`); the default stays jsdom.
+- S0.8: Deny rules were verified manually with harmless variants (`gh pr merge 99999`, `git push origin main --dry-run`, `git reset --hard` with an invalid option, reading `.env`).
 
 ## To agree on in the plan
 
