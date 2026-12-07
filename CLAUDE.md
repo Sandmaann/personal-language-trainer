@@ -1,0 +1,105 @@
+# Personal Language Trainer
+
+A local-first learning app: learners build their own study material from courses, worksheets and the sentences they actually want to say, then review it with spaced repetition and targeted exercises. Japanese is the first language module.
+
+## Read first (on demand, not all at once)
+
+- `docs/SPEC.md` holds all decisions and their rationale. It is **binding** and wins on any conflict, including with this file.
+- The current milestone in `docs/milestones/` defines scope, out of scope, acceptance criteria, assumptions and open points. Progress and status are tracked in GitHub (milestones and issues), not in the documents.
+- The GitHub issue you are working on holds the story and its acceptance criteria.
+- `docs/exercise-format.md` (created in milestone 5) is the single source for the exercise format. Link to it, do not copy it.
+- `docs/developers.md` describes code structure and local development (created in milestone 1).
+
+## Language
+
+- Code, comments, commit messages, pull requests and documentation: **English**.
+- UI: German and English via i18n files, English as fallback. Never hard-code UI text.
+- Japanese text in the UI is marked with `lang="ja"`.
+
+## Communication style
+
+- Chat: short and precise, no filler. Details only on request.
+- Developer documentation: short and precise. Explain decisions, not the obvious.
+- Commit messages and pull requests: concrete and factual. No marketing language, no generic phrases ("This PR introduces a comprehensive…").
+- UI text: short, friendly, never blaming. No guilt messages ("streak lost"), no alarm colours for backlog.
+
+## Tech stack (fixed, do not change without asking)
+
+- TypeScript (strict), React, Vite, PWA via the Vite PWA plugin
+- Routing: React Router (SPA mode, no SSR)
+- Local storage: Dexie (IndexedDB), only behind repository interfaces
+- Scheduling: ts-fsrs
+- Validation: zod (imports, AI responses, URL parameters, use-case input/output)
+- Tests: Vitest + Testing Library; StrykerJS for mutation testing (from milestone 2); Playwright later
+- Lint/format: ESLint + Prettier
+- Package manager: npm, Node.js current LTS
+- Later (not before the server milestone): Python, FastAPI, Pydantic, PostgreSQL
+
+## Commands
+
+To be finalised in milestone 1 and kept up to date here.
+
+```
+npm run dev            # start the app locally
+npm run check          # typecheck + lint + unit tests (must pass before every commit)
+npm run test           # unit and component tests
+npm run test:mutation  # mutation tests for domain and application (from milestone 2)
+npm run build          # production build
+```
+
+## Architecture rules
+
+- **Layers, dependencies point inward only:** `ui → application → domain`. Adapters implement ports defined in `application`.
+- **Domain** is plain TypeScript: no React, no Dexie, no browser APIs. All business rules live here (cards, scheduling, learning rhythm, furigana, validation).
+- **Use cases** are the app's API: serialisable input and output defined with zod, no React types and no functions inside. They receive their dependencies as arguments.
+- **Dependency injection by hand:** wire adapters into use cases in one place (`main.tsx`, composition root) and pass them to React via context. No DI container.
+- **Data access:** one small repository interface per aggregate (entries, cards, review log, categories, settings), with only the methods actually needed. Two implementations: Dexie and in-memory (tests). No generic repository, no mapping layers without need.
+- **Dexie never in components.** Repositories expose change subscriptions; small hooks turn them into React state.
+- **UI components** render and emit events only. Base components (button, dialog, `FuriganaText` …) and feature components (card, multiple-choice task …) contain no data access and no business logic.
+- **Review log is append-only.** Card state is a derived cache and must be rebuildable from the log. Statistics are always computed from raw events, never stored.
+- **Language specifics** live in `modules/<lang>/` as configuration; code extensions for a language stay inside that module.
+- **Offline first:** no network access at runtime except for a feature the user explicitly triggers (AI, later sync). No CDNs, no external fonts, no telemetry.
+- **Untrusted content** (imports, AI responses) is validated with zod, size-limited and rendered as text only. Never render HTML from data.
+- **Stable IDs:** UUIDs, never reused or changed. Imports match by ID.
+
+## Working method
+
+- Before implementing a milestone or a larger story: read the SPEC section and the milestone, **present a plan and wait for approval**.
+- **Ask when something is unclear instead of guessing.** Record assumptions under "Assumptions" in the milestone document.
+- Implement only the scope of the current issue or milestone. No extras, no unrelated refactoring.
+- Work in small, reviewable steps: one commit per step, `npm run check` green before every commit.
+- Ship tests with the code. Acceptance criteria become automated tests where sensible.
+- If the implementation would deviate from the SPEC, report it and wait for a decision. **Never edit the SPEC on your own.**
+- At the end of a story: update docs touched by the change, open the pull request as a draft and summarise what the user should test.
+
+## Git, commits and pull requests
+
+- Feature branches only (`<issue-number>-<short-name>`, e.g. `12-furigana-component`). **Never commit or push to `main`.**
+- Conventional Commits in English: `<type>(<scope>): <summary>`, imperative, lower case, no trailing period, at most 72 characters. Types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `build`, `ci`, `perf`, `style`.
+- Body only when the reason is not obvious: explain why, reference SPEC sections where relevant.
+- Footer: `Refs #<issue>`; every commit made with Claude Code ends with the `Co-Authored-By: Claude …` trailer. Do not remove it.
+- Pull requests: create as **draft** with `gh pr create --draft`, fill `.github/pull_request_template.md`, title = Conventional Commit line, link the issue with `Closes #<issue>`. Keep the "Generated with Claude Code" note.
+- **Never merge.** The user reviews, completes the pull request and squash-merges.
+
+## Forbidden
+
+- Deleting, skipping, commenting out or weakening tests to make them pass.
+- Adding dependencies, frameworks or UI libraries without asking.
+- Reading or writing files outside the repository.
+- Committing content we are not allowed to distribute: copyrighted or unsuitably licensed learning material, third-party decks, worksheets or media. Freely licensed data only with source and licence (`data/`, `testdata/`).
+- Committing personal data (real study data, profiles, exports) or secrets (API keys, tokens).
+- Network access at runtime except for user-triggered features; sending profile or personal data to an AI provider.
+- Rendering HTML from imported or AI-generated content.
+- Accessing Dexie (or any storage) directly from UI components.
+- Editing `docs/SPEC.md` without an explicit decision by the user.
+- Merging pull requests or rewriting published history on `main`.
+
+## Code style
+
+- TypeScript strict; no `any` unless justified in a comment.
+- Readability over cleverness: clear names, small functions and components, early returns.
+- No dead code, no commented-out code, no TODOs without an issue reference.
+- Comments explain why, not what.
+- Pure functions in the domain wherever possible; side effects at the edges.
+- Errors: expected failures (invalid import line, invalid AI response) are values, not exceptions; show them to the user with a clear reason.
+- Prettier and ESLint decide formatting; do not argue with them in code.
