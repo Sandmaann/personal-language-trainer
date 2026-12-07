@@ -1,0 +1,12 @@
+# Architecture decision records
+
+Short records of significant decisions: architecture, data model, libraries, and trade-offs that are hard to reverse. Routine choices do not need one.
+
+- File name: `NNNN-short-title.md`, numbered in order, never renumbered.
+- Content: context, decision, consequences; about half a page. Start from [`0000-template.md`](0000-template.md).
+- An ADR is proposed in a pull request and committed after the maintainer approves it. If it changes a rule, the maintainer updates `docs/SPEC.md`.
+- Accepted ADRs are not rewritten. A later decision gets a new ADR that supersedes the old one; the old one is marked "Superseded by NNNN".
+
+| ADR                                               | Title                                 | Status   |
+| ------------------------------------------------- | ------------------------------------- | -------- |
+| [0001](0001-single-package-at-repository-root.md) | Single package at the repository root | Accepted |

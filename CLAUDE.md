@@ -38,14 +38,20 @@ A local-first learning app: learners build their own study material from courses
 
 ## Commands
 
-To be finalised in milestone 1 and kept up to date here.
+Requires Node.js 26 LTS (`.nvmrc`). Details in `docs/developers.md`.
 
 ```
-npm run dev            # start the app locally
-npm run check          # typecheck + lint + unit tests (must pass before every commit)
+npm run dev            # start the app locally (Vite dev server)
+npm run check          # typecheck + lint + format check + tests with coverage (must pass before every commit; CI runs the same)
 npm run test           # unit and component tests
+npm run test:watch     # tests in watch mode
+npm run test:coverage  # tests with coverage thresholds for domain and application
+npm run lint           # ESLint, including layer boundaries
+npm run format         # format all files with Prettier
+npm run typecheck      # TypeScript only
 npm run test:mutation  # mutation tests for domain and application (from milestone 2)
-npm run build          # production build
+npm run build          # production build into dist/
+npm run preview        # serve the production build locally
 ```
 
 ## Architecture rules
