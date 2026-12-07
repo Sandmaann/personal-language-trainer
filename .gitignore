@@ -8,6 +8,10 @@ coverage/
 local-data/
 exports/
 *.backup.json
+*.apkg
+*.colpkg
+*.sqlite
+*.db
 
 # Secrets and keys
 .env

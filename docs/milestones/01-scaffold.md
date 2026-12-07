@@ -106,7 +106,7 @@ Agreed in the plan:
 - S0.1: Coverage threshold 90 % (lines, branches, functions, statements) for `domain` and `application`, reported as text in the CI log.
 - S0.1: Secret scanning via GitHub native secret scanning and push protection, enabled by the maintainer; no extra CI job.
 - S0.1: `npm run check` = typecheck + lint + Prettier check + tests with coverage; CI job `check` also runs `npm run build`.
-- S0.1: TypeScript pinned to 6.0.x because typescript-eslint does not support 7.x yet; Node.js 26 LTS via `.nvmrc`.
+- S0.1: TypeScript pinned to `~6.0` because typescript-eslint supports only `<6.1`; Node.js 26 LTS via `.nvmrc`.
 - S0.1: `main.tsx` only renders the app; the context provider arrives with the first use cases (S0.3).
 
 Found during the work:
@@ -119,8 +119,8 @@ Found during the work:
 
 ## To agree on in the plan
 
-- Whether `package.json` lives in `app/` or at the repository root (single package either way).
-- How the dependency rule is enforced (ESLint import rules vs. TypeScript project references).
-- Exact coverage threshold and how it is reported.
-- Static host for phone testing over HTTPS.
-- Current versions of React Router, Dexie, ts-fsrs and Node.js LTS.
+- ~~Whether `package.json` lives in `app/` or at the repository root~~: settled in S0.1, see Assumptions.
+- ~~How the dependency rule is enforced~~: settled in S0.1, see Assumptions.
+- ~~Exact coverage threshold and how it is reported~~: settled in S0.1, see Assumptions.
+- Static host for phone testing over HTTPS (S0.2).
+- ~~Current versions of React Router, Dexie, ts-fsrs and Node.js LTS~~: recorded in S0.1, see Assumptions.

@@ -6,7 +6,8 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
-const reactPackages = ['react', 'react/**', 'react-dom', 'react-dom/**'];
+// React itself and React-bound packages such as react-router or react-i18next.
+const reactPackages = ['react', 'react/**', 'react-*', 'react-*/**', '@testing-library/react'];
 
 export default defineConfig([
   globalIgnores(['dist', 'coverage', 'tooling/fixtures']),

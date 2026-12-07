@@ -48,6 +48,7 @@ npm run test:watch     # tests in watch mode
 npm run test:coverage  # tests with coverage thresholds for domain and application
 npm run lint           # ESLint, including layer boundaries
 npm run format         # format all files with Prettier
+npm run format:check   # check formatting only
 npm run typecheck      # TypeScript only
 npm run test:mutation  # mutation tests for domain and application (from milestone 2)
 npm run build          # production build into dist/

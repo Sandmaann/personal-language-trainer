@@ -51,7 +51,7 @@ Dependencies point inward only. `eslint-plugin-boundaries` enforces this in `esl
 | `ui`          | `ui`, `application`, `domain`       |
 | `main.tsx`    | all layers                          |
 
-Also: no `react`/`react-dom` in `domain` and `application`, and `dexie` only in `adapters`. Imports that resolve to no layer are rejected too. `tooling/eslint-rules.test.ts` covers the rule with fixture files in `tooling/fixtures/`. When you change the rule, update the tests.
+Also: no React or React-bound packages (`react*`) in `domain` and `application`, and `dexie` only in `adapters`. Imports that resolve to no layer are rejected too, and so are imports from new files directly under `app/src/` other than `main.tsx`. Code under `modules/` therefore needs its own element type and policy before the app imports it. `tooling/eslint-rules.test.ts` covers the rule with fixture files in `tooling/fixtures/`. When you change the rule, update the tests.
 
 ## Testing
 

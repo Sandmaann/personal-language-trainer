@@ -47,6 +47,7 @@ describe('layer boundaries', () => {
     ['adapters', 'ui', 'app/src/adapters/probe.ts', '../ui/view'],
     ['domain', 'react', 'app/src/domain/probe.ts', 'react'],
     ['application', 'react-dom', 'app/src/application/probe.ts', 'react-dom/client'],
+    ['domain', 'react-router', 'app/src/domain/probe.ts', 'react-router'],
     ['ui', 'dexie', 'app/src/ui/probe.ts', 'dexie'],
   ])('rejects %s importing %s', async (_from, _to, filePath, source) => {
     expect(await lint(filePath, `import '${source}';\n`)).toEqual(['boundaries/dependencies']);
