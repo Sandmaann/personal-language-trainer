@@ -68,7 +68,7 @@ A personal language learning app that complements an existing course, tutoring o
 - **Storage:** Dexie (IndexedDB) behind repositories; an in-memory implementation is used in tests and proves replaceability. Components never touch Dexie; repositories expose change subscriptions consumed by small hooks.
 - **Routing:** React Router in SPA mode. URL parameters validated with zod.
 - **Language modules:** `modules/<lang>/` as JSON (card types, reveal stages, system categories, AI rules, prompt templates); language-specific code stays inside the module.
-- **Repository layout:** single app package in `app/`; `server/` added with the server milestone. No monorepo tooling before then. **(draft, confirm in M1)**
+- **Repository layout:** single npm package at the repository root (tooling, configs, git hooks); app sources in `app/`, language modules in `modules/`, test data in `testdata/`; `server/` added with the server milestone. No monorepo tooling before then. See ADR 0001.
 - **Server (later, not in the MVP):** Python, FastAPI, Pydantic, PostgreSQL. Same layering (endpoints → services → domain; adapters for database, AI providers, Japanese analysis). Real endpoints only for what needs a server: AI gateway, Japanese analysis, document scanning, sync, Anki review-history import. OpenAPI → generated TypeScript types.
 
 ## 6. Data model (overview)
@@ -165,7 +165,7 @@ Shortcuts are visible in the UI; every action is also reachable by touch.
 ## 13. Quality and process
 
 - **Tests:** domain and use cases with Vitest (use cases against in-memory adapters); component tests for important building blocks; Playwright for end-to-end flows later. Acceptance criteria become automated tests where sensible.
-- **Coverage:** threshold enforced in CI for `domain` and `application` (≥ 90 %). **(draft, confirm in M1)** No blanket quota for the UI.
+- **Coverage:** threshold enforced in CI for `domain` and `application` (≥ 90 %). No blanket quota for the UI.
 - **Mutation testing:** StrykerJS with the Vitest runner on `domain` and `application` from milestone 2. Run locally and incrementally in CI for changed files; mutation score target 70–80 %, reported first, enforced later. **(draft, confirm in M2)** ESLint rule against tests without assertions from milestone 1.
 - **CI (GitHub Actions):** typecheck, lint, tests and coverage on every push and pull request; secret scanning.
 - **Git:** feature branches, protected `main`, pull requests with green CI, squash merge by the maintainer only.
