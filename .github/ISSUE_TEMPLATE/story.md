@@ -1,8 +1,8 @@
 ---
 name: Story
 about: A user story with acceptance criteria
-title: "S<id> <short title>"
-labels: ["story"]
+title: 'S<id> <short title>'
+labels: ['story']
 ---
 
 ## Story

@@ -17,22 +17,26 @@ The app is usable every day: start a session with due and new cards, create and 
 ## Scope
 
 ### Study session
+
 - Due reviews first, then new cards (new cards per study day in settings).
 - "Again" cards return in the same session; sibling cards not on the same day.
 - End at any time without losing progress; short summary (count, success rate).
 
 ### Entries
+
 - Forms per entry type with fields from the language module, live furigana preview.
 - Duplicate warning (same word and reading) with a link to the existing entry.
 - Edit all fields, also directly from the learning view; card progress is kept.
 - Delete only after confirmation; log events are kept. "Suspend" as an alternative to deleting.
 
 ### Categories
+
 - Category picker with search; create `Group: value` or `value` inline.
 - Management page: rename, merge, delete (with count of affected entries); system categories can be hidden but not deleted.
 - System categories translated; own categories as entered.
 
 ### Start page
+
 - Due cards, new cards today, done today; large "start learning" button; shortcut "add own sentence".
 - Placeholder for learning-rhythm progress (filled in milestone 6).
 
@@ -55,9 +59,11 @@ The app is usable every day: start a session with due and new cards, create and 
 ## Assumptions
 
 Agreed in the plan:
+
 - (filled in during planning)
 
 Found during the work:
+
 - (filled in during implementation)
 
 ## To agree on in the plan

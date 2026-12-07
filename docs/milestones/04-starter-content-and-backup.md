@@ -18,26 +18,32 @@ The learner does not start from zero: a short profile, JLPT N5/N4 lists from fre
 ## Scope
 
 ### Profile
+
 - First-start wizard: source and target language (MVP: de→ja), self-declared level, situations, course or textbook, goal, learning rhythm (or none). Skippable with defaults.
 - Profile data stays local.
 
 ### JLPT lists
+
 - Reproducible build script creating the N5/N4 lists from freely licensed sources (Waller lists, JMdict); output in `data/` with licence and attribution; documented in `docs/data-sources.md`.
 - Import with word, reading (furigana notation), German meaning, level, part of speech; duplicates skipped; invalid lines listed with reason.
 - System category `Level: N5` / `Level: N4` assigned automatically.
 
 ### Known / learn
+
 - Choose per import: all known, all to learn, or per entry; known entries scheduled with a long interval; changeable later.
 
 ### Anki notes
+
 - Text export (TSV): column mapping saved as a template; preview with new / present / invalid.
 - Anki tags become categories (`A::B` → group `A`, value `B`; deeper levels joined as `B › C`).
 - Anki reading notation converted where unambiguous, otherwise marked; HTML in fields shown as text or stripped.
 
 ### Shared import preview
+
 - Reusable preview component ("extract" principle) with "categories for all" and per entry.
 
 ### Backup
+
 - Export of all data (profile, entries, cards, categories, log, settings, schema version) as one file.
 - Import into an empty app restores everything; import into a filled app matches by UUID and asks on conflicts.
 
@@ -61,9 +67,11 @@ The learner does not start from zero: a short profile, JLPT N5/N4 lists from fre
 ## Assumptions
 
 Agreed in the plan:
+
 - (filled in during planning)
 
 Found during the work:
+
 - (filled in during implementation)
 
 ## To agree on in the plan

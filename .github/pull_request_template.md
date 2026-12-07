@@ -4,6 +4,12 @@
 
 Closes #
 
+## Acceptance criteria
+
+<!-- Copy the acceptance criteria from the issue, one checkbox each, and name the test or check that covers it. Delete this section if the pull request has no story. -->
+
+- [ ] <criterion>: covered by <test or manual check>
+
 ## Changes
 
 -
@@ -22,7 +28,6 @@ Closes #
 
 ## Checklist
 
-- [ ] Acceptance criteria covered by tests
 - [ ] `npm run check` green
 - [ ] Works offline, checked on phone and desktop
 - [ ] Keyboard and light/dark checked, no hard-coded UI text
