@@ -77,7 +77,7 @@ One GitHub issue per story, one branch per issue (`<issue-number>-<short-name>`)
 
 ## Commits
 
-Conventional Commits: `<type>(<scope>): <summary>`, header (the whole first line) at most 72 characters. Allowed types are listed in `commitlint.config.js`. Footer `Refs #<issue>`; a missing reference is a warning, not an error. With a squash merge, the pull request title becomes the commit on `main`, so it follows the same format.
+Conventional Commits: `<type>(<scope>): <summary>`, header (the whole first line) at most 72 characters. Allowed types are listed in `commitlint.config.js`. Footer `Refs #<issue>`; a missing reference is a warning, not an error. With a squash merge, the pull request title becomes the commit on `main`, so it follows the same format; the CI job `pr-title` checks it.
 
 ## Git hooks
 
@@ -111,6 +111,8 @@ Deny rules match command patterns. They are a safety net, not a guarantee:
 
 `.github/workflows/ci.yml` runs on every push and pull request: `npm ci`, `npm run check`, `npm run build`. The job is named **`check`**. Do not rename it, because the `main` ruleset requires it.
 
+`.github/workflows/pr-title.yml` checks the pull request title with commitlint whenever a pull request is opened, edited, updated or reopened. The job is named **`pr-title`**. It runs in its own workflow so that a title edit does not rerun the full check. The title is passed through `env:` and never interpolated into the script, so a crafted title cannot run shell code. The job has no `if:` to skip body-only edits, because a skipped required check counts as passed.
+
 ## Repository settings (maintainer)
 
 Agents do not change repository settings. They only remind the maintainer.
@@ -131,7 +133,7 @@ Settings → Rules → Rulesets → New branch ruleset, target the default branc
 - Require linear history.
 - Require a pull request before merging; allowed merge method: squash.
 - Block force pushes.
-- Require status checks to pass: add **`check`** after the first green CI run (GitHub lists only checks that have run). Also turn on "Require branches to be up to date before merging".
+- Require status checks to pass: add **`check`** and **`pr-title`** after their first run (GitHub lists only checks that have run). Also turn on "Require branches to be up to date before merging".
 
 After that, a pull request with failing CI cannot be merged.
 
