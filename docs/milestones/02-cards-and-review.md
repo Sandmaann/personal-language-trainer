@@ -1,0 +1,71 @@
+# Milestone 2: Cards and review
+
+Read `CLAUDE.md` and `docs/SPEC.md` sections 6, 7, 8 and 9 before planning. Status is tracked in the GitHub milestone `M2 Cards and review`.
+
+## Goal
+
+The first learnable cards: Japanese card types from the language module, furigana rendering, reveal stages and self-rating scheduled with FSRS, verified by unit, component and mutation tests.
+
+## Stories (one GitHub issue each)
+
+- S3.1 Japanese language module with card types
+- S3.2 Furigana display
+- S3.3 Learning a card with reveal stages
+- S3.4 Rating and scheduling a card (FSRS)
+
+## Scope
+
+### Language module
+- `modules/ja/` defines card types with fields and reveal stages: vocabulary JP→DE, vocabulary DE→JP, sentence JP→DE, kanji.
+- Creating an entry creates all configured cards.
+- The module provides the system categories (levels N5–N1, parts of speech).
+- The core contains no Japanese-specific logic.
+
+### Furigana
+- Parser ported from [jlpt-prep](https://github.com/djlauk/jlpt-prep) with its tests and copyright notice (MIT).
+- `FuriganaText` component rendering `<ruby>` via React elements; show/hide; invalid notation shown as text.
+
+### Learning a card
+- Stage 0 shows the question; "help" reveals the next stage, "flip" jumps to the answer.
+- Number of used help stages is recorded.
+- Keyboard: Space = next stage, Enter = flip.
+
+### Rating and scheduling
+- Again · Hard · Good · Easy (1–4), "don't know" (0) stored separately.
+- Help used → at most Hard.
+- ts-fsrs computes the next due date; each rating appends a log event (time, rating, stages used, answer duration).
+- Card state can be rebuilt completely from the log.
+
+### Quality
+- StrykerJS with the Vitest runner on `domain` and `application`; `npm run test:mutation`; incremental run in CI for changed files.
+
+## Out of scope
+
+- Study session with queues (milestone 3).
+- Entry forms and editing (milestone 3).
+- Multiple choice (milestone 5).
+- Test data beyond a small, self-made set in `testdata/`.
+
+## Acceptance criteria
+
+- Creating a vocabulary entry produces two cards, a kanji entry one card, as configured in the module.
+- Furigana parser tests from jlpt-prep pass; invalid notation never throws.
+- Reveal stages follow the card type; help and flip work by keyboard and touch.
+- After using help, Good and Easy are not selectable.
+- A rating schedules the card via ts-fsrs and appends exactly one log event.
+- Rebuilding card state from the log yields the stored state (test).
+- `npm run test:mutation` runs; the mutation score for `domain` is reported.
+
+## Assumptions
+
+Agreed in the plan:
+- (filled in during planning)
+
+Found during the work:
+- (filled in during implementation)
+
+## To agree on in the plan
+
+- Shape of the language module JSON and how module code extensions are registered.
+- FSRS parameters (defaults vs. configurable) and desired retention.
+- Mutation score target and whether CI reports or enforces it.
