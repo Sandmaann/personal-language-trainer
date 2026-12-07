@@ -9,6 +9,7 @@ A local-first learning app: learners build their own study material from courses
 - The GitHub issue you are working on holds the story and its acceptance criteria.
 - `docs/exercise-format.md` (created in milestone 5) is the single source for the exercise format. Link to it, do not copy it.
 - `docs/developers.md` describes code structure and local development (created in milestone 1).
+- `docs/adr/` holds architecture decision records for significant decisions.
 
 ## Language
 
@@ -31,7 +32,7 @@ A local-first learning app: learners build their own study material from courses
 - Scheduling: ts-fsrs
 - Validation: zod (imports, AI responses, URL parameters, use-case input/output)
 - Tests: Vitest + Testing Library; StrykerJS for mutation testing (from milestone 2); Playwright later
-- Lint/format: ESLint + Prettier
+- Lint/format: ESLint + Prettier; git hooks with husky, lint-staged and commitlint
 - Package manager: npm, Node.js current LTS
 - Later (not before the server milestone): Python, FastAPI, Pydantic, PostgreSQL
 
@@ -65,12 +66,21 @@ npm run build          # production build
 ## Working method
 
 - Before implementing a milestone or a larger story: read the SPEC section and the milestone, **present a plan and wait for approval**.
+- Story workflow: `/plan-story <issue>` → implement on the feature branch → `/draft-pr <issue>` (includes a run of the `reviewer` subagent).
 - **Ask when something is unclear instead of guessing.** Record assumptions under "Assumptions" in the milestone document.
 - Implement only the scope of the current issue or milestone. No extras, no unrelated refactoring.
 - Work in small, reviewable steps: one commit per step, `npm run check` green before every commit.
 - Ship tests with the code. Acceptance criteria become automated tests where sensible.
 - If the implementation would deviate from the SPEC, report it and wait for a decision. **Never edit the SPEC on your own.**
 - At the end of a story: update docs touched by the change, open the pull request as a draft and summarise what the user should test.
+
+## Plans, decisions and other artefacts
+
+- **Approved plan:** post it as a comment on the GitHub issue (`gh issue comment <number> --body-file …`). Do not commit plan files.
+- **Assumptions:** record what was agreed in the plan and what was found during the work under "Assumptions" in the milestone document.
+- **Significant decisions** (architecture, data model, libraries, trade-offs that are hard to reverse): propose a short ADR in `docs/adr/NNNN-title.md` (context, decision, consequences; half a page). The user approves it before it is committed. If it changes a rule, the SPEC is updated by the user's decision.
+- **Pull request description:** summary, changes, decisions and how to test, as in the template.
+- **Never commit** plans, notes, scratch files, chat transcripts, generated reports or local Claude Code files (`CLAUDE.local.md`, `.claude/settings.local.json`).
 
 ## Git, commits and pull requests
 

@@ -14,6 +14,7 @@ A runnable, installable, empty app with tests, quality gates and the architectur
 - S0.4 Multilingual UI (i18n)
 - S0.5 Design foundations
 - S0.6 Privacy foundations
+- S0.8 Claude Code project configuration
 
 ## Scope
 
@@ -21,8 +22,10 @@ A runnable, installable, empty app with tests, quality gates and the architectur
 - Folder layout as in SPEC section 5 (`app/`, `modules/`, `docs/`, `testdata/`, `.github/`).
 - TypeScript strict, ESLint + Prettier, Vitest + Testing Library, ESLint rule against tests without assertions.
 - npm scripts `dev`, `check`, `test`, `build`; documented in `CLAUDE.md`.
-- CI on every push and pull request: typecheck, lint, tests with coverage threshold for `domain` and `application`; secret scanning.
-- `.gitignore` excludes local data, exports and key files.
+- CI on every push and pull request: typecheck, lint, tests with coverage threshold for `domain` and `application`; secret scanning. The CI job has a stable name (e.g. `check`) so it can be used as a required status check.
+- Branch protection documented in `docs/developers.md`: ruleset for `main` (pull request required, squash only, linear history, no force pushes, no deletion) and repository merge settings. After the first successful CI run, the maintainer adds the CI job as a required status check. Agents prepare the instructions and remind the maintainer; they do not change repository settings.
+- `.gitignore` excludes local data, exports, key files and local Claude Code files (`CLAUDE.local.md`, `.claude/settings.local.json`).
+- `docs/adr/` with a short README and ADR template.
 - Issue template for stories and pull request template.
 - `LICENSE` (AGPL-3.0), `README.md` skeleton, `docs/developers.md`.
 
@@ -50,6 +53,12 @@ A runnable, installable, empty app with tests, quality gates and the architectur
 - Base components: button, input, dialog, list; visible focus, ARIA roles.
 - Settings pages "Privacy" and "Sources & licences" (initial content).
 
+### Claude Code and git hooks
+- `.claude/settings.json`: allow list for routine commands, deny list (merge, push to `main`, force push, hard reset, reading `.env`), PostToolUse hook formatting edited files with Prettier via `.claude/hooks/format.mjs`.
+- Skills `/plan-story` and `/draft-pr` and the read-only `reviewer` subagent (drafts provided; adapt to the final npm scripts and verify).
+- Git hooks with husky: lint-staged (format and lint staged files) on pre-commit, commitlint (Conventional Commits) on commit-msg.
+- `docs/developers.md` explains the workflow: `/plan-story <issue>` → implementation → `/draft-pr <issue>` → review and squash merge by the maintainer.
+
 ### Privacy
 - No external scripts, CDNs or fonts; Content Security Policy restricting connections to the app's own origin.
 - No tracking or analytics libraries.
@@ -66,6 +75,7 @@ A runnable, installable, empty app with tests, quality gates and the architectur
 
 - `npm install` and `npm run dev` start the app locally.
 - `npm run check` runs typecheck, lint and tests; all green; CI runs the same on every push and pull request.
+- The CI job is a required status check in the `main` ruleset; a pull request with failing CI cannot be merged.
 - A test that has no assertion fails the lint step.
 - An import from `ui` into `adapters/dexie` (or from `domain` into React) is rejected by the build or lint.
 - Repository contract tests pass against both the Dexie and the in-memory implementation.
@@ -75,6 +85,10 @@ A runnable, installable, empty app with tests, quality gates and the architectur
 - Language and theme switches work and persist after reload.
 - Klee One loads locally; a network recording of app start shows no requests except loading the app itself.
 - Base components are keyboard operable with visible focus.
+- A commit message that is not a Conventional Commit is rejected by the commit-msg hook.
+- Staged files are formatted and linted on commit.
+- `/plan-story` and `/draft-pr` run end to end on a real issue; the reviewer subagent reports findings without editing files.
+- `gh pr merge` and pushing to `main` are refused by the Claude Code settings.
 
 ## Assumptions
 

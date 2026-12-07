@@ -12,6 +12,7 @@ The first learnable cards: Japanese card types from the language module, furigan
 - S3.2 Furigana display
 - S3.3 Learning a card with reveal stages
 - S3.4 Rating and scheduling a card (FSRS)
+- S0.7 Mutation testing
 
 ## Scope
 

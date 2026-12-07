@@ -169,6 +169,7 @@ Shortcuts are visible in the UI; every action is also reachable by touch.
 - **Mutation testing:** StrykerJS with the Vitest runner on `domain` and `application` from milestone 2. Run locally and incrementally in CI for changed files; mutation score target 70–80 %, reported first, enforced later. **(draft, confirm in M2)** ESLint rule against tests without assertions from milestone 1.
 - **CI (GitHub Actions):** typecheck, lint, tests and coverage on every push and pull request; secret scanning.
 - **Git:** feature branches, protected `main`, pull requests with green CI, squash merge by the maintainer only.
+- **Tooling for Claude Code (committed):** `.claude/settings.json` (allowed and denied commands, formatting hook), skills `/plan-story` and `/draft-pr`, read-only `reviewer` subagent. Git hooks (husky, lint-staged, commitlint) enforce formatting and the commit format for everyone.
 - **Commits:** Conventional Commits (see `CLAUDE.md`), issue reference, AI co-author trailer when applicable.
 - **AI transparency:** contributions made with Claude Code are marked consistently (commit trailer, pull request note).
 - **Definition of done:** acceptance criteria covered by tests · `npm run check` green · works offline, checked on phone and desktop · keyboard and light/dark checked, no hard-coded UI text · no new network access, no untrusted HTML rendered · no content we may not distribute, no personal data, no secrets · docs/SPEC updated if a decision changed.
@@ -189,7 +190,9 @@ Shortcuts are visible in the UI; every action is also reachable by touch.
 - `CLAUDE.md`: working rules for Claude Code.
 - `docs/SPEC.md`: this document.
 - `docs/milestones/`: scope, out of scope, acceptance criteria, assumptions per milestone.
+- Not in the repository: plans (posted as issue comments), notes, chat transcripts, local Claude Code files.
 - `docs/developers.md`: code structure, local development, testing (from M1).
+- `docs/adr/`: architecture decision records for significant decisions (context, decision, consequences).
 - `docs/exercise-format.md`: exercise format (from M5).
 - `docs/data-sources.md`: sources and licences of bundled data (from M4).
 - `LICENSE` (AGPL-3.0); licence files for `data/` and bundled fonts.
