@@ -92,7 +92,7 @@ npm run preview        # serve the production build locally
 ## Git, commits and pull requests
 
 - Feature branches only (`<issue-number>-<short-name>`, e.g. `12-furigana-component`). **Never commit or push to `main`.**
-- Conventional Commits in English: `<type>(<scope>): <summary>`, imperative, lower case, no trailing period, at most 72 characters. Types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `build`, `ci`, `perf`, `style`.
+- Conventional Commits in English: `<type>(<scope>): <summary>`, imperative, lower case, no trailing period, header (the whole first line) at most 72 characters. Types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `build`, `ci`, `perf`, `style`.
 - Body only when the reason is not obvious: explain why, reference SPEC sections where relevant.
 - Footer: `Refs #<issue>`; every commit made with Claude Code ends with the `Co-Authored-By: Claude …` trailer. Do not remove it. No `Claude-Session` trailer and no session links in commits or pull requests.
 - Pull requests: create as **draft** with `gh pr create --draft`, fill `.github/pull_request_template.md`, title = Conventional Commit line, link the issue with `Closes #<issue>`, list the issue's acceptance criteria as checkboxes with the covering test. Keep the "Generated with Claude Code" note.

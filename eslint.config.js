@@ -10,9 +10,9 @@ import tseslint from 'typescript-eslint';
 const reactPackages = ['react', 'react/**', 'react-*', 'react-*/**', '@testing-library/react'];
 
 export default defineConfig([
-  globalIgnores(['dist', 'coverage', 'tooling/fixtures']),
+  globalIgnores(['dist', 'coverage', 'tooling/fixtures', '.tmp']),
   {
-    files: ['**/*.{js,ts,tsx}'],
+    files: ['**/*.{js,mjs,ts,tsx}'],
     extends: [js.configs.recommended, tseslint.configs.strictTypeChecked],
     languageOptions: {
       parserOptions: {
@@ -104,11 +104,11 @@ export default defineConfig([
     rules: vitest.configs.recommended.rules,
   },
   {
-    files: ['*.{js,ts}', 'tooling/**/*.ts'],
+    files: ['*.{js,ts}', '.claude/hooks/*.mjs', 'tooling/**/*.ts'],
     languageOptions: { globals: globals.node },
   },
   {
-    files: ['**/*.js'],
+    files: ['**/*.{js,mjs}'],
     extends: [tseslint.configs.disableTypeChecked],
   },
 ]);
