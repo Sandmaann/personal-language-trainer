@@ -114,6 +114,8 @@ Agreed in the plan:
 - S0.8: Missing issue reference in a commit is a commitlint warning, not an error.
 - S0.8: The commitlint test runs the commitlint binary; `@commitlint/lint` and `@commitlint/load` are not direct dependencies.
 - S0.8: The PR title check in CI is a separate story (#39).
+- S0.9: PR title check runs in its own workflow (`pr-title.yml`, job `pr-title`) so title edits do not rerun the full CI; the title is passed via `env:` and the job never skips (a skipped required check counts as passed).
+- S0.9: The title is checked with the same `commitlint.config.js` as commits; a missing reference is only a warning.
 
 Found during the work:
 
