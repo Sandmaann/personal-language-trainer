@@ -31,4 +31,5 @@ jobs:
       - name: Check title with commitlint
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
-        run: printf '%s\n' "$PR_TITLE" | npx commitlint
+        # --no: fail instead of downloading an unpinned commitlint if the install is broken.
+        run: printf '%s\n' "$PR_TITLE" | npx --no -- commitlint
