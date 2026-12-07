@@ -1,11 +1,15 @@
 import js from '@eslint/js';
+import vitest from '@vitest/eslint-plugin';
 import { defineConfig, globalIgnores } from 'eslint/config';
+import boundaries from 'eslint-plugin-boundaries';
 import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+const reactPackages = ['react', 'react/**', 'react-dom', 'react-dom/**'];
+
 export default defineConfig([
-  globalIgnores(['dist', 'coverage']),
+  globalIgnores(['dist', 'coverage', 'tooling/fixtures']),
   {
     files: ['**/*.{js,ts,tsx}'],
     extends: [js.configs.recommended, tseslint.configs.strictTypeChecked],
@@ -22,7 +26,71 @@ export default defineConfig([
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ['*.{js,ts}'],
+    // Layer rule (SPEC §5): dependencies point inward only; main.tsx is the composition root.
+    files: ['app/src/**/*.{ts,tsx}'],
+    plugins: { boundaries },
+    settings: {
+      'import/resolver': { node: { extensions: ['.ts', '.tsx', '.js'] } },
+      'boundaries/files': [{ category: 'entry', pattern: 'app/src/main.tsx' }],
+      'boundaries/elements': [
+        { type: 'domain', pattern: 'app/src/domain' },
+        { type: 'application', pattern: 'app/src/application' },
+        { type: 'adapters', pattern: 'app/src/adapters' },
+        { type: 'ui', pattern: 'app/src/ui' },
+      ],
+    },
+    rules: {
+      'boundaries/dependencies': [
+        'error',
+        {
+          default: 'disallow',
+          // Also evaluate npm packages and imports that resolve to no layer, instead of skipping them.
+          checkAllOrigins: true,
+          checkUnknownLocals: true,
+          policies: [
+            { allow: { to: { module: { origin: 'external' } } } },
+            {
+              from: { element: { type: 'domain' } },
+              allow: { to: { element: { type: 'domain' } } },
+            },
+            {
+              from: { element: { type: 'application' } },
+              allow: { to: { element: { types: ['application', 'domain'] } } },
+            },
+            {
+              from: { element: { type: 'adapters' } },
+              allow: { to: { element: { types: ['adapters', 'application', 'domain'] } } },
+            },
+            {
+              from: { element: { type: 'ui' } },
+              allow: { to: { element: { types: ['ui', 'application', 'domain'] } } },
+            },
+            {
+              from: { file: { categories: 'entry' } },
+              allow: { to: { element: { types: ['domain', 'application', 'adapters', 'ui'] } } },
+            },
+            {
+              from: { element: { types: ['domain', 'application'] } },
+              disallow: { to: { module: { source: reactPackages } } },
+              message: 'domain and application must not depend on React',
+            },
+            {
+              from: { element: { types: ['domain', 'application', 'ui'] } },
+              disallow: { to: { module: { source: 'dexie' } } },
+              message: 'Dexie is only used inside adapters',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['**/*.test.{ts,tsx}'],
+    plugins: { vitest },
+    rules: vitest.configs.recommended.rules,
+  },
+  {
+    files: ['*.{js,ts}', 'tooling/**/*.ts'],
     languageOptions: { globals: globals.node },
   },
   {

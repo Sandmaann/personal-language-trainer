@@ -1,0 +1,67 @@
+// @vitest-environment node
+import { ESLint } from 'eslint';
+import { fileURLToPath } from 'node:url';
+import tseslint from 'typescript-eslint';
+import { describe, expect, it } from 'vitest';
+
+const configFile = fileURLToPath(new URL('../eslint.config.js', import.meta.url));
+const layersFixture = fileURLToPath(new URL('./fixtures/layers', import.meta.url));
+
+async function lint(filePath: string, code: string): Promise<string[]> {
+  const eslint = new ESLint({
+    cwd: layersFixture,
+    overrideConfigFile: configFile,
+    overrideConfig: [
+      // The snippets belong to no tsconfig project, and the rules under test need no type information.
+      tseslint.configs.disableTypeChecked,
+      // Boundaries matches element patterns relative to this root, which defaults to process.cwd().
+      { settings: { 'boundaries/root-path': layersFixture } },
+    ],
+  });
+  const [result] = await eslint.lintText(code, { filePath });
+  return result?.messages.map((message) => message.ruleId ?? `fatal: ${message.message}`) ?? [];
+}
+
+describe('assertion rule', () => {
+  it('rejects a test without an assertion', async () => {
+    const code = "import { it } from 'vitest';\nit('does nothing', () => {});\n";
+
+    expect(await lint('app/src/domain/probe.test.ts', code)).toContain('vitest/expect-expect');
+  });
+
+  it('accepts a test with an assertion', async () => {
+    const code =
+      "import { expect, it } from 'vitest';\nit('adds', () => {\n  expect(1 + 1).toBe(2);\n});\n";
+
+    expect(await lint('app/src/domain/probe.test.ts', code)).toEqual([]);
+  });
+});
+
+describe('layer boundaries', () => {
+  it.each([
+    ['ui', 'adapters', 'app/src/ui/probe.ts', '../adapters/repository'],
+    ['domain', 'application', 'app/src/domain/probe.ts', '../application/use-case'],
+    ['domain', 'ui', 'app/src/domain/probe.ts', '../ui/view'],
+    ['application', 'adapters', 'app/src/application/probe.ts', '../adapters/repository'],
+    ['application', 'ui', 'app/src/application/probe.ts', '../ui/view'],
+    ['adapters', 'ui', 'app/src/adapters/probe.ts', '../ui/view'],
+    ['domain', 'react', 'app/src/domain/probe.ts', 'react'],
+    ['application', 'react-dom', 'app/src/application/probe.ts', 'react-dom/client'],
+    ['ui', 'dexie', 'app/src/ui/probe.ts', 'dexie'],
+  ])('rejects %s importing %s', async (_from, _to, filePath, source) => {
+    expect(await lint(filePath, `import '${source}';\n`)).toEqual(['boundaries/dependencies']);
+  });
+
+  it.each([
+    ['ui', 'application', 'app/src/ui/probe.ts', '../application/use-case'],
+    ['ui', 'domain', 'app/src/ui/probe.ts', '../domain/model'],
+    ['ui', 'react', 'app/src/ui/probe.ts', 'react'],
+    ['application', 'domain', 'app/src/application/probe.ts', '../domain/model'],
+    ['adapters', 'application', 'app/src/adapters/probe.ts', '../application/use-case'],
+    ['adapters', 'dexie', 'app/src/adapters/probe.ts', 'dexie'],
+    ['main.tsx', 'adapters', 'app/src/main.tsx', './adapters/repository'],
+    ['main.tsx', 'ui', 'app/src/main.tsx', './ui/view'],
+  ])('allows %s importing %s', async (_from, _to, filePath, source) => {
+    expect(await lint(filePath, `import '${source}';\n`)).toEqual([]);
+  });
+});
