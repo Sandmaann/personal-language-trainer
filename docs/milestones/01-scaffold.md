@@ -115,6 +115,8 @@ Found during the work:
 - S0.1: Existing docs (including SPEC and `.claude/` drafts) were formatted once with Prettier, formatting only (agreed with the maintainer).
 - S0.1: `boundaries/dependencies` skips npm packages and unresolvable imports by default; `checkAllOrigins` and `checkUnknownLocals` are enabled so they are evaluated. Imports are resolved with the node resolver bundled with the plugin (`.ts`/`.tsx` extensions).
 - S0.1: The coverage threshold passes while `domain` and `application` contain no code yet; a probe file confirmed that uncovered code fails it.
+- S0.1: `domain` is type-checked with its own `tsconfig.domain.json` without DOM lib and ambient types (review follow-up, agreed with the maintainer).
+- S0.1: Test files in `application` and `ui` may import `app/src/adapters/in-memory/**`; the folder name is fixed here and can be adjusted in S0.3.
 - S0.1: Current versions at planning time: React Router 8.5, Dexie 4.4, ts-fsrs 6.0, zod 4.6, Node.js 26 LTS.
 
 ## To agree on in the plan

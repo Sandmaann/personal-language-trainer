@@ -24,6 +24,11 @@ export default defineConfig([
   {
     files: ['app/src/**/*.{ts,tsx}'],
     extends: [reactHooks.configs.flat.recommended],
+  },
+  {
+    // The domain gets no browser globals; tsconfig.domain.json enforces the same for types.
+    files: ['app/src/**/*.{ts,tsx}'],
+    ignores: ['app/src/domain/**'],
     languageOptions: { globals: globals.browser },
   },
   {
@@ -32,7 +37,10 @@ export default defineConfig([
     plugins: { boundaries },
     settings: {
       'import/resolver': { node: { extensions: ['.ts', '.tsx', '.js'] } },
-      'boundaries/files': [{ category: 'entry', pattern: 'app/src/main.tsx' }],
+      'boundaries/files': [
+        { category: 'entry', pattern: 'app/src/main.tsx' },
+        { category: 'test', pattern: 'app/src/**/*.test.{ts,tsx}' },
+      ],
       'boundaries/elements': [
         { type: 'domain', pattern: 'app/src/domain' },
         { type: 'application', pattern: 'app/src/application' },
@@ -65,6 +73,11 @@ export default defineConfig([
             {
               from: { element: { type: 'ui' } },
               allow: { to: { element: { types: ['ui', 'application', 'domain'] } } },
+            },
+            {
+              // Use-case and hook tests run against in-memory adapters (CLAUDE.md); production code may not.
+              from: { element: { types: ['application', 'ui'] }, file: { categories: 'test' } },
+              allow: { to: { file: { path: 'app/src/adapters/in-memory/**' } } },
             },
             {
               from: { file: { categories: 'entry' } },

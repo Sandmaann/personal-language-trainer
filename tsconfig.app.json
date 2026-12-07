@@ -18,5 +18,6 @@
     "moduleDetection": "force",
     "skipLibCheck": true
   },
-  "include": ["app/src", "tooling/vitest.setup.ts"]
+  "include": ["app/src", "tooling/vitest.setup.ts"],
+  "exclude": ["app/src/domain"]
 }

@@ -37,7 +37,11 @@ testdata/               freely licensed test data with source and licence
 tooling/                test setup and tests for the tooling itself
 ```
 
-TypeScript configs: `tsconfig.app.json` for `app/src` (browser), `tsconfig.node.json` for config files and `tooling/` tests (Node).
+TypeScript configs:
+
+- `tsconfig.domain.json` for `app/src/domain`: ECMAScript only, without DOM lib or ambient `@types`. Browser and Node APIs (`document`, `localStorage`, `crypto`, …) do not type-check there; side effects such as IDs and time come in through ports. A canary file in `tooling/fixtures/domain-globals/` keeps the project non-empty and shows that `Date` and `Intl` stay available.
+- `tsconfig.app.json` for the rest of `app/src` (browser).
+- `tsconfig.node.json` for config files and `tooling/` tests (Node).
 
 ### Layer rule
 
@@ -51,7 +55,9 @@ Dependencies point inward only. `eslint-plugin-boundaries` enforces this in `esl
 | `ui`          | `ui`, `application`, `domain`       |
 | `main.tsx`    | all layers                          |
 
-Also: no React or React-bound packages (`react*`) in `domain` and `application`, and `dexie` only in `adapters`. Imports that resolve to no layer are rejected too, and so are imports from new files directly under `app/src/` other than `main.tsx`. Code under `modules/` therefore needs its own element type and policy before the app imports it. `tooling/eslint-rules.test.ts` covers the rule with fixture files in `tooling/fixtures/`. When you change the rule, update the tests.
+Also: no React or React-bound packages (`react*`) in `domain` and `application`, and `dexie` only in `adapters`. Imports that resolve to no layer are rejected too, and so are imports from new files directly under `app/src/` other than `main.tsx`. Code under `modules/` therefore needs its own element type and policy before the app imports it.
+
+Exception for tests: test files in `application` and `ui` may import `app/src/adapters/in-memory/**`, so use cases and hooks can be tested against in-memory adapters. Production code may not. `tooling/domain-environment.test.ts` checks the domain type environment. `tooling/eslint-rules.test.ts` covers the rule with fixture files in `tooling/fixtures/`. When you change the rule, update the tests.
 
 ## Testing
 

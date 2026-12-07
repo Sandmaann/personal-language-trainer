@@ -49,6 +49,24 @@ describe('layer boundaries', () => {
     ['application', 'react-dom', 'app/src/application/probe.ts', 'react-dom/client'],
     ['domain', 'react-router', 'app/src/domain/probe.ts', 'react-router'],
     ['ui', 'dexie', 'app/src/ui/probe.ts', 'dexie'],
+    [
+      'application',
+      'in-memory adapters',
+      'app/src/application/probe.ts',
+      '../adapters/in-memory/repository',
+    ],
+    [
+      'an application test',
+      'other adapters',
+      'app/src/application/probe.test.ts',
+      '../adapters/repository',
+    ],
+    [
+      'a domain test',
+      'in-memory adapters',
+      'app/src/domain/probe.test.ts',
+      '../adapters/in-memory/repository',
+    ],
   ])('rejects %s importing %s', async (_from, _to, filePath, source) => {
     expect(await lint(filePath, `import '${source}';\n`)).toEqual(['boundaries/dependencies']);
   });
@@ -60,6 +78,18 @@ describe('layer boundaries', () => {
     ['application', 'domain', 'app/src/application/probe.ts', '../domain/model'],
     ['adapters', 'application', 'app/src/adapters/probe.ts', '../application/use-case'],
     ['adapters', 'dexie', 'app/src/adapters/probe.ts', 'dexie'],
+    [
+      'an application test',
+      'in-memory adapters',
+      'app/src/application/probe.test.ts',
+      '../adapters/in-memory/repository',
+    ],
+    [
+      'a ui test',
+      'in-memory adapters',
+      'app/src/ui/probe.test.tsx',
+      '../adapters/in-memory/repository',
+    ],
     ['main.tsx', 'adapters', 'app/src/main.tsx', './adapters/repository'],
     ['main.tsx', 'ui', 'app/src/main.tsx', './ui/view'],
   ])('allows %s importing %s', async (_from, _to, filePath, source) => {
