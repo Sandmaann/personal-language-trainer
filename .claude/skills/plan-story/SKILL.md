@@ -1,7 +1,7 @@
 ---
 name: plan-story
 description: Plan a story from a GitHub issue, wait for approval, then record the plan on the issue and the assumptions in the milestone document.
-argument-hint: "[issue-number]"
+argument-hint: '[issue-number]'
 arguments: [issue]
 disable-model-invocation: true
 ---

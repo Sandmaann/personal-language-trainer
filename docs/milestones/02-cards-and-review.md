@@ -17,27 +17,32 @@ The first learnable cards: Japanese card types from the language module, furigan
 ## Scope
 
 ### Language module
+
 - `modules/ja/` defines card types with fields and reveal stages: vocabulary JP→DE, vocabulary DE→JP, sentence JP→DE, kanji.
 - Creating an entry creates all configured cards.
 - The module provides the system categories (levels N5–N1, parts of speech).
 - The core contains no Japanese-specific logic.
 
 ### Furigana
+
 - Parser ported from [jlpt-prep](https://github.com/djlauk/jlpt-prep) with its tests and copyright notice (MIT).
 - `FuriganaText` component rendering `<ruby>` via React elements; show/hide; invalid notation shown as text.
 
 ### Learning a card
+
 - Stage 0 shows the question; "help" reveals the next stage, "flip" jumps to the answer.
 - Number of used help stages is recorded.
 - Keyboard: Space = next stage, Enter = flip.
 
 ### Rating and scheduling
+
 - Again · Hard · Good · Easy (1–4), "don't know" (0) stored separately.
 - Help used → at most Hard.
 - ts-fsrs computes the next due date; each rating appends a log event (time, rating, stages used, answer duration).
 - Card state can be rebuilt completely from the log.
 
 ### Quality
+
 - StrykerJS with the Vitest runner on `domain` and `application`; `npm run test:mutation`; incremental run in CI for changed files.
 
 ## Out of scope
@@ -60,9 +65,11 @@ The first learnable cards: Japanese card types from the language module, furigan
 ## Assumptions
 
 Agreed in the plan:
+
 - (filled in during planning)
 
 Found during the work:
+
 - (filled in during implementation)
 
 ## To agree on in the plan

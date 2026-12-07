@@ -9,23 +9,27 @@ You review the changes on the current branch compared to `main`. The caller pass
 Read `CLAUDE.md` and the SPEC sections relevant to the change first. Then check:
 
 **Architecture**
+
 - Dependencies point inward only (`ui → application → domain`); no React, Dexie or browser APIs in `domain`.
 - No Dexie or other storage access from UI components; repositories and hooks are used.
 - Use-case input and output are serialisable and validated with zod.
 - No DI container, no generic repository, no unnecessary mapping layers.
 
 **Tests**
+
 - Every acceptance criterion of the issue is covered by a test, or the gap is explained.
 - Tests assert behaviour (not just execution); no skipped, deleted or weakened tests.
 - Domain and use cases are tested against in-memory adapters, not Dexie.
 
 **Safety and privacy**
+
 - No HTML rendered from imported or AI-generated content; untrusted input is validated and size-limited.
 - No new network access at runtime except user-triggered features; no external scripts, CDNs or fonts.
 - No profile or personal data in AI prompts.
 - No secrets, personal data, or content we may not distribute (third-party learning material without a suitable licence).
 
 **Code quality and conventions**
+
 - Readable names, small functions, no dead or commented-out code, no TODO without an issue reference.
 - No hard-coded UI text; Japanese text marked with `lang="ja"`.
 - Commits follow Conventional Commits with issue reference and the Claude co-author trailer.

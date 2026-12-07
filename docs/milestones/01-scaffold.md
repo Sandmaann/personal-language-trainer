@@ -19,6 +19,7 @@ A runnable, installable, empty app with tests, quality gates and the architectur
 ## Scope
 
 ### Repository and tooling
+
 - Folder layout as in SPEC section 5 (`app/`, `modules/`, `docs/`, `testdata/`, `.github/`).
 - TypeScript strict, ESLint + Prettier, Vitest + Testing Library, ESLint rule against tests without assertions.
 - npm scripts `dev`, `check`, `test`, `build`; documented in `CLAUDE.md`.
@@ -30,23 +31,27 @@ A runnable, installable, empty app with tests, quality gates and the architectur
 - `LICENSE` (AGPL-3.0), `README.md` skeleton, `docs/developers.md`.
 
 ### Architecture skeleton
+
 - Layers `domain`, `application`, `adapters`, `ui` with the dependency rule enforced (lint rule or import boundaries).
 - Composition root in `main.tsx`, use cases provided via React context.
 - Ports for entries, cards, review log, categories and settings with Dexie and in-memory implementations.
 - Change subscriptions on repositories and a hook that turns them into React state.
 
 ### Data model
+
 - Stores for profile, entries, cards, review log, settings, categories (SPEC section 6).
 - UUID, `user_id`, language pair, timestamps on every record; media fields and provenance on entries; exercise variant on cards; event types in the review log.
 - Review log append-only in code (no update/delete path).
 - Schema version and migration mechanism with a tested example migration.
 
 ### PWA
+
 - Installable on Android and iOS, starts without browser chrome.
 - Fully usable offline after the first load.
 - Unobtrusive "update available" notice without data loss.
 
 ### UI foundations
+
 - i18n with `de` and `en`, English fallback, language switch persisted; `lang="ja"` helper.
 - CSS variables, light/dark (system default + manual switch, persisted), responsive layout.
 - Klee One bundled with its OFL licence; system font fallback.
@@ -54,12 +59,14 @@ A runnable, installable, empty app with tests, quality gates and the architectur
 - Settings pages "Privacy" and "Sources & licences" (initial content).
 
 ### Claude Code and git hooks
+
 - `.claude/settings.json`: allow list for routine commands, deny list (merge, push to `main`, force push, hard reset, reading `.env`), PostToolUse hook formatting edited files with Prettier via `.claude/hooks/format.mjs`.
 - Skills `/plan-story` and `/draft-pr` and the read-only `reviewer` subagent (drafts provided; adapt to the final npm scripts and verify).
 - Git hooks with husky: lint-staged (format and lint staged files) on pre-commit, commitlint (Conventional Commits) on commit-msg.
 - `docs/developers.md` explains the workflow: `/plan-story <issue>` → implementation → `/draft-pr <issue>` → review and squash merge by the maintainer.
 
 ### Privacy
+
 - No external scripts, CDNs or fonts; Content Security Policy restricting connections to the app's own origin.
 - No tracking or analytics libraries.
 
@@ -93,6 +100,7 @@ A runnable, installable, empty app with tests, quality gates and the architectur
 ## Assumptions
 
 Agreed in the plan:
+
 - S0.1: Single npm package at the repository root, app sources in `app/` (ADR 0001).
 - S0.1: Layer rule enforced with `eslint-plugin-boundaries`; assertion-less tests caught by `@vitest/eslint-plugin` (`expect-expect`).
 - S0.1: Coverage threshold 90 % (lines, branches, functions, statements) for `domain` and `application`, reported as text in the CI log.
@@ -102,6 +110,7 @@ Agreed in the plan:
 - S0.1: `main.tsx` only renders the app; the context provider arrives with the first use cases (S0.3).
 
 Found during the work:
+
 - (filled in during implementation)
 
 ## To agree on in the plan

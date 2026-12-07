@@ -1,6 +1,6 @@
 # Specification
 
-This document is the **binding source for all decisions** and their rationale. It describes *what* the app does and *why*; *how* the code is organised lives in `docs/developers.md`. The exercise format is defined only in `docs/exercise-format.md` (milestone 5).
+This document is the **binding source for all decisions** and their rationale. It describes _what_ the app does and _why_; _how_ the code is organised lives in `docs/developers.md`. The exercise format is defined only in `docs/exercise-format.md` (milestone 5).
 
 Changes start here: a decision is updated in this document first, then implemented. Agents do not edit this document on their own; they report deviations and wait for a decision.
 
@@ -15,7 +15,8 @@ A personal language learning app that complements an existing course, tutoring o
 ## 2. Goals and non-goals
 
 **Goals**
-- Learn what *you* want to say: own sentences and situations are first-class content, not an add-on.
+
+- Learn what _you_ want to say: own sentences and situations are first-class content, not an add-on.
 - Nothing twice: every import is matched against the learner's existing inventory.
 - No review mountain: a learning rhythm the learner sets, gentle re-entry after breaks, backlog spread over several days.
 - Offline first, privacy-friendly, fast on a phone.
@@ -23,6 +24,7 @@ A personal language learning app that complements an existing course, tutoring o
 - AI assistance that is checked, transparent and replaceable.
 
 **Non-goals**
+
 - An exam simulator. Exam-style tasks are one exercise variant among several.
 - Shipping a course or curated content of our own.
 - Placement tests. The level is a self-declared value used as context.
@@ -39,24 +41,24 @@ A personal language learning app that complements an existing course, tutoring o
 
 ## 4. Rejected alternatives (do not propose again)
 
-| Alternative | Reason rejected |
-|---|---|
-| Svelte | React chosen for ecosystem size and learning value |
-| React Native / Expo, Flutter | Furigana needs `<ruby>`, which the web has built in; one web UI serves phone and desktop |
-| Blazor WASM | Large download, small ecosystem |
-| ASP.NET Core backend | Python is stronger for Japanese text analysis and AI tooling |
-| Full-TypeScript backend (Hono, Drizzle) | Weaker Japanese analysis tooling |
-| SQLite-WASM for local storage | Larger download and setup; Dexie is enough and replaceable behind repositories |
-| TanStack Router | Smaller community, different mental model; React Router is sufficient |
-| DI container (InversifyJS, tsyringe) | Unidiomatic in TS/React, small dependency graph; manual composition root |
-| Generic repository, CQRS / event-sourcing frameworks | Overhead without benefit at this size |
-| Global state library before it is needed | Repository hooks with change subscriptions cover the MVP |
-| Placement test | Contradicts self-composed learning; level is self-declared |
-| Rōmaji display | Learners use the system IME; kana only as an optional starter stage |
-| Sync engines (PowerSync, ElectricSQL, Jazz), BaaS (Supabase, PocketBase) | Too much for this app; less control |
-| Wadoku dictionary data | No clear data licence found; German glosses from JMdict instead |
-| Licences MIT, FSL, PolyForm Noncommercial | AGPL-3.0 chosen |
-| Personal-data detection in AI input (MVP) | Not needed when no profile data is sent; revisit later if required |
+| Alternative                                                              | Reason rejected                                                                          |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| Svelte                                                                   | React chosen for ecosystem size and learning value                                       |
+| React Native / Expo, Flutter                                             | Furigana needs `<ruby>`, which the web has built in; one web UI serves phone and desktop |
+| Blazor WASM                                                              | Large download, small ecosystem                                                          |
+| ASP.NET Core backend                                                     | Python is stronger for Japanese text analysis and AI tooling                             |
+| Full-TypeScript backend (Hono, Drizzle)                                  | Weaker Japanese analysis tooling                                                         |
+| SQLite-WASM for local storage                                            | Larger download and setup; Dexie is enough and replaceable behind repositories           |
+| TanStack Router                                                          | Smaller community, different mental model; React Router is sufficient                    |
+| DI container (InversifyJS, tsyringe)                                     | Unidiomatic in TS/React, small dependency graph; manual composition root                 |
+| Generic repository, CQRS / event-sourcing frameworks                     | Overhead without benefit at this size                                                    |
+| Global state library before it is needed                                 | Repository hooks with change subscriptions cover the MVP                                 |
+| Placement test                                                           | Contradicts self-composed learning; level is self-declared                               |
+| Rōmaji display                                                           | Learners use the system IME; kana only as an optional starter stage                      |
+| Sync engines (PowerSync, ElectricSQL, Jazz), BaaS (Supabase, PocketBase) | Too much for this app; less control                                                      |
+| Wadoku dictionary data                                                   | No clear data licence found; German glosses from JMdict instead                          |
+| Licences MIT, FSL, PolyForm Noncommercial                                | AGPL-3.0 chosen                                                                          |
+| Personal-data detection in AI input (MVP)                                | Not needed when no profile data is sent; revisit later if required                       |
 
 ## 5. Architecture
 
@@ -92,13 +94,13 @@ A personal language learning app that complements an existing course, tutoring o
 
 ## 8. Exercise variants
 
-| # | Variant | Checked by | MVP | Notes |
-|---|---|---|---|---|
-| 1 | Free flashcard | learner | yes | Question → optional reveal stages (furigana, hint) → flip → self-rating |
-| 2 | Multiple choice | app | yes | 2–4 options, one correct; covers fill-in-the-gap with choices (e.g. particles) |
-| 3a | Free input, single answer | app | no | Word, ending or particle without choices; list of accepted answers, input normalised; settings: accept kana for kanji, typo tolerance |
-| 3b | Free input, open | AI | no | Multiple valid answers; AI judgement with confidence (high/medium/low) and quality checks |
-| 4 | Sentence ordering | app | no | Arrange parts, alternative orders allowed; tap before drag |
+| #   | Variant                   | Checked by | MVP | Notes                                                                                                                                 |
+| --- | ------------------------- | ---------- | --- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Free flashcard            | learner    | yes | Question → optional reveal stages (furigana, hint) → flip → self-rating                                                               |
+| 2   | Multiple choice           | app        | yes | 2–4 options, one correct; covers fill-in-the-gap with choices (e.g. particles)                                                        |
+| 3a  | Free input, single answer | app        | no  | Word, ending or particle without choices; list of accepted answers, input normalised; settings: accept kana for kanji, typo tolerance |
+| 3b  | Free input, open          | AI         | no  | Multiple valid answers; AI judgement with confidence (high/medium/low) and quality checks                                             |
+| 4   | Sentence ordering         | app        | no  | Arrange parts, alternative orders allowed; tap before drag                                                                            |
 
 - Rating for app-checked variants is automatic (correct → Good, wrong or "don't know" → Again, help used → at most Hard) and can be overridden by the learner (e.g. typo, misclick).
 - "Don't know" is a separate answer, distinct from "wrong".
@@ -110,14 +112,14 @@ A personal language learning app that complements an existing course, tutoring o
 - **Scheduling:** ts-fsrs, computed only in the app.
 - **Self-rating:** Again · Hard · Good · Easy (keys 1–4); "don't know" (key 0) counts as Again and is stored separately. Using a reveal stage limits the rating to at most Hard.
 - **Session:** due reviews first, then new cards (new cards per study day configurable). Flashcards and multiple choice mixed. "Again" cards return in the same session. Sibling cards of the same entry not on the same day. A session can end at any time without losing progress; summary at the end.
-- **Learning rhythm** (a recommendation, never a duty): *study days per week* (1–7) and *amount per study day*, set independently; "no recommendation" is valid. A day counts as a study day when the amount is reached; a week is complete when the chosen number of study days is reached. Week starts on Monday (setting). The rhythm cannot be changed inside a session.
+- **Learning rhythm** (a recommendation, never a duty): _study days per week_ (1–7) and _amount per study day_, set independently; "no recommendation" is valid. A day counts as a study day when the amount is reached; a week is complete when the chosen number of study days is reached. Week starts on Monday (setting). The rhythm cannot be changed inside a session.
 - **Re-entry:** after ≥ X days without a session (default 3), the start page offers a short refresh of recently learned cards (default: last 7 study days, max. 30) with "knew it / didn't know". Refresh events do not affect scheduling; "didn't know" marks a card as priority.
 - **Backlog:** if more cards are due than a cap (default 2 × amount per study day), the rest is spread over the following study days: priority cards first, then lowest retrievability. New cards pause while a backlog exists. Shown neutrally, never as a red counter.
 - **(draft, after the MVP)** Scheduling adapted to the rhythm (due cards from non-study days distributed sensibly) and a non-blocking hint when a quota is exceeded.
 
 ## 10. Import and preview
 
-- **"Extract" principle for every import:** read everything relevant → show what would be created, grouped as *new / already present / uncertain or invalid* → learner selects and edits → save only after confirmation → record provenance.
+- **"Extract" principle for every import:** read everything relevant → show what would be created, grouped as _new / already present / uncertain or invalid_ → learner selects and edits → save only after confirmation → record provenance.
 - **Never block on errors:** invalid lines or entries are skipped and listed with file, line and reason; the rest is imported.
 - **Categories on import:** "categories for all" plus per entry; pre-filled where known (level, Anki tags, jlpt-prep tags, AI suggestions marked as suggestions).
 - **Known / learn:** imported entries can be marked as known (long interval, occasional control review) or to learn (new card).
@@ -140,22 +142,24 @@ A personal language learning app that complements an existing course, tutoring o
 ## 12. Interaction and presentation
 
 **Language**
+
 - UI strings from `de` and `en` files, English fallback, switchable in settings.
 - Japanese text marked with `lang="ja"`.
 
 **Keyboard**
 
-| Function | Key |
-|---|---|
-| Next reveal stage | Space |
-| Flip card | Enter |
+| Function                        | Key           |
+| ------------------------------- | ------------- |
+| Next reveal stage               | Space         |
+| Flip card                       | Enter         |
 | Rate Again / Hard / Good / Easy | 1 / 2 / 3 / 4 |
-| Choose multiple-choice option | 1–4 |
-| Don't know | 0 |
+| Choose multiple-choice option   | 1–4           |
+| Don't know                      | 0             |
 
 Shortcuts are visible in the UI; every action is also reachable by touch.
 
 **Presentation**
+
 - Colours, spacing and typography via CSS variables; light/dark following the system and switchable manually.
 - Japanese font Klee One (OFL, bundled), system font as fallback.
 - Responsive: phone portrait, tablet, desktop.

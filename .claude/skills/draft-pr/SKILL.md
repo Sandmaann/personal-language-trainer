@@ -1,7 +1,7 @@
 ---
 name: draft-pr
 description: Verify the current story branch and open a draft pull request filled from the repository template.
-argument-hint: "[issue-number]"
+argument-hint: '[issue-number]'
 arguments: [issue]
 disable-model-invocation: true
 ---

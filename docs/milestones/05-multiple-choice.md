@@ -15,9 +15,11 @@ Exercise variant 2: multiple-choice tasks (including fill-in-the-gap with choice
 ## Scope
 
 ### Exercise format
+
 - `docs/exercise-format.md` defines the format (`choice`, `ordering`, groups with shared text), able to represent imported jlpt-prep sets and prepared for later variants (`input`, `free`). Written so it also serves as instructions for an AI.
 
 ### Practising
+
 - Task with optional gap and context text, 2–4 options in random order, furigana as help.
 - Selection by touch or keys 1–4; "don't know" (0).
 - Immediate feedback with the correct option and explanation.
@@ -26,12 +28,14 @@ Exercise variant 2: multiple-choice tasks (including fill-in-the-gap with choice
 - Mixed with flashcards in study sessions.
 
 ### jlpt-prep import
+
 - YAML sets: `choice` → multiple choice; furigana and IDs preserved; level and tags → categories.
 - `ordering` stored as variant 4, not practised yet, with a hint in the preview.
 - Groups with shared reading text kept; items with audio or images skipped with reason.
 - Invalid items listed with file, line and reason.
 
 ### Creating exercises
+
 - Manual form: task, options, correct option, explanation, categories, live furigana preview.
 - Via AI (clipboard flow from milestone 6) once available; validation: exactly one correct option, no duplicate options.
 
@@ -53,9 +57,11 @@ Exercise variant 2: multiple-choice tasks (including fill-in-the-gap with choice
 ## Assumptions
 
 Agreed in the plan:
+
 - (filled in during planning)
 
 Found during the work:
+
 - (filled in during implementation)
 
 ## To agree on in the plan
