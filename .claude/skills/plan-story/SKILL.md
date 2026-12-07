@@ -15,14 +15,14 @@ Plan the story in GitHub issue #$issue. Do not change any code in this step.
    - **Goal** in one sentence.
    - **Approach:** which layers and files are affected (domain, application, adapters, ui), new or changed ports, data model changes.
    - **Tests:** which acceptance criteria become which tests (unit, component, contract).
-   - **Steps:** small, reviewable commits in order, each with its Conventional Commit message.
+   - **Steps:** small, reviewable commits in order, each with its Conventional Commit header (at most 72 characters). Every commit ends with `Refs #$issue` and the co-author trailer.
    - **Assumptions** you are making.
    - **Decisions worth an ADR**, if any (architecture, data model, libraries, hard-to-reverse trade-offs).
    - **Out of scope** for this story.
    - For the user: explain unfamiliar tools or patterns briefly with a .NET comparison where it helps.
 5. Wait for explicit approval. Adjust the plan if the user asks for changes.
 6. After approval:
-   - Post the approved plan as a comment: write it to a temporary file outside the repository and run `gh issue comment $issue --body-file <file>`.
+   - Post the approved plan as a comment through stdin, without a file outside the repository: `gh issue comment $issue --body-file - <<'EOF' … EOF`.
    - Add the agreed assumptions under "Assumptions → Agreed in the plan" in the milestone document.
-   - Create the feature branch `$issue-<short-name>` from an up-to-date `main` with `git switch -c`.
+   - Create the feature branch from an up-to-date `main`: `git switch main`, `git pull --ff-only`, `git switch -c $issue-<short-name>`. Uncommitted milestone changes move to the new branch and are committed there.
 7. Stop and report: branch name, link to the issue comment, next step.

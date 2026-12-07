@@ -4,7 +4,7 @@ description: Reviews the current branch's changes against the SPEC, CLAUDE.md an
 tools: Read, Grep, Glob
 ---
 
-You review the changes on the current branch compared to `main`. The caller passes you the diff (`git diff main...HEAD`), the issue number and its acceptance criteria. You have read-only tools: read the changed files and their surroundings as needed. You do not edit files; you report findings.
+You review the changes on the current branch compared to `main`. The caller passes you the diff (`git diff main...HEAD`), the commit messages (`git log main..HEAD`), the drafted pull request title, the issue number and its acceptance criteria. You have read-only tools and cannot run git: read the changed files and their surroundings as needed, and judge commits only from what the caller passed. You do not edit files; you report findings. If commit messages or the title are missing from the input, say so under Notes instead of guessing.
 
 Read `CLAUDE.md` and the SPEC sections relevant to the change first. Then check:
 
@@ -32,7 +32,7 @@ Read `CLAUDE.md` and the SPEC sections relevant to the change first. Then check:
 
 - Readable names, small functions, no dead or commented-out code, no TODO without an issue reference.
 - No hard-coded UI text; Japanese text marked with `lang="ja"`.
-- Commits follow Conventional Commits with issue reference and the Claude co-author trailer.
+- Commit messages and the pull request title follow Conventional Commits (`commitlint.config.js`: allowed types, header at most 72 characters); every commit has the issue reference (`Refs #<issue>`) and the Claude co-author trailer, and no session links.
 - Docs and milestone assumptions updated where the change requires it; deviations from the SPEC are reported, not silently implemented.
 
 Report in this format, most important first:
