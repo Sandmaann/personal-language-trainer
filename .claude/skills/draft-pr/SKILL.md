@@ -16,6 +16,6 @@ Prepare a draft pull request for issue #$issue from the current branch. Never me
 6. Push the branch (`git push -u origin <branch>`).
 7. Create the draft pull request with `gh pr create --draft`:
    - Title: the Conventional Commit line for the whole story.
-   - Body: fill `.github/pull_request_template.md`: Summary, `Closes #$issue`, Changes, How to test (concrete steps for phone and desktop). Leave "Decisions" and "Screenshots" for the user, with short prompts on what to add. Leave the checklist unticked. Keep the "Generated with Claude Code" line.
+   - Body: fill `.github/pull_request_template.md`: Summary, `Closes #$issue`, Acceptance criteria (copied from the issue, one unticked checkbox each, with the covering test from step 4), Changes, How to test (concrete steps for phone and desktop). Leave "Decisions" and "Screenshots" for the user, with short prompts on what to add. Leave the checklist unticked. Keep the "Generated with Claude Code" line. No session links.
    - Keep it short and factual; no generic phrases.
 8. Report: link to the pull request, what the user should test, which checklist items need the user's own verification (offline, phone, keyboard, light/dark).
