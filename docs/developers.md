@@ -66,6 +66,47 @@ Exception for tests: test files in `application` and `ui` may import `app/src/ad
 - Domain and use cases are tested against in-memory adapters, not Dexie.
 - Coverage (v8) is measured and enforced only for `app/src/domain` and `app/src/application`: 90 % for lines, branches, functions and statements. The UI has no quota. The report is printed as text in the CI log.
 
+## Workflow
+
+One GitHub issue per story, one branch per issue (`<issue-number>-<short-name>`).
+
+1. `/plan-story <issue>`: Claude Code reads the issue, SPEC and milestone, asks about open points and presents a plan. After approval it posts the plan on the issue, records the assumptions in the milestone document and creates the branch.
+2. Implementation in small commits, `npm run check` green before each.
+3. `/draft-pr <issue>`: runs `npm run check` and the read-only `reviewer` subagent, maps acceptance criteria to tests, pushes and opens a draft pull request. "Decisions" is left for the maintainer.
+4. The maintainer reviews, marks the pull request ready, and squash-merges. Claude Code never merges.
+
+## Commits
+
+Conventional Commits: `<type>(<scope>): <summary>`, header (the whole first line) at most 72 characters. Allowed types are listed in `commitlint.config.js`. Footer `Refs #<issue>`; a missing reference is a warning, not an error. With a squash merge, the pull request title becomes the commit on `main`, so it follows the same format.
+
+## Git hooks
+
+husky installs the hooks on `npm install` (`prepare` script):
+
+- `pre-commit` runs lint-staged on staged files: Prettier and then ESLint for `*.{ts,tsx,js,mjs}`, Prettier only for everything else. The globs do not overlap, because lint-staged runs different globs in parallel.
+- `commit-msg` runs commitlint; a non-conforming message rejects the commit.
+
+`tooling/commitlint.test.ts` covers the commitlint rules.
+
+## Claude Code configuration
+
+Committed in `.claude/`; local overrides go into `.claude/settings.local.json` and `CLAUDE.local.md` (both gitignored).
+
+- `settings.json`
+  - allow list: routine commands (npm scripts, read-only and committing git commands, reading issues and pull requests, `gh pr create --draft`).
+  - deny list: `gh pr merge`, `gh pr ready`, pushing to `main`, force pushes, `git reset --hard`, `git commit --no-verify`/`-n`, reading `.env` files.
+  - Anything else prompts.
+- `hooks/format.mjs`: PostToolUse hook that formats files edited by Claude with the Prettier Node API. It skips files outside the project and in `.prettierignore`, and always exits 0. Covered by `tooling/format-hook.test.ts`.
+- `skills/plan-story`, `skills/draft-pr`: the workflow above.
+- `agents/reviewer.md`: read-only review against SPEC, CLAUDE.md and the definition of done. It cannot run git; `/draft-pr` passes it the diff, commit messages and pull request title.
+
+### Limits
+
+Deny rules match command patterns. They are a safety net, not a guarantee:
+
+- A plain `git push` while on `main`, `+main` refspecs or `cat .env` through the shell are not caught. The `main` ruleset (below) is the real protection.
+- The `--no-verify` rules can be bypassed: combined flags (`git commit -anm …`), `HUSKY=0`, or a changed `core.hooksPath`. CI runs the same checks.
+
 ## Continuous integration
 
 `.github/workflows/ci.yml` runs on every push and pull request: `npm ci`, `npm run check`, `npm run build`. The job is named **`check`**. Do not rename it, because the `main` ruleset requires it.
