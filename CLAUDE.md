@@ -9,6 +9,7 @@ A local-first learning app: learners build their own study material from courses
 - The GitHub issue you are working on holds the story and its acceptance criteria.
 - `docs/exercise-format.md` (created in milestone 5) is the single source for the exercise format. Link to it, do not copy it.
 - `docs/developers.md` describes code structure and local development (created in milestone 1).
+- `docs/adr/` holds architecture decision records for significant decisions.
 
 ## Language
 
@@ -31,20 +32,27 @@ A local-first learning app: learners build their own study material from courses
 - Scheduling: ts-fsrs
 - Validation: zod (imports, AI responses, URL parameters, use-case input/output)
 - Tests: Vitest + Testing Library; StrykerJS for mutation testing (from milestone 2); Playwright later
-- Lint/format: ESLint + Prettier
+- Lint/format: ESLint + Prettier; git hooks with husky, lint-staged and commitlint
 - Package manager: npm, Node.js current LTS
 - Later (not before the server milestone): Python, FastAPI, Pydantic, PostgreSQL
 
 ## Commands
 
-To be finalised in milestone 1 and kept up to date here.
+Requires Node.js 26 LTS (`.nvmrc`). Details in `docs/developers.md`.
 
 ```
-npm run dev            # start the app locally
-npm run check          # typecheck + lint + unit tests (must pass before every commit)
+npm run dev            # start the app locally (Vite dev server)
+npm run check          # typecheck + lint + format check + tests with coverage (must pass before every commit; CI runs the same)
 npm run test           # unit and component tests
+npm run test:watch     # tests in watch mode
+npm run test:coverage  # tests with coverage thresholds for domain and application
+npm run lint           # ESLint, including layer boundaries
+npm run format         # format all files with Prettier
+npm run format:check   # check formatting only
+npm run typecheck      # TypeScript only
 npm run test:mutation  # mutation tests for domain and application (from milestone 2)
-npm run build          # production build
+npm run build          # production build into dist/
+npm run preview        # serve the production build locally
 ```
 
 ## Architecture rules
@@ -65,6 +73,7 @@ npm run build          # production build
 ## Working method
 
 - Before implementing a milestone or a larger story: read the SPEC section and the milestone, **present a plan and wait for approval**.
+- Story workflow: `/plan-story <issue>` → implement on the feature branch → `/draft-pr <issue>` (includes a run of the `reviewer` subagent).
 - **Ask when something is unclear instead of guessing.** Record assumptions under "Assumptions" in the milestone document.
 - Implement only the scope of the current issue or milestone. No extras, no unrelated refactoring.
 - Work in small, reviewable steps: one commit per step, `npm run check` green before every commit.
@@ -72,13 +81,21 @@ npm run build          # production build
 - If the implementation would deviate from the SPEC, report it and wait for a decision. **Never edit the SPEC on your own.**
 - At the end of a story: update docs touched by the change, open the pull request as a draft and summarise what the user should test.
 
+## Plans, decisions and other artefacts
+
+- **Approved plan:** post it as a comment on the GitHub issue (`gh issue comment <number> --body-file …`). Do not commit plan files.
+- **Assumptions:** record what was agreed in the plan and what was found during the work under "Assumptions" in the milestone document.
+- **Significant decisions** (architecture, data model, libraries, trade-offs that are hard to reverse): propose a short ADR in `docs/adr/NNNN-title.md` (context, decision, consequences; half a page). The user approves it before it is committed. If it changes a rule, the SPEC is updated by the user's decision.
+- **Pull request description:** summary, changes, decisions and how to test, as in the template.
+- **Never commit** plans, notes, scratch files, chat transcripts, generated reports or local Claude Code files (`CLAUDE.local.md`, `.claude/settings.local.json`).
+
 ## Git, commits and pull requests
 
 - Feature branches only (`<issue-number>-<short-name>`, e.g. `12-furigana-component`). **Never commit or push to `main`.**
 - Conventional Commits in English: `<type>(<scope>): <summary>`, imperative, lower case, no trailing period, at most 72 characters. Types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `build`, `ci`, `perf`, `style`.
 - Body only when the reason is not obvious: explain why, reference SPEC sections where relevant.
-- Footer: `Refs #<issue>`; every commit made with Claude Code ends with the `Co-Authored-By: Claude …` trailer. Do not remove it.
-- Pull requests: create as **draft** with `gh pr create --draft`, fill `.github/pull_request_template.md`, title = Conventional Commit line, link the issue with `Closes #<issue>`. Keep the "Generated with Claude Code" note.
+- Footer: `Refs #<issue>`; every commit made with Claude Code ends with the `Co-Authored-By: Claude …` trailer. Do not remove it. No `Claude-Session` trailer and no session links in commits or pull requests.
+- Pull requests: create as **draft** with `gh pr create --draft`, fill `.github/pull_request_template.md`, title = Conventional Commit line, link the issue with `Closes #<issue>`, list the issue's acceptance criteria as checkboxes with the covering test. Keep the "Generated with Claude Code" note.
 - **Never merge.** The user reviews, completes the pull request and squash-merges.
 
 ## Forbidden

@@ -14,43 +14,59 @@ A runnable, installable, empty app with tests, quality gates and the architectur
 - S0.4 Multilingual UI (i18n)
 - S0.5 Design foundations
 - S0.6 Privacy foundations
+- S0.8 Claude Code project configuration
 
 ## Scope
 
 ### Repository and tooling
+
 - Folder layout as in SPEC section 5 (`app/`, `modules/`, `docs/`, `testdata/`, `.github/`).
 - TypeScript strict, ESLint + Prettier, Vitest + Testing Library, ESLint rule against tests without assertions.
 - npm scripts `dev`, `check`, `test`, `build`; documented in `CLAUDE.md`.
-- CI on every push and pull request: typecheck, lint, tests with coverage threshold for `domain` and `application`; secret scanning.
-- `.gitignore` excludes local data, exports and key files.
+- CI on every push and pull request: typecheck, lint, tests with coverage threshold for `domain` and `application`; secret scanning. The CI job has a stable name (e.g. `check`) so it can be used as a required status check.
+- Branch protection documented in `docs/developers.md`: ruleset for `main` (pull request required, squash only, linear history, no force pushes, no deletion) and repository merge settings. After the first successful CI run, the maintainer adds the CI job as a required status check. Agents prepare the instructions and remind the maintainer; they do not change repository settings.
+- `.gitignore` excludes local data, exports, key files and local Claude Code files (`CLAUDE.local.md`, `.claude/settings.local.json`).
+- `docs/adr/` with a short README and ADR template.
 - Issue template for stories and pull request template.
 - `LICENSE` (AGPL-3.0), `README.md` skeleton, `docs/developers.md`.
 
 ### Architecture skeleton
+
 - Layers `domain`, `application`, `adapters`, `ui` with the dependency rule enforced (lint rule or import boundaries).
 - Composition root in `main.tsx`, use cases provided via React context.
 - Ports for entries, cards, review log, categories and settings with Dexie and in-memory implementations.
 - Change subscriptions on repositories and a hook that turns them into React state.
 
 ### Data model
+
 - Stores for profile, entries, cards, review log, settings, categories (SPEC section 6).
 - UUID, `user_id`, language pair, timestamps on every record; media fields and provenance on entries; exercise variant on cards; event types in the review log.
 - Review log append-only in code (no update/delete path).
 - Schema version and migration mechanism with a tested example migration.
 
 ### PWA
+
 - Installable on Android and iOS, starts without browser chrome.
 - Fully usable offline after the first load.
 - Unobtrusive "update available" notice without data loss.
 
 ### UI foundations
+
 - i18n with `de` and `en`, English fallback, language switch persisted; `lang="ja"` helper.
 - CSS variables, light/dark (system default + manual switch, persisted), responsive layout.
 - Klee One bundled with its OFL licence; system font fallback.
 - Base components: button, input, dialog, list; visible focus, ARIA roles.
 - Settings pages "Privacy" and "Sources & licences" (initial content).
 
+### Claude Code and git hooks
+
+- `.claude/settings.json`: allow list for routine commands, deny list (merge, push to `main`, force push, hard reset, reading `.env`), PostToolUse hook formatting edited files with Prettier via `.claude/hooks/format.mjs`.
+- Skills `/plan-story` and `/draft-pr` and the read-only `reviewer` subagent (drafts provided; adapt to the final npm scripts and verify).
+- Git hooks with husky: lint-staged (format and lint staged files) on pre-commit, commitlint (Conventional Commits) on commit-msg.
+- `docs/developers.md` explains the workflow: `/plan-story <issue>` → implementation → `/draft-pr <issue>` → review and squash merge by the maintainer.
+
 ### Privacy
+
 - No external scripts, CDNs or fonts; Content Security Policy restricting connections to the app's own origin.
 - No tracking or analytics libraries.
 
@@ -66,6 +82,7 @@ A runnable, installable, empty app with tests, quality gates and the architectur
 
 - `npm install` and `npm run dev` start the app locally.
 - `npm run check` runs typecheck, lint and tests; all green; CI runs the same on every push and pull request.
+- The CI job is a required status check in the `main` ruleset; a pull request with failing CI cannot be merged.
 - A test that has no assertion fails the lint step.
 - An import from `ui` into `adapters/dexie` (or from `domain` into React) is rejected by the build or lint.
 - Repository contract tests pass against both the Dexie and the in-memory implementation.
@@ -75,19 +92,37 @@ A runnable, installable, empty app with tests, quality gates and the architectur
 - Language and theme switches work and persist after reload.
 - Klee One loads locally; a network recording of app start shows no requests except loading the app itself.
 - Base components are keyboard operable with visible focus.
+- A commit message that is not a Conventional Commit is rejected by the commit-msg hook.
+- Staged files are formatted and linted on commit.
+- `/plan-story` and `/draft-pr` run end to end on a real issue; the reviewer subagent reports findings without editing files.
+- `gh pr merge` and pushing to `main` are refused by the Claude Code settings.
 
 ## Assumptions
 
 Agreed in the plan:
-- (filled in during planning)
+
+- S0.1: Single npm package at the repository root, app sources in `app/` (ADR 0001).
+- S0.1: Layer rule enforced with `eslint-plugin-boundaries`; assertion-less tests caught by `@vitest/eslint-plugin` (`expect-expect`).
+- S0.1: Coverage threshold 90 % (lines, branches, functions, statements) for `domain` and `application`, reported as text in the CI log.
+- S0.1: Secret scanning via GitHub native secret scanning and push protection, enabled by the maintainer; no extra CI job.
+- S0.1: `npm run check` = typecheck + lint + Prettier check + tests with coverage; CI job `check` also runs `npm run build`.
+- S0.1: TypeScript pinned to `~6.0` because typescript-eslint supports only `<6.1`; Node.js 26 LTS via `.nvmrc`.
+- S0.1: `main.tsx` only renders the app; the context provider arrives with the first use cases (S0.3).
 
 Found during the work:
-- (filled in during implementation)
+
+- S0.1: `.gitattributes` forces LF line endings; otherwise `core.autocrlf` on Windows makes the Prettier check fail locally.
+- S0.1: Existing docs (including SPEC and `.claude/` drafts) were formatted once with Prettier, formatting only (agreed with the maintainer).
+- S0.1: `boundaries/dependencies` skips npm packages and unresolvable imports by default; `checkAllOrigins` and `checkUnknownLocals` are enabled so they are evaluated. Imports are resolved with the node resolver bundled with the plugin (`.ts`/`.tsx` extensions).
+- S0.1: The coverage threshold passes while `domain` and `application` contain no code yet; a probe file confirmed that uncovered code fails it.
+- S0.1: `domain` is type-checked with its own `tsconfig.domain.json` without DOM lib and ambient types (review follow-up, agreed with the maintainer).
+- S0.1: Test files in `application` and `ui` may import `app/src/adapters/in-memory/**`; the folder name is fixed here and can be adjusted in S0.3.
+- S0.1: Current versions at planning time: React Router 8.5, Dexie 4.4, ts-fsrs 6.0, zod 4.6, Node.js 26 LTS.
 
 ## To agree on in the plan
 
-- Whether `package.json` lives in `app/` or at the repository root (single package either way).
-- How the dependency rule is enforced (ESLint import rules vs. TypeScript project references).
-- Exact coverage threshold and how it is reported.
-- Static host for phone testing over HTTPS.
-- Current versions of React Router, Dexie, ts-fsrs and Node.js LTS.
+- ~~Whether `package.json` lives in `app/` or at the repository root~~: settled in S0.1, see Assumptions.
+- ~~How the dependency rule is enforced~~: settled in S0.1, see Assumptions.
+- ~~Exact coverage threshold and how it is reported~~: settled in S0.1, see Assumptions.
+- Static host for phone testing over HTTPS (S0.2).
+- ~~Current versions of React Router, Dexie, ts-fsrs and Node.js LTS~~: recorded in S0.1, see Assumptions.
