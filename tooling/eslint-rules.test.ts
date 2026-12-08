@@ -110,8 +110,24 @@ describe('layer boundaries', () => {
       'app/src/domain/probe.test.ts',
       '../adapters/in-memory/repository',
     ],
+    [
+      'a ui test helper',
+      'other adapters',
+      'app/src/ui/testing/probe.ts',
+      '../../adapters/repository',
+    ],
   ])('rejects %s importing %s', async (_from, _to, filePath, source) => {
     expect(await lint(filePath, `import '${source}';\n`)).toEqual(['boundaries/dependencies']);
+  });
+
+  it('rejects production code importing test helpers', async () => {
+    expect(await lint('app/src/ui/probe.ts', "import './testing/helper';\n")).toEqual([
+      'no-restricted-imports',
+    ]);
+  });
+
+  it('allows tests importing test helpers', async () => {
+    expect(await lint('app/src/ui/probe.test.ts', "import './testing/helper';\n")).toEqual([]);
   });
 
   it.each([
@@ -132,6 +148,12 @@ describe('layer boundaries', () => {
       'in-memory adapters',
       'app/src/ui/probe.test.tsx',
       '../adapters/in-memory/repository',
+    ],
+    [
+      'a ui test helper',
+      'in-memory adapters',
+      'app/src/ui/testing/probe.ts',
+      '../../adapters/in-memory/repository',
     ],
     ['main.tsx', 'adapters', 'app/src/main.tsx', './adapters/repository'],
     ['main.tsx', 'ui', 'app/src/main.tsx', './ui/view'],

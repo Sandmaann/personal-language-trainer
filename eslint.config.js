@@ -65,7 +65,8 @@ export default defineConfig([
       'import/resolver': { node: { extensions: ['.ts', '.tsx', '.js'] } },
       'boundaries/files': [
         { category: 'entry', pattern: 'app/src/main.tsx' },
-        { category: 'test', pattern: 'app/src/**/*.test.{ts,tsx}' },
+        // Test helpers under testing/ count as tests: they may use in-memory adapters too.
+        { category: 'test', pattern: ['app/src/**/*.test.{ts,tsx}', 'app/src/**/testing/**'] },
       ],
       'boundaries/elements': [
         { type: 'domain', pattern: 'app/src/domain' },
@@ -121,6 +122,17 @@ export default defineConfig([
             },
           ],
         },
+      ],
+    },
+  },
+  {
+    // Production code must not import test helpers.
+    files: ['app/src/**/*.{ts,tsx}'],
+    ignores: ['app/src/**/*.test.{ts,tsx}', 'app/src/**/testing/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [{ group: ['**/testing/*'], message: 'Test helpers are for tests only.' }] },
       ],
     },
   },
