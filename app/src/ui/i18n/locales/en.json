@@ -20,5 +20,8 @@
       "en": "English"
     },
     "saveFailed": "Could not save the setting. Please try again."
+  },
+  "dialog": {
+    "close": "Close"
   }
 }

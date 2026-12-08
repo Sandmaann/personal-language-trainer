@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { SettingsValues } from '../../domain/settings';
+import { RadioGroup } from '../components/RadioGroup';
 import { useWatch } from '../hooks/use-watch';
 import { useServices } from '../services-context';
 
@@ -36,23 +37,19 @@ export function LanguageSetting() {
   };
 
   return (
-    <fieldset>
-      <legend>{t('settings.language.legend')}</legend>
-      {OPTIONS.map((option) => (
-        <label key={option.value}>
-          <input
-            type="radio"
-            name="uiLanguage"
-            value={option.value}
-            checked={current === option.value}
-            onChange={() => {
-              choose(option.value);
-            }}
-          />
-          <span lang={option.lang}>{t(option.labelKey)}</span>
-        </label>
-      ))}
+    <>
+      <RadioGroup
+        name="uiLanguage"
+        legend={t('settings.language.legend')}
+        options={OPTIONS.map((option) => ({
+          value: option.value,
+          label: t(option.labelKey),
+          lang: option.lang,
+        }))}
+        value={current}
+        onChange={choose}
+      />
       {saveFailed && <p role="alert">{t('settings.saveFailed')}</p>}
-    </fieldset>
+    </>
   );
 }
