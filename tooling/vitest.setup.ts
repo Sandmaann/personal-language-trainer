@@ -1,4 +1,6 @@
 import '@testing-library/jest-dom/vitest';
+// Global IndexedDB for Dexie tests: liveQuery reads the global API when Dexie is imported.
+import 'fake-indexeddb/auto';
 import { cleanup } from '@testing-library/react';
 import { afterEach } from 'vitest';
 
