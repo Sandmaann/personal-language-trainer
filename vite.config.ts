@@ -9,6 +9,8 @@ const repositoryRoot = fileURLToPath(new URL('.', import.meta.url));
 
 export default defineConfig({
   root: 'app',
+  // GitHub Pages serves the app under /<repository>/; the Pages workflow sets BASE_PATH.
+  base: process.env['BASE_PATH'] ?? '/',
   plugins: [react(), VitePWA(pwaOptions)],
   build: {
     outDir: '../dist',
