@@ -69,5 +69,10 @@
       "eslint --max-warnings 0 --no-warn-ignored"
     ],
     "!(*.{ts,tsx,js,mjs})": "prettier --write --ignore-unknown"
+  },
+  "overrides": {
+    "workbox-build": {
+      "glob": "^15.0.2"
+    }
   }
 }
