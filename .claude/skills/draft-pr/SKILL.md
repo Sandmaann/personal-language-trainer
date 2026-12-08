@@ -14,10 +14,10 @@ Prepare a draft pull request for issue #$issue from the current branch. Never me
 4. Run the `reviewer` subagent. It can only read files, so pass it everything it cannot get itself: the output of `git diff main...HEAD`, the output of `git log main..HEAD` (full commit messages), the drafted pull request title, the issue number and its acceptance criteria. Fix findings that are clearly in scope; report anything you did not fix.
 5. Check the acceptance criteria of `gh issue view $issue` one by one and note which test covers each.
 6. Make sure docs touched by the change are updated (`docs/developers.md`, milestone assumptions under "Found during the work", README if needed). Propose an ADR if a significant decision was made and the user has not approved one yet.
-7. Push the branch (`git push -u origin <branch>`).
-8. Create the draft pull request with `gh pr create --draft --title "<title>" --body-file - <<'EOF' … EOF` (keep `--draft` as the first flag):
+7. Push the branch (`git safepush -u origin <branch>`).
+8. Create the draft pull request with `git later gh pr create --draft --title "<title>" --body-file - <<'EOF' … EOF` (keep `--draft` as the first flag after `gh pr create`):
    - Body: fill `.github/pull_request_template.md`: Summary, `Closes #$issue`, Acceptance criteria (copied from the issue, one unticked checkbox each, with the covering test from step 5), Changes, How to test (concrete steps for phone and desktop).
    - "Decisions" is the user's to write in their own words. Write no text there; at most add an HTML comment as a reminder that points to the relevant assumptions or ADRs. Leave "Screenshots" for the user with a short prompt on what to add.
    - Leave the checklist unticked. Keep the "Generated with Claude Code" line. No session links.
    - Keep it short and factual; no generic phrases.
-9. Report: link to the pull request, what the user should test, which checklist items need the user's own verification (offline, phone, keyboard, light/dark).
+9. Report: link to the pull request (if push and pull request were queued, say so instead; the pull request appears once they have run), what the user should test, which checklist items need the user's own verification (offline, phone, keyboard, light/dark).

@@ -83,7 +83,7 @@ npm run preview        # serve the production build locally
 
 ## Plans, decisions and other artefacts
 
-- **Approved plan:** post it as a comment on the GitHub issue (`gh issue comment <number> --body-file …`). Do not commit plan files.
+- **Approved plan:** post it as a comment on the GitHub issue (`git later gh issue comment <number> --body-file …`). Do not commit plan files.
 - **Assumptions:** record what was agreed in the plan and what was found during the work under "Assumptions" in the milestone document.
 - **Significant decisions** (architecture, data model, libraries, trade-offs that are hard to reverse): propose a short ADR in `docs/adr/NNNN-title.md` (context, decision, consequences; half a page). The user approves it before it is committed. If it changes a rule, the SPEC is updated by the user's decision.
 - **Pull request description:** summary, changes, decisions and how to test, as in the template.
@@ -95,8 +95,10 @@ npm run preview        # serve the production build locally
 - Conventional Commits in English: `<type>(<scope>): <summary>`, imperative, lower case, no trailing period, header (the whole first line) at most 72 characters. Types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `build`, `ci`, `perf`, `style`.
 - Body only when the reason is not obvious: explain why, reference SPEC sections where relevant.
 - Footer: `Refs #<issue>`; every commit made with Claude Code ends with the `Co-Authored-By: Claude …` trailer. Do not remove it. No `Claude-Session` trailer and no session links in commits or pull requests.
-- Pull requests: create as **draft** with `gh pr create --draft`, fill `.github/pull_request_template.md`, title = Conventional Commit line, link the issue with `Closes #<issue>`, list the issue's acceptance criteria as checkboxes with the covering test. Keep the "Generated with Claude Code" note.
+- Pull requests: create as **draft** with `git later gh pr create --draft`, fill `.github/pull_request_template.md`, title = Conventional Commit line, link the issue with `Closes #<issue>`, list the issue's acceptance criteria as checkboxes with the covering test. Keep the "Generated with Claude Code" note.
 - **Never merge.** The user reviews, completes the pull request and squash-merges.
+- **Publishing** goes through the maintainer's local tools: push with `git safepush` (same arguments as `git push`; plain `git push` is blocked), and run GitHub commands that create or change something (`gh pr create`, `gh issue comment`, …) as `git later gh …`. Both may collect the action and run it later in a batch. A message that it was queued is success: do not retry or work around it, do not wait for CI or the remote branch, tell the user and stop the workflow there.
+- **Next story while a pull request is open:** if it builds on the open one, branch off that branch instead of `main`; after the squash merge, rebase with `git rebase --onto origin/main <previous-branch>`.
 
 ## Forbidden
 
