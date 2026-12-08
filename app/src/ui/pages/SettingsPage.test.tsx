@@ -79,3 +79,25 @@ describe('SettingsPage language switch', () => {
     expect(screen.getByText('English')).toHaveAttribute('lang', 'en');
   });
 });
+
+describe('SettingsPage when saving fails', () => {
+  it('tells the user and keeps the current choice', async () => {
+    const services = createTestServices();
+    renderApp({
+      path: '/settings',
+      services: {
+        ...services,
+        updateSettings: () => Promise.reject(new Error('quota exceeded')),
+      },
+      wrap: (app: ReactNode) => <LanguageSync preferredLanguages={['en-US']}>{app}</LanguageSync>,
+    });
+
+    await choose('Deutsch');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not save the setting. Please try again.',
+    );
+    expect(screen.getByRole('radio', { name: 'System language' })).toBeChecked();
+    expect(screen.getByRole('heading', { name: 'Settings' })).toBeInTheDocument();
+  });
+});

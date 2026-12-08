@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { SettingsValues } from '../../domain/settings';
 import { useWatch } from '../hooks/use-watch';
@@ -21,6 +22,18 @@ export function LanguageSetting() {
   const { watchSettings, updateSettings } = useServices();
   const settings = useWatch(watchSettings);
   const current = settings.status === 'ready' ? settings.value.uiLanguage : undefined;
+  const [saveFailed, setSaveFailed] = useState(false);
+
+  const choose = (uiLanguage: UiLanguageSetting) => {
+    updateSettings({ uiLanguage }).then(
+      () => {
+        setSaveFailed(false);
+      },
+      () => {
+        setSaveFailed(true);
+      },
+    );
+  };
 
   return (
     <fieldset>
@@ -32,11 +45,14 @@ export function LanguageSetting() {
             name="uiLanguage"
             value={option.value}
             checked={current === option.value}
-            onChange={() => void updateSettings({ uiLanguage: option.value })}
+            onChange={() => {
+              choose(option.value);
+            }}
           />
           <span lang={option.lang}>{t(option.labelKey)}</span>
         </label>
       ))}
+      {saveFailed && <p role="alert">{t('settings.saveFailed')}</p>}
     </fieldset>
   );
 }

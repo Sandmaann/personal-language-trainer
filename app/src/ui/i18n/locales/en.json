@@ -18,6 +18,7 @@
       "system": "System language",
       "de": "Deutsch",
       "en": "English"
-    }
+    },
+    "saveFailed": "Could not save the setting. Please try again."
   }
 }
