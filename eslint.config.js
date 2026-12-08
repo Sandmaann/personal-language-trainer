@@ -101,7 +101,11 @@ export default defineConfig([
   {
     files: ['**/*.test.{ts,tsx}'],
     plugins: { vitest },
-    rules: vitest.configs.recommended.rules,
+    rules: {
+      ...vitest.configs.recommended.rules,
+      // expectTypeOf assertions fail in `tsc -b`, which `npm run check` runs.
+      'vitest/expect-expect': ['error', { assertFunctionNames: ['expect', 'expectTypeOf'] }],
+    },
   },
   {
     files: ['*.{js,ts}', '.claude/hooks/*.mjs', 'tooling/**/*.ts'],

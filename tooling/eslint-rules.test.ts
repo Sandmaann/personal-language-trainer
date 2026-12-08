@@ -35,6 +35,13 @@ describe('assertion rule', () => {
 
     expect(await lint('app/src/domain/probe.test.ts', code)).toEqual([]);
   });
+
+  it('accepts a type assertion', async () => {
+    const code =
+      "import { expectTypeOf, it } from 'vitest';\nit('types', () => {\n  expectTypeOf(1).toBeNumber();\n});\n";
+
+    expect(await lint('app/src/domain/probe.test.ts', code)).toEqual([]);
+  });
 });
 
 describe('layer boundaries', () => {
