@@ -164,6 +164,11 @@ Found during the work:
 - S0.4: Files under `app/src/**/testing/` count as test code for the layer rule (may use in-memory adapters); production code may not import them (`no-restricted-imports`).
 - S0.4: The empty `App` component is replaced by `Layout` with the main navigation; unknown paths redirect to `/`.
 - S0.4: Bundle grew from 398 kB to 553 kB (gzip 123 kB to 172 kB) with React Router and i18next; Vite warns above 500 kB. Code splitting is left until after the MVP (#43).
+- S0.5: Vitest does not load CSS (`?raw` imports come back empty), so the token and font tests live in `tooling/` and read the files as text.
+- S0.5: The font CSS is about 350 kB (137 kB gzip) because of roughly 370 unicode-range `@font-face` rules; the JS bundle is unchanged.
+- S0.5: The app mark 学 comes from the language files (`app.mark`, same in both) so the UI text lint rule needs no exception; only the dev-only overview page (`app/src/ui/dev/`) is exempt.
+- S0.5: jsdom has no `showModal()`; the dialog test stubs it and fires `cancel` for Esc. Real Esc and focus trap are checked manually.
+- S0.5: The language setting now uses `RadioGroup`; its save error is rendered after the group instead of inside the fieldset.
 
 ## To agree on in the plan
 
