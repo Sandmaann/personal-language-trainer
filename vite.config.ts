@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { pwaOptions } from './pwa.config.ts';
+import { inlineAssetsExceptFonts } from './tooling/vite/inline-assets.ts';
 
 const repositoryRoot = fileURLToPath(new URL('.', import.meta.url));
 
@@ -15,6 +16,7 @@ export default defineConfig({
   build: {
     outDir: '../dist',
     emptyOutDir: true,
+    assetsInlineLimit: inlineAssetsExceptFonts,
   },
   test: {
     // Vite serves from app/, but tests also live in tooling/.
