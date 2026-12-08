@@ -186,6 +186,7 @@ Found during the work:
 - S0.2: Precache is about 1.3 MB (CSS 350 kB and JS 560 kB included). The plugin adds the manifest and its icons to the precache itself, so the glob leaves them out.
 - S0.2: `npm audit` reported moderate advisories in `glob`/`minimatch` under `workbox-build` 7.4.1 (latest). Fixed with an `overrides` entry that pins `glob` 15 for `workbox-build`; the precache list is unchanged. Remove it once `workbox-build` updates.
 - S0.2: Git Bash rewrites `BASE_PATH=/…/` into a Windows path; local builds with a base path need `MSYS_NO_PATHCONV=1`. CI runs on Linux and is not affected.
+- #48: `crypto.randomUUID()` exists only in secure contexts, so saving failed on a phone over `http://<pc-ip>:5173`. The ID generator falls back to a UUID v4 from `crypto.getRandomValues()`.
 - S0.2: The `theme-color` meta tags in `index.html` follow only the system theme; with a manual theme that differs from the system, the browser bar colour does not match. A test keeps both values equal to the `--color-surface` tokens.
 - S0.2: The `fonts` runtime cache expires slices unused for a year, so slices from an old fontsource version do not stay forever (review finding).
 - S0.6: Vite inlined 11 small `.woff` files as `data:` URIs; `build.assetsInlineLimit` now keeps font files separate so `font-src 'self'` holds.
