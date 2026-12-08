@@ -13,3 +13,4 @@ Short records of significant decisions: architecture, data model, libraries, and
 | [0002](0002-local-data-model-and-schema-migrations.md) | Local data model and schema migrations | Accepted |
 | [0003](0003-i18next-for-ui-strings.md)                 | i18next for UI strings                 | Accepted |
 | [0004](0004-design-tokens-and-bundled-fonts.md)        | Design tokens and bundled fonts        | Accepted |
+| [0005](0005-service-worker-caching-and-updates.md)     | Service worker, caching and updates    | Accepted |

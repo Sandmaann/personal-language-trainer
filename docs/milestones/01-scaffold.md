@@ -175,6 +175,11 @@ Found during the work:
 - S0.5: The app mark 学 comes from the language files (`app.mark`, same in both) so the UI text lint rule needs no exception; only the dev-only overview page (`app/src/ui/dev/`) is exempt.
 - S0.5: jsdom has no `showModal()`; the dialog test stubs it and fires `cancel` for Esc. Real Esc and focus trap are checked manually.
 - S0.5: The language setting now uses `RadioGroup`; its save error is rendered after the group instead of inside the fieldset.
+- S0.5: Two `SettingsPage` tests failed intermittently: after a language change `LanguageSync` remounts the page and the setting subscribes again, so the radio state can lag behind the heading. The checks now wait with `waitFor` (pre-existing since S0.4).
+- S0.2: The placeholder icon is an ensō circle instead of 学: turning the glyph into a path needs font tooling that is not installed, and text in an SVG depends on installed fonts.
+- S0.2: Precache is about 1.3 MB (CSS 350 kB and JS 560 kB included). The plugin adds the manifest and its icons to the precache itself, so the glob leaves them out.
+- S0.2: `npm audit` reported moderate advisories in `glob`/`minimatch` under `workbox-build` 7.4.1 (latest). Fixed with an `overrides` entry that pins `glob` 15 for `workbox-build`; the precache list is unchanged. Remove it once `workbox-build` updates.
+- S0.2: Git Bash rewrites `BASE_PATH=/…/` into a Windows path; local builds with a base path need `MSYS_NO_PATHCONV=1`. CI runs on Linux and is not affected.
 
 ## To agree on in the plan
 
