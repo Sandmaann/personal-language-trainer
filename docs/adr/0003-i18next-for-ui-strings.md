@@ -21,5 +21,5 @@ SPEC §12 requires UI strings from `de` and `en` files with English fallback, sw
 
 - Bundle size: together with React Router (also added in #4) the app bundle grew from 398 kB to 553 kB (gzip 123 kB to 172 kB).
 - Replacing i18next later means swapping `createI18n` and `useTranslation`. The JSON files stay.
-- A new language means a new JSON file, an entry in `UI_LANGUAGES` and the settings enum, and the completeness test covers it.
+- A new language means a new JSON file and a value in the `uiLanguage` settings enum (`UI_LANGUAGES` is derived from it); the completeness test covers the file.
 - Text that reaches the UI through props or variables is not caught by the lint rule. Reviews still have to check it.

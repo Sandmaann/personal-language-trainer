@@ -11,4 +11,4 @@ Short records of significant decisions: architecture, data model, libraries, and
 | ------------------------------------------------------ | -------------------------------------- | -------- |
 | [0001](0001-single-package-at-repository-root.md)      | Single package at the repository root  | Accepted |
 | [0002](0002-local-data-model-and-schema-migrations.md) | Local data model and schema migrations | Accepted |
-| [0003](0003-i18next-for-ui-strings.md)                 | i18next for UI strings                 | Proposed |
+| [0003](0003-i18next-for-ui-strings.md)                 | i18next for UI strings                 | Accepted |
