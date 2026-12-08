@@ -188,6 +188,11 @@ Found during the work:
 - S0.2: Git Bash rewrites `BASE_PATH=/…/` into a Windows path; local builds with a base path need `MSYS_NO_PATHCONV=1`. CI runs on Linux and is not affected.
 - S0.2: The `theme-color` meta tags in `index.html` follow only the system theme; with a manual theme that differs from the system, the browser bar colour does not match. A test keeps both values equal to the `--color-surface` tokens.
 - S0.2: The `fonts` runtime cache expires slices unused for a year, so slices from an old fontsource version do not stay forever (review finding).
+- S0.6: Vite inlined 11 small `.woff` files as `data:` URIs; `build.assetsInlineLimit` now keeps font files separate so `font-src 'self'` holds.
+- S0.6: zod 4 probes `new Function` to decide on its JIT; under the CSP that logs a policy violation although zod falls back. `main.tsx` sets `z.config({ jitless: true })`.
+- S0.6: Checked in headless Chrome against `npm run preview`: start page, settings and both new pages render without CSP violations or console errors, all requests go to the app's origin, the service worker registers, and an external `fetch` is blocked by `connect-src 'self'`.
+- S0.6: The licence notices cover the packages rendered into the bundle (dexie, i18next, react, react-dom, react-i18next, react-router, scheduler, workbox-window, zod) and the six Workbox modules of the service worker. Fontsource packages are credited as fonts on the page.
+- S0.6: The first ESLint rule test timed out once (5 s) under full parallel load: it also paid for loading `eslint.config.js` with all plugins (about 2 s under load). The config now loads once in `beforeAll` with its own timeout.
 
 ## To agree on in the plan
 
