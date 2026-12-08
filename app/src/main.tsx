@@ -8,7 +8,13 @@ import type { SettingsDependencies } from './application/settings/dependencies';
 import { updateSettings } from './application/settings/update-settings';
 import { watchSettings } from './application/settings/watch-settings';
 import { DEFAULT_LANGUAGE_PAIR, LOCAL_USER_ID } from './domain/record';
-import { App } from './ui/App';
+import { resolveUiLanguage } from './domain/ui-language';
+import { I18nextProvider } from 'react-i18next';
+import { createBrowserRouter } from 'react-router';
+import { RouterProvider } from 'react-router/dom';
+import { createI18n } from './ui/i18n/i18n';
+import { LanguageSync } from './ui/i18n/LanguageSync';
+import { routes } from './ui/routes';
 import { ServicesProvider, type AppServices } from './ui/services-context';
 
 // Composition root: the only place that knows the concrete adapters.
@@ -25,6 +31,10 @@ const services: AppServices = {
   updateSettings: (input) => updateSettings(settingsDependencies, input),
 };
 
+// Start in the browser language; LanguageSync switches once the saved setting is loaded.
+const i18n = createI18n(resolveUiLanguage('system', navigator.languages));
+const router = createBrowserRouter(routes, { basename: import.meta.env.BASE_URL });
+
 const container = document.getElementById('root');
 if (!container) {
   throw new Error('Root element #root is missing in index.html');
@@ -33,7 +43,11 @@ if (!container) {
 createRoot(container).render(
   <StrictMode>
     <ServicesProvider services={services}>
-      <App />
+      <I18nextProvider i18n={i18n}>
+        <LanguageSync>
+          <RouterProvider router={router} />
+        </LanguageSync>
+      </I18nextProvider>
     </ServicesProvider>
   </StrictMode>,
 );

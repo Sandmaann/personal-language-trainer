@@ -1,0 +1,25 @@
+import { createFixedClock } from '../../adapters/in-memory/clock';
+import { createSequentialIdGenerator } from '../../adapters/in-memory/id-generator';
+import { createInMemorySettingsRepository } from '../../adapters/in-memory/settings-repository';
+import type { SettingsRepository } from '../../application/ports/settings-repository';
+import { updateSettings } from '../../application/settings/update-settings';
+import { watchSettings } from '../../application/settings/watch-settings';
+import { DEFAULT_LANGUAGE_PAIR, LOCAL_USER_ID } from '../../domain/record';
+import type { AppServices } from '../services-context';
+
+/** The app's use cases wired to in-memory adapters, like main.tsx does with Dexie. */
+export function createTestServices(
+  settingsRepository: SettingsRepository = createInMemorySettingsRepository(),
+): AppServices {
+  const dependencies = {
+    settingsRepository,
+    clock: createFixedClock(),
+    idGenerator: createSequentialIdGenerator(),
+    userId: LOCAL_USER_ID,
+    languagePair: DEFAULT_LANGUAGE_PAIR,
+  };
+  return {
+    watchSettings: (observer) => watchSettings(dependencies, observer),
+    updateSettings: (input) => updateSettings(dependencies, input),
+  };
+}

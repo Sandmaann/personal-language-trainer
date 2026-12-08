@@ -9,6 +9,10 @@ import tseslint from 'typescript-eslint';
 // React itself and React-bound packages such as react-router or react-i18next.
 const reactPackages = ['react', 'react/**', 'react-*', 'react-*/**', '@testing-library/react'];
 
+// JSX attributes that hold text users see or hear.
+const textAttributes =
+  '/^(aria-(label|description|roledescription|valuetext|placeholder)|title|alt|placeholder|label)$/';
+
 export default defineConfig([
   globalIgnores(['dist', 'coverage', 'tooling/fixtures', '.tmp']),
   {
@@ -32,6 +36,29 @@ export default defineConfig([
     languageOptions: { globals: globals.browser },
   },
   {
+    // No hard-coded UI text (CLAUDE.md): visible text and accessible names come from t().
+    // A guard rail, not proof: text passed through other props or variables is not caught.
+    files: ['app/src/**/*.tsx'],
+    ignores: ['**/*.test.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'JSXText[value=/\\p{L}/u]',
+          message: 'UI text must come from the language files (t()).',
+        },
+        {
+          selector: `JSXAttribute[name.name=${textAttributes}] > Literal`,
+          message: 'UI text must come from the language files (t()).',
+        },
+        {
+          selector: `JSXAttribute[name.name=${textAttributes}] > JSXExpressionContainer > :matches(Literal, TemplateLiteral)`,
+          message: 'UI text must come from the language files (t()).',
+        },
+      ],
+    },
+  },
+  {
     // Layer rule (SPEC §5): dependencies point inward only; main.tsx is the composition root.
     files: ['app/src/**/*.{ts,tsx}'],
     plugins: { boundaries },
@@ -39,7 +66,8 @@ export default defineConfig([
       'import/resolver': { node: { extensions: ['.ts', '.tsx', '.js'] } },
       'boundaries/files': [
         { category: 'entry', pattern: 'app/src/main.tsx' },
-        { category: 'test', pattern: 'app/src/**/*.test.{ts,tsx}' },
+        // Test helpers under testing/ count as tests: they may use in-memory adapters too.
+        { category: 'test', pattern: ['app/src/**/*.test.{ts,tsx}', 'app/src/**/testing/**'] },
       ],
       'boundaries/elements': [
         { type: 'domain', pattern: 'app/src/domain' },
@@ -95,6 +123,17 @@ export default defineConfig([
             },
           ],
         },
+      ],
+    },
+  },
+  {
+    // Production code must not import test helpers.
+    files: ['app/src/**/*.{ts,tsx}'],
+    ignores: ['app/src/**/*.test.{ts,tsx}', 'app/src/**/testing/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [{ group: ['**/testing/**'], message: 'Test helpers are for tests only.' }] },
       ],
     },
   },

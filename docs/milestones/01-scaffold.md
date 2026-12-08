@@ -129,6 +129,12 @@ Agreed in the plan:
 - S0.3: The React context carries settings use cases (`watchSettings`, `updateSettings`), not repositories.
 - S0.3: New dependencies dexie, zod and fake-indexeddb (dev), each at the latest version.
 - S0.3: Port methods are the ones listed in the plan on #3; they cover the acceptance criteria (category index, change subscriptions, review log) before a use case calls them.
+- S0.4: i18next with react-i18next (industry standard, chosen over an own module for extensibility); own instance per app or test, resources bundled, `fallbackLng: 'en'`, keys typed from `en.json`.
+- S0.4: Only `de` and `en`; `system` resolves via `navigator.languages`, fallback `en`. `de.json` must be complete (test); the fallback is a safety net.
+- S0.4: The language comes from the settings (`uiLanguage`), not from the i18next language detector; `<html lang>` follows it. The app renders after the settings have loaded, to avoid a language flash.
+- S0.4: React Router introduced with `createBrowserRouter`, routes `/` and `/settings`. Deep-link fallback on GitHub Pages is an open point for S0.2.
+- S0.4: A lint rule rejects JSX text with letters and string literals in `aria-label`, `title`, `alt`, `placeholder`, `label` (test files excluded); it is a guard rail, not proof.
+- S0.4: Language switch uses native form elements until the base components of S0.5.
 
 Found during the work:
 
@@ -147,6 +153,9 @@ Found during the work:
 - S0.3: fake-indexeddb is registered globally in the Vitest setup; Dexie's `liveQuery` silently emits nothing without the global IndexedDB API.
 - S0.3: `watch*` use cases take an `Observer` as a transport argument; only the emitted values must be serialisable. Other use-case input stays free of functions.
 - S0.3: `expectTypeOf` counts as an assertion for `vitest/expect-expect` (the review-log type test); `tsc -b` enforces it. The Vitest lint rules also cover `adapters/contract-tests/*.contract.ts`.
+- S0.4: Files under `app/src/**/testing/` count as test code for the layer rule (may use in-memory adapters); production code may not import them (`no-restricted-imports`).
+- S0.4: The empty `App` component is replaced by `Layout` with the main navigation; unknown paths redirect to `/`.
+- S0.4: Bundle grew from 398 kB to 553 kB (gzip 123 kB to 172 kB) with React Router and i18next; Vite warns above 500 kB. Code splitting is left until after the MVP (#43).
 
 ## To agree on in the plan
 

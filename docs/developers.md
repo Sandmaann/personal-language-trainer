@@ -72,6 +72,17 @@ Decisions: [ADR 0002](adr/0002-local-data-model-and-schema-migrations.md).
 
 Changing the schema: append a step to `SCHEMA_VERSIONS` in `adapters/dexie/database.ts` (new `version`, the changed `stores`, an `upgrade` for existing data). Never edit a released step. Add a migration test like `adapters/dexie/migration.test.ts`, which writes data with the old versions and opens the database with the new list.
 
+### UI text and routing
+
+Decisions: [ADR 0003](adr/0003-i18next-for-ui-strings.md).
+
+- Texts live in `app/src/ui/i18n/locales/en.json` (reference) and `de.json`. Components use `useTranslation()` and `t('key')`. Unknown keys fail the typecheck, and a test fails if `de.json` lacks a key from `en.json`.
+- Lint rejects JSX text with letters and literals in `aria-label`, `title`, `alt`, `placeholder` and `label` outside tests. Text passed through other props is not checked.
+- Japanese from data goes through `<JapaneseText>` (`lang="ja"`).
+- `LanguageSync` applies the saved `uiLanguage` to i18next, `<html lang>` and the title, and renders the app only once the language matches.
+- Routes: `app/src/ui/routes.tsx` (`/`, `/settings`; unknown paths redirect to `/`). `main.tsx` uses `createBrowserRouter` with Vite's `BASE_URL` as basename.
+- Component tests render the app with `renderApp()` from `ui/testing/render.tsx` (memory router, fresh i18n instance, in-memory services from `ui/testing/services.ts`). Files under `testing/` count as test code; production code may not import them.
+
 ## Testing
 
 - Vitest with jsdom and Testing Library; test files sit next to the code as `*.test.ts(x)`.

@@ -1,0 +1,24 @@
+{
+  "app": {
+    "title": "Personal Language Trainer"
+  },
+  "nav": {
+    "label": "Hauptnavigation",
+    "home": "Start",
+    "settings": "Einstellungen"
+  },
+  "home": {
+    "heading": "Willkommen",
+    "intro": "Hier erscheint dein Lernmaterial."
+  },
+  "settings": {
+    "heading": "Einstellungen",
+    "language": {
+      "legend": "Sprache",
+      "system": "Systemsprache",
+      "de": "Deutsch",
+      "en": "English"
+    },
+    "saveFailed": "Die Einstellung konnte nicht gespeichert werden. Bitte versuche es noch einmal."
+  }
+}
