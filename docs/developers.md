@@ -59,11 +59,26 @@ Also: no React or React-bound packages (`react*`) in `domain` and `application`,
 
 Exception for tests: test files in `application` and `ui` may import `app/src/adapters/in-memory/**`, so use cases and hooks can be tested against in-memory adapters. Production code may not. `tooling/domain-environment.test.ts` checks the domain type environment. `tooling/eslint-rules.test.ts` covers the rule with fixture files in `tooling/fixtures/`. When you change the rule, update the tests.
 
+### Local data
+
+Decisions: [ADR 0002](adr/0002-local-data-model-and-schema-migrations.md).
+
+- Record schemas (zod) and types: `app/src/domain/*.ts`. Every record extends `baseRecordSchema`.
+- Ports: `app/src/application/ports/`. `watch*` methods take an `Observer` and emit the current value right away, then after every change.
+- Implementations: `adapters/dexie/` (app) and `adapters/in-memory/` (tests). Both run the shared suites in `adapters/contract-tests/`. A new port method gets a contract test first.
+- The review log has no update or delete. A type test and the contract suite check this.
+- React: `main.tsx` binds the use cases to their adapters and passes them through `ServicesProvider`. Components read them with `useServices()` and subscribe with `useWatch()`.
+- `userId` is `LOCAL_USER_ID` (`'local'`), referenced only by `main.tsx`. Accounts later replace it with a migration.
+
+Changing the schema: append a step to `SCHEMA_VERSIONS` in `adapters/dexie/database.ts` (new `version`, the changed `stores`, an `upgrade` for existing data). Never edit a released step. Add a migration test like `adapters/dexie/migration.test.ts`, which writes data with the old versions and opens the database with the new list.
+
 ## Testing
 
 - Vitest with jsdom and Testing Library; test files sit next to the code as `*.test.ts(x)`.
 - Imports come from `vitest` explicitly (no globals). Every test needs an assertion (`vitest/expect-expect`).
 - Domain and use cases are tested against in-memory adapters, not Dexie.
+- Dexie tests run on fake-indexeddb, registered globally in `tooling/vitest.setup.ts` (Dexie's `liveQuery` only works with the global IndexedDB API). `adapters/dexie/test-database.ts` creates a fresh database per test.
+- Type-level assertions (`expectTypeOf`) count as assertions for the lint rule; `tsc -b` fails on them.
 - Coverage (v8) is measured and enforced only for `app/src/domain` and `app/src/application`: 90 % for lines, branches, functions and statements. The UI has no quota. The report is printed as text in the CI log.
 
 ## Workflow

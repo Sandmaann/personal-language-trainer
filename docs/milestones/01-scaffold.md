@@ -141,6 +141,9 @@ Found during the work:
 - S0.8: The format hook honours only `.prettierignore`, not `.gitignore`, so it can format gitignored files Claude edits (e.g. `CLAUDE.local.md`, test files in `.tmp/`).
 - S0.8: Tooling tests that spawn processes run in the Vitest `node` environment (`// @vitest-environment node`); the default stays jsdom.
 - S0.8: ESLint now also covers `*.mjs` (the format hook, with Node globals) and ignores `.tmp/` (review finding).
+- S0.3: The Dexie `settings` table is keyed by `userId` (not `id` plus a unique `userId` index), so saving replaces the one record per user.
+- S0.3: fake-indexeddb is registered globally in the Vitest setup; Dexie's `liveQuery` silently emits nothing without the global IndexedDB API.
+- S0.3: `expectTypeOf` counts as an assertion for `vitest/expect-expect` (the review-log type test); `tsc -b` enforces it.
 - S0.8: Deny rules were verified manually with harmless variants (`gh pr merge 99999`, `git push origin main --dry-run`, `git reset --hard` with an invalid option, reading `.env`).
 
 ## To agree on in the plan

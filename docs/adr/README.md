@@ -7,6 +7,7 @@ Short records of significant decisions: architecture, data model, libraries, and
 - An ADR is proposed in a pull request and committed after the maintainer approves it. If it changes a rule, the maintainer updates `docs/SPEC.md`.
 - Accepted ADRs are not rewritten. A later decision gets a new ADR that supersedes the old one; the old one is marked "Superseded by NNNN".
 
-| ADR                                               | Title                                 | Status   |
-| ------------------------------------------------- | ------------------------------------- | -------- |
-| [0001](0001-single-package-at-repository-root.md) | Single package at the repository root | Accepted |
+| ADR                                                    | Title                                  | Status   |
+| ------------------------------------------------------ | -------------------------------------- | -------- |
+| [0001](0001-single-package-at-repository-root.md)      | Single package at the repository root  | Accepted |
+| [0002](0002-local-data-model-and-schema-migrations.md) | Local data model and schema migrations | Accepted |
