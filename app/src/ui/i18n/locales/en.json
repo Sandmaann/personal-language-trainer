@@ -30,7 +30,8 @@
     "back": "Back to settings",
     "about": {
       "heading": "About this app",
-      "privacy": "Privacy"
+      "privacy": "Privacy",
+      "licenses": "Sources & licences"
     }
   },
   "dialog": {
@@ -61,6 +62,28 @@
     "consents": {
       "heading": "Optional data sharing",
       "none": "There is nothing to agree to yet. If an optional feature ever needs to send data, it will appear here and stay off until you turn it on."
+    }
+  },
+  "licenses": {
+    "heading": "Sources & licences",
+    "app": {
+      "heading": "This app",
+      "text": "This app is free software. You may use, study, share and change it under the GNU Affero General Public License, version 3. It comes without any warranty.",
+      "source": "Source code",
+      "licenseText": "Licence text (GNU AGPL v3)"
+    },
+    "fonts": {
+      "heading": "Fonts",
+      "usage": {
+        "ui": "interface",
+        "japanese": "Japanese text",
+        "mark": "app mark"
+      }
+    },
+    "libraries": {
+      "heading": "Libraries",
+      "text": "The app is built with open-source libraries such as React, Dexie, i18next and zod.",
+      "link": "Licences of the included libraries"
     }
   }
 }

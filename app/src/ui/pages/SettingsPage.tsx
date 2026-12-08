@@ -17,6 +17,9 @@ export function SettingsPage() {
           <ListItem>
             <Link to="/settings/privacy">{t('settings.about.privacy')}</Link>
           </ListItem>
+          <ListItem>
+            <Link to="/settings/licenses">{t('settings.about.licenses')}</Link>
+          </ListItem>
         </List>
       </section>
     </>

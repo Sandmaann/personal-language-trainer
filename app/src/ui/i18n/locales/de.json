@@ -30,7 +30,8 @@
     "back": "Zurück zu den Einstellungen",
     "about": {
       "heading": "Über die App",
-      "privacy": "Datenschutz"
+      "privacy": "Datenschutz",
+      "licenses": "Quellen & Lizenzen"
     }
   },
   "dialog": {
@@ -61,6 +62,28 @@
     "consents": {
       "heading": "Optionale Datenweitergabe",
       "none": "Noch gibt es nichts zuzustimmen. Falls eine optionale Funktion einmal Daten senden muss, erscheint sie hier und bleibt aus, bis du sie einschaltest."
+    }
+  },
+  "licenses": {
+    "heading": "Quellen & Lizenzen",
+    "app": {
+      "heading": "Diese App",
+      "text": "Diese App ist freie Software. Du darfst sie unter der GNU Affero General Public License, Version 3, nutzen, untersuchen, weitergeben und verändern. Sie kommt ohne jede Gewährleistung.",
+      "source": "Quellcode",
+      "licenseText": "Lizenztext (GNU AGPL v3)"
+    },
+    "fonts": {
+      "heading": "Schriften",
+      "usage": {
+        "ui": "Oberfläche",
+        "japanese": "japanischer Text",
+        "mark": "App-Zeichen"
+      }
+    },
+    "libraries": {
+      "heading": "Bibliotheken",
+      "text": "Die App nutzt Open-Source-Bibliotheken wie React, Dexie, i18next und zod.",
+      "link": "Lizenzen der enthaltenen Bibliotheken"
     }
   }
 }

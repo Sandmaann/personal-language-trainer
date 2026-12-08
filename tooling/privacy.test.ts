@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { SOURCE_CODE_URL } from '../app/src/ui/licenses/credits.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
@@ -16,17 +17,26 @@ function appSourceFiles(): string[] {
 
 const EXTERNAL_URL = /(?:https?:)?\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+/gi;
 
-/** Links the learner may open; navigation they start, not requests by the app. */
-const ALLOWED_LINKS: string[] = [];
+/**
+ * The only file allowed to name another host: the link to the source code, which the learner
+ * opens; navigation they start, not a request by the app.
+ */
+const LINKS_FILE = join('app/src/ui/licenses/credits.ts');
+
+function externalUrls(file: string): string[] {
+  return readFileSync(join(root, file), 'utf8').match(EXTERNAL_URL) ?? [];
+}
 
 describe('no external resources', () => {
   it('ships no URL to another host in app code, styles or index.html', () => {
-    const found = appSourceFiles().flatMap((file) =>
-      (readFileSync(join(root, file), 'utf8').match(EXTERNAL_URL) ?? [])
-        .filter((url) => !ALLOWED_LINKS.some((link) => link.includes(url)))
-        .map((url) => `${file.split(sep).join('/')}: ${url}`),
-    );
+    const found = appSourceFiles()
+      .filter((file) => file !== LINKS_FILE)
+      .flatMap((file) => externalUrls(file).map((url) => `${file.split(sep).join('/')}: ${url}`));
     expect(found).toEqual([]);
+  });
+
+  it('names no other host than the source code link', () => {
+    expect(externalUrls(LINKS_FILE)).toEqual([new URL(SOURCE_CODE_URL).origin]);
   });
 });
 
