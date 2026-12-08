@@ -6,6 +6,7 @@ import {
   APP_NAME,
   APP_SHORT_NAME,
   BACKGROUND_COLOR,
+  FONT_CACHE_MAX_AGE_SECONDS,
   FONT_SLICE_PATTERN,
   manifest,
   PRECACHE_PATTERNS,
@@ -15,10 +16,26 @@ import {
 
 const tokensCss = readFileSync(new URL('../app/src/ui/styles/tokens.css', import.meta.url), 'utf8');
 
-/** Light theme value of a colour token (first declaration in :root). */
+/** Values of a colour token in order of declaration: light theme first, then dark. */
+function tokenValues(name: string): string[] {
+  return tokensCss
+    .split('\n')
+    .filter((line) => line.trim().startsWith(`${name}:`))
+    .map((line) => line.split(':')[1]?.replace(';', '').trim() ?? '');
+}
+
 function lightToken(name: string): string | undefined {
-  const declaration = tokensCss.split('\n').find((line) => line.trim().startsWith(`${name}:`));
-  return declaration?.split(':')[1]?.replace(';', '').trim();
+  return tokenValues(name)[0];
+}
+
+const indexHtml = readFileSync(new URL('../app/index.html', import.meta.url), 'utf8');
+
+/** Browser bar colour that index.html sets for a system colour scheme. */
+function themeColorMeta(scheme: 'light' | 'dark'): string | undefined {
+  const pattern = new RegExp(
+    `<meta name="theme-color" content="([^"]+)" media="\\(prefers-color-scheme: ${scheme}\\)"`,
+  );
+  return pattern.exec(indexHtml)?.[1];
 }
 
 describe('web app manifest', () => {
@@ -39,6 +56,11 @@ describe('web app manifest', () => {
   it('takes its colours from the light theme tokens', () => {
     expect(THEME_COLOR).toBe(lightToken('--color-surface'));
     expect(BACKGROUND_COLOR).toBe(lightToken('--color-bg'));
+  });
+
+  it('colours the browser bar like the surface token in both themes', () => {
+    expect(themeColorMeta('light')).toBe(THEME_COLOR);
+    expect(themeColorMeta('dark')).toBe(tokenValues('--color-surface')[1]);
   });
 
   it('offers 192 and 512 icons and a maskable icon, all present in public/', () => {
@@ -87,6 +109,7 @@ describe('offline caching', () => {
     const [fontRule] = pwaOptions.workbox?.runtimeCaching ?? [];
     expect(fontRule?.urlPattern).toBe(FONT_SLICE_PATTERN);
     expect(fontRule?.handler).toBe('CacheFirst');
+    expect(fontRule?.options?.expiration?.maxAgeSeconds).toBe(FONT_CACHE_MAX_AGE_SECONDS);
     expect(FONT_SLICE_PATTERN.test('/assets/klee-one-42-400-normal-a1B2c3D4.woff2')).toBe(true);
     expect(FONT_SLICE_PATTERN.test('/assets/klee-one-42-400-normal-a1B2c3D4.woff')).toBe(false);
   });

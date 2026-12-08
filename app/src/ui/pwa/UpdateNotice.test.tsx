@@ -1,4 +1,4 @@
-import { act, screen } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { createInMemoryAppUpdates } from '../../adapters/in-memory/app-updates';
@@ -44,6 +44,27 @@ describe('UpdateNotice', () => {
 
     expect(appUpdates.appliedCount).toBe(1);
     expect(screen.getByRole('button', { name: 'Update' })).toBeDisabled();
+  });
+
+  it('lets the learner try again when the update fails', async () => {
+    const user = userEvent.setup();
+    const appUpdates = createInMemoryAppUpdates();
+    renderApp({
+      services: {
+        ...createTestServices(createInMemorySettingsRepository(), appUpdates),
+        applyAppUpdate: () => Promise.reject(new Error('activation failed')),
+      },
+    });
+    act(() => {
+      appUpdates.announce();
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Update' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Update' })).toBeEnabled();
+    });
+    expect(screen.getByRole('status')).toBeInTheDocument();
   });
 
   it('hides on "Later" without updating', async () => {

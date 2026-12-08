@@ -40,6 +40,7 @@ export const PRECACHE_PATTERNS = [
   'assets/*-latin-*.woff2',
 ];
 export const FONT_SLICE_PATTERN = /\.woff2$/;
+export const FONT_CACHE_MAX_AGE_SECONDS = 365 * 24 * 60 * 60;
 
 export const pwaOptions: Partial<VitePWAOptions> = {
   strategies: 'generateSW',
@@ -60,6 +61,8 @@ export const pwaOptions: Partial<VitePWAOptions> = {
         options: {
           cacheName: 'fonts',
           cacheableResponse: { statuses: [200] },
+          // Use refreshes the timestamp; drops slices left over from an older font version.
+          expiration: { maxAgeSeconds: FONT_CACHE_MAX_AGE_SECONDS },
         },
       },
     ],

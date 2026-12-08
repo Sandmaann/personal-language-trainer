@@ -19,6 +19,7 @@ SPEC §5 requires an installable PWA that works fully offline after the first lo
 ## Consequences
 
 - Install stays small, but offline a kanji whose slice was never loaded shows in the system font until the device is online again. Online, a new slice may show the system font for a moment (`font-display: swap`).
+- Font slices unused for a year are removed from the runtime cache, so renamed slices after a font update do not pile up.
 - The service worker exists only in production builds; offline behaviour is tested with `npm run build && npm run preview` and on the phone, not in unit tests.
 - Moving to another host means changing `BASE_PATH` and the deploy workflow, nothing in the app.
 - `workbox-build` 7.4.1 still asks for `glob` 11, which has audit advisories. An `overrides` entry in `package.json` pins `glob` 15 for it; remove it once `workbox-build` updates.
