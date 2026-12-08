@@ -4,11 +4,13 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { Observer } from '../../application/ports/observer';
 import { DEFAULT_SETTINGS_VALUES, type SettingsValues } from '../../domain/settings';
 import { ServicesProvider, type AppServices } from '../services-context';
+import { createTestServices } from '../testing/services';
 import { createI18n } from './i18n';
 import { LanguageSync } from './LanguageSync';
 
 function servicesEmitting(emit: (observer: Observer<SettingsValues>) => void): AppServices {
   return {
+    ...createTestServices(),
     watchSettings: (observer) => {
       queueMicrotask(() => {
         emit(observer);
