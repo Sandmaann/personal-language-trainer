@@ -17,6 +17,7 @@ import { LanguageSync } from './ui/i18n/LanguageSync';
 import { routes } from './ui/routes';
 import { ServicesProvider, type AppServices } from './ui/services-context';
 import './ui/styles/tokens.css';
+import './ui/styles/fonts.css';
 import './ui/styles/global.css';
 
 // Composition root: the only place that knows the concrete adapters.
