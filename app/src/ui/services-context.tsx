@@ -1,0 +1,33 @@
+import { createContext, useContext, type ReactNode } from 'react';
+import type { Observer, Unsubscribe } from '../application/ports/observer';
+import type {
+  UpdateSettingsInput,
+  UpdateSettingsOutput,
+} from '../application/settings/update-settings';
+import type { SettingsValues } from '../domain/settings';
+
+/** Use cases with their dependencies already bound by the composition root (main.tsx). */
+export interface AppServices {
+  watchSettings: (observer: Observer<SettingsValues>) => Unsubscribe;
+  updateSettings: (input: UpdateSettingsInput) => Promise<UpdateSettingsOutput>;
+}
+
+const ServicesContext = createContext<AppServices | undefined>(undefined);
+
+export function ServicesProvider({
+  services,
+  children,
+}: {
+  services: AppServices;
+  children: ReactNode;
+}) {
+  return <ServicesContext value={services}>{children}</ServicesContext>;
+}
+
+export function useServices(): AppServices {
+  const services = useContext(ServicesContext);
+  if (!services) {
+    throw new Error('useServices must be used inside <ServicesProvider>');
+  }
+  return services;
+}

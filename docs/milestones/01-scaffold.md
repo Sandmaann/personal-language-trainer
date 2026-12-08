@@ -116,6 +116,19 @@ Agreed in the plan:
 - S0.8: The PR title check in CI is a separate story (#39).
 - S0.9: PR title check runs in its own workflow (`pr-title.yml`, job `pr-title`) so title edits do not rerun the full CI; the title is passed via `env:` and the job never skips (a skipped required check counts as passed).
 - S0.9: The title is checked with the same `commitlint.config.js` as commits; a missing reference is only a warning.
+- S0.3: Profile is a Dexie table and record type only; its repository comes with the profile wizard (M4).
+- S0.3: `userId` is the constant `'local'`, defined once as `LOCAL_USER_ID` in the domain; a later account migration replaces it.
+- S0.3: Field names are camelCase (`userId` for `user_id`); snake_case mapping happens at the server boundary later.
+- S0.3: Timestamps are ISO 8601 strings from the `Clock` port; IDs come from an `IdGenerator` port (addition to the initial ports in SPEC §5).
+- S0.3: The settings record is global per user; its `languagePair` is the active pair. In S0.3 it holds only `uiLanguage` and `theme` (default `system`), without UI.
+- S0.3: `exerciseVariant` is a string (`'1'`, `'2'`, later `'3a'` …) so new variants need no schema change.
+- S0.3: Cards have no scheduling state or card type yet (added by migration in M2); categories are stored on entries only, cards inherit them via `entryId`.
+- S0.3: The app ships schema version 1; the v1 → v2 example migration is test-only but runs through the real migration mechanism.
+- S0.3: Records are not re-validated when read from the local database; zod validates use-case input and output and later imports.
+- S0.3: Subscriptions emit the current value immediately and after every change (like Dexie `liveQuery`).
+- S0.3: The React context carries settings use cases (`watchSettings`, `updateSettings`), not repositories.
+- S0.3: New dependencies dexie, zod and fake-indexeddb (dev), each at the latest version.
+- S0.3: Port methods are the ones listed in the plan on #3; they cover the acceptance criteria (category index, change subscriptions, review log) before a use case calls them.
 
 Found during the work:
 
@@ -130,6 +143,10 @@ Found during the work:
 - S0.8: Tooling tests that spawn processes run in the Vitest `node` environment (`// @vitest-environment node`); the default stays jsdom.
 - S0.8: ESLint now also covers `*.mjs` (the format hook, with Node globals) and ignores `.tmp/` (review finding).
 - S0.8: Deny rules were verified manually with harmless variants (`gh pr merge 99999`, `git push origin main --dry-run`, `git reset --hard` with an invalid option, reading `.env`).
+- S0.3: The Dexie `settings` table is keyed by `userId` (not `id` plus a unique `userId` index), so saving replaces the one record per user.
+- S0.3: fake-indexeddb is registered globally in the Vitest setup; Dexie's `liveQuery` silently emits nothing without the global IndexedDB API.
+- S0.3: `watch*` use cases take an `Observer` as a transport argument; only the emitted values must be serialisable. Other use-case input stays free of functions.
+- S0.3: `expectTypeOf` counts as an assertion for `vitest/expect-expect` (the review-log type test); `tsc -b` enforces it. The Vitest lint rules also cover `adapters/contract-tests/*.contract.ts`.
 
 ## To agree on in the plan
 
