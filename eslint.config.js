@@ -10,7 +10,8 @@ import tseslint from 'typescript-eslint';
 const reactPackages = ['react', 'react/**', 'react-*', 'react-*/**', '@testing-library/react'];
 
 // JSX attributes that hold text users see or hear.
-const textAttributes = '/^(aria-label|title|alt|placeholder|label)$/';
+const textAttributes =
+  '/^(aria-(label|description|roledescription|valuetext|placeholder)|title|alt|placeholder|label)$/';
 
 export default defineConfig([
   globalIgnores(['dist', 'coverage', 'tooling/fixtures', '.tmp']),
@@ -132,7 +133,7 @@ export default defineConfig([
     rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: [{ group: ['**/testing/*'], message: 'Test helpers are for tests only.' }] },
+        { patterns: [{ group: ['**/testing/**'], message: 'Test helpers are for tests only.' }] },
       ],
     },
   },
