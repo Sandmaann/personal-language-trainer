@@ -30,5 +30,10 @@
   },
   "dialog": {
     "close": "Schließen"
+  },
+  "update": {
+    "ready": "Eine neue Version ist bereit.",
+    "apply": "Aktualisieren",
+    "later": "Später"
   }
 }

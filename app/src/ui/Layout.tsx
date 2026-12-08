@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet } from 'react-router';
 import styles from './Layout.module.css';
+import { UpdateNotice } from './pwa/UpdateNotice';
 
 export function Layout() {
   const { t } = useTranslation();
@@ -34,6 +35,7 @@ export function Layout() {
       <main className={styles.main}>
         <Outlet />
       </main>
+      <UpdateNotice />
     </div>
   );
 }

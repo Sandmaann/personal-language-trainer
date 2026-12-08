@@ -132,7 +132,7 @@ Agreed in the plan:
 - S0.4: i18next with react-i18next (industry standard, chosen over an own module for extensibility); own instance per app or test, resources bundled, `fallbackLng: 'en'`, keys typed from `en.json`.
 - S0.4: Only `de` and `en`; `system` resolves via `navigator.languages`, fallback `en`. `de.json` must be complete (test); the fallback is a safety net.
 - S0.4: The language comes from the settings (`uiLanguage`), not from the i18next language detector; `<html lang>` follows it. The app renders after the settings have loaded, to avoid a language flash.
-- S0.4: React Router introduced with `createBrowserRouter`, routes `/` and `/settings`. Deep-link fallback on GitHub Pages is an open point for S0.2.
+- S0.4: React Router introduced with `createBrowserRouter`, routes `/` and `/settings`. Deep-link fallback on GitHub Pages: settled in S0.2.
 - S0.4: A lint rule rejects JSX text with letters and string literals in `aria-label`, `title`, `alt`, `placeholder`, `label` (test files excluded); it is a guard rail, not proof.
 - S0.4: Language switch uses native form elements until the base components of S0.5.
 - S0.5: No UI library; plain CSS with variables (`tokens.css`) and CSS Modules. A headless library is considered only when a complex widget is needed.
@@ -143,6 +143,12 @@ Agreed in the plan:
 - S0.5: Responsive layout is checked manually; no automated layout tests before Playwright.
 - S0.5: A learner setting for the Japanese font is a later story; precaching fonts for offline use belongs to S0.2.
 - S0.5: New dependencies `@fontsource/klee-one`, `@fontsource/pt-sans`, `@fontsource/yuji-syuku`, `@testing-library/user-event` (dev), latest versions.
+- S0.2: Service worker via `vite-plugin-pwa` (`generateSW`, `registerType: 'prompt'`), only in production builds. New dependencies `vite-plugin-pwa` (dev) and `workbox-window`.
+- S0.2: Precache the app shell, PT Sans and the Latin font slices (about 1 MB). Other `.woff2` slices (Japanese, the 学 mark) are cached on first use (cache-first); `.woff` is never cached. Offline, a kanji whose slice was never loaded stays in the system font.
+- S0.2: Manifest in English: name "Personal Language Trainer", short name "学 Trainer", both constants in `pwa.config.ts`. Placeholder icon of our own; PNGs generated once with an uncommitted script.
+- S0.2: Update notice through an `AppUpdates` port and a service worker adapter; it reloads only when the learner taps "Update". "Later" hides it until the next start. No "ready for offline use" message.
+- S0.2: Test host GitHub Pages, deployed from `main` by GitHub Actions under `/personal-language-trainer/` (`BASE_PATH`). Deep links: navigation fallback in the service worker plus `404.html` copied from `index.html` in the deploy workflow. Final hosting stays deferred (SPEC §15).
+- S0.2: Offline and home-screen behaviour are checked manually; Playwright comes later.
 
 Found during the work:
 
@@ -169,11 +175,18 @@ Found during the work:
 - S0.5: The app mark 学 comes from the language files (`app.mark`, same in both) so the UI text lint rule needs no exception; only the dev-only overview page (`app/src/ui/dev/`) is exempt.
 - S0.5: jsdom has no `showModal()`; the dialog test stubs it and fires `cancel` for Esc. Real Esc and focus trap are checked manually.
 - S0.5: The language setting now uses `RadioGroup`; its save error is rendered after the group instead of inside the fieldset.
+- S0.5: Two `SettingsPage` tests failed intermittently: after a language change `LanguageSync` remounts the page and the setting subscribes again, so the radio state can lag behind the heading. The checks now wait with `waitFor` (pre-existing since S0.4).
+- S0.2: The placeholder icon is an ensō circle instead of 学: turning the glyph into a path needs font tooling that is not installed, and text in an SVG depends on installed fonts.
+- S0.2: Precache is about 1.3 MB (CSS 350 kB and JS 560 kB included). The plugin adds the manifest and its icons to the precache itself, so the glob leaves them out.
+- S0.2: `npm audit` reported moderate advisories in `glob`/`minimatch` under `workbox-build` 7.4.1 (latest). Fixed with an `overrides` entry that pins `glob` 15 for `workbox-build`; the precache list is unchanged. Remove it once `workbox-build` updates.
+- S0.2: Git Bash rewrites `BASE_PATH=/…/` into a Windows path; local builds with a base path need `MSYS_NO_PATHCONV=1`. CI runs on Linux and is not affected.
+- S0.2: The `theme-color` meta tags in `index.html` follow only the system theme; with a manual theme that differs from the system, the browser bar colour does not match. A test keeps both values equal to the `--color-surface` tokens.
+- S0.2: The `fonts` runtime cache expires slices unused for a year, so slices from an old fontsource version do not stay forever (review finding).
 
 ## To agree on in the plan
 
 - ~~Whether `package.json` lives in `app/` or at the repository root~~: settled in S0.1, see Assumptions.
 - ~~How the dependency rule is enforced~~: settled in S0.1, see Assumptions.
 - ~~Exact coverage threshold and how it is reported~~: settled in S0.1, see Assumptions.
-- Static host for phone testing over HTTPS (S0.2).
+- ~~Static host for phone testing over HTTPS (S0.2)~~: settled in S0.2, see Assumptions.
 - ~~Current versions of React Router, Dexie, ts-fsrs and Node.js LTS~~: recorded in S0.1, see Assumptions.

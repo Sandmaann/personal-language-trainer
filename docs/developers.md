@@ -96,6 +96,18 @@ Decisions: [ADR 0004](adr/0004-design-tokens-and-bundled-fonts.md).
 - Vitest does not load CSS. The token and font checks read the files as text (`tooling/design-tokens.test.ts`, `tooling/fonts.test.ts`). jsdom has no `showModal()`; the dialog test stubs it.
 - CSS Module classes are typed `string | undefined`; join them (`[a, b].join(' ')`) or use `?? ''` where a prop needs a string.
 
+### Offline app (PWA)
+
+Decisions: [ADR 0005](adr/0005-service-worker-caching-and-updates.md).
+
+- `pwa.config.ts` at the repository root holds the manifest (names, colours, icons) and the Workbox settings; `vite.config.ts` passes it to `vite-plugin-pwa`. `tooling/pwa-config.test.ts` checks it, including that the colours match `tokens.css`.
+- The service worker exists only in production builds. Test it with `npm run build && npm run preview`, then DevTools → Application (service worker, cache) and Network → Offline.
+- Precached: shell, PT Sans and Latin font slices. Other `.woff2` slices are cached on first use (cache `fonts`). New file types that must work offline need a pattern in `PRECACHE_PATTERNS`.
+- Updates: `main.tsx` passes `registerSW` to `createServiceWorkerUpdates` (`adapters/pwa/`). `UpdateNotice` in the layout shows the notice; tests use `createInMemoryAppUpdates` through `createTestServices`.
+- Icons in `app/public/` are placeholders generated once from `icon.svg` with `npx @vite-pwa/assets-generator` (accent background for the maskable and Apple icons).
+- Base path: `BASE_PATH` (default `/`). Locally in Git Bash, set `MSYS_NO_PATHCONV=1`, otherwise the path is rewritten to a Windows path.
+- Deployment: `.github/workflows/pages.yml` builds with `BASE_PATH=/<repository>/`, copies `index.html` to `404.html` and deploys to GitHub Pages on every push to `main`.
+
 ## Testing
 
 - Vitest with jsdom and Testing Library; test files sit next to the code as `*.test.ts(x)`.
@@ -175,6 +187,10 @@ Settings → Rules → Rulesets → New branch ruleset, target the default branc
 - Require status checks to pass: add **`check`** and **`pr-title`** after their first run (GitHub lists only checks that have run). Also turn on "Require branches to be up to date before merging".
 
 After that, a pull request with failing CI cannot be merged.
+
+### GitHub Pages
+
+Settings → Pages → Build and deployment → Source: **GitHub Actions**. The `Pages` workflow deploys from `main`; the URL appears in the workflow run and under Settings → Pages.
 
 ### Secret scanning
 

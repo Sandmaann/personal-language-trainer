@@ -4,6 +4,8 @@ import { AppDatabase } from './adapters/dexie/database';
 import { createDexieSettingsRepository } from './adapters/dexie/settings-repository';
 import { createSystemClock } from './adapters/system/clock';
 import { createCryptoIdGenerator } from './adapters/system/id-generator';
+import { createServiceWorkerUpdates } from './adapters/pwa/service-worker-updates';
+import { registerSW } from 'virtual:pwa-register';
 import type { SettingsDependencies } from './application/settings/dependencies';
 import { updateSettings } from './application/settings/update-settings';
 import { watchSettings } from './application/settings/watch-settings';
@@ -30,9 +32,12 @@ const settingsDependencies: SettingsDependencies = {
   userId: LOCAL_USER_ID,
   languagePair: DEFAULT_LANGUAGE_PAIR,
 };
+const appUpdates = createServiceWorkerUpdates(registerSW);
 const services: AppServices = {
   watchSettings: (observer) => watchSettings(settingsDependencies, observer),
   updateSettings: (input) => updateSettings(settingsDependencies, input),
+  watchAppUpdate: (observer) => appUpdates.watch(observer),
+  applyAppUpdate: () => appUpdates.apply(),
 };
 
 // Start in the browser language; LanguageSync switches once the saved setting is loaded.
