@@ -3,7 +3,9 @@ import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { CONTENT_SECURITY_POLICY } from './csp.config.ts';
 import { pwaOptions } from './pwa.config.ts';
+import { contentSecurityPolicy } from './tooling/vite/content-security-policy.ts';
 import { inlineAssetsExceptFonts } from './tooling/vite/inline-assets.ts';
 
 const repositoryRoot = fileURLToPath(new URL('.', import.meta.url));
@@ -12,7 +14,7 @@ export default defineConfig({
   root: 'app',
   // GitHub Pages serves the app under /<repository>/; the Pages workflow sets BASE_PATH.
   base: process.env['BASE_PATH'] ?? '/',
-  plugins: [react(), VitePWA(pwaOptions)],
+  plugins: [react(), VitePWA(pwaOptions), contentSecurityPolicy(CONTENT_SECURITY_POLICY)],
   build: {
     outDir: '../dist',
     emptyOutDir: true,
