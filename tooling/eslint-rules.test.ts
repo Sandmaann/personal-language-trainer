@@ -44,6 +44,42 @@ describe('assertion rule', () => {
   });
 });
 
+describe('no hard-coded UI text', () => {
+  it.each([
+    ['JSX text', '<p>Settings</p>'],
+    ['Japanese JSX text', '<p>設定</p>'],
+    ['German JSX text', '<p>Übersicht</p>'],
+    ['an aria-label', '<nav aria-label="Main" />'],
+    ['a title in braces', "<abbr title={'Hello'} />"],
+    ['a template literal placeholder', '<input placeholder={`Search`} />'],
+    ['an alt text', '<img alt="Logo" />'],
+  ])('rejects %s', async (_case, jsx) => {
+    const code = `export const view = ${jsx};\n`;
+
+    expect(await lint('app/src/ui/probe.tsx', code)).toEqual(['no-restricted-syntax']);
+  });
+
+  it.each([
+    ['text from t()', "<p>{t('settings.heading')}</p>"],
+    ['an aria-label from t()', "<nav aria-label={t('nav.label')} />"],
+    ['punctuation and whitespace only', '<p> · {count} / 3 </p>'],
+    ['non-text attributes', '<input type="radio" name="language" value="de" />'],
+  ])('accepts %s', async (_case, jsx) => {
+    const code = `declare const t: (key: string) => string;\ndeclare const count: number;\nexport const view = ${jsx};\n`;
+
+    // Other rules (unused declarations in the snippet) are not under test here.
+    const messages = await lint('app/src/ui/probe.tsx', code);
+    expect(messages).not.toContain('no-restricted-syntax');
+    expect(messages.filter((message) => message.startsWith('fatal'))).toEqual([]);
+  });
+
+  it('allows literal text in test files', async () => {
+    const code = 'export const view = <p>Settings</p>;\n';
+
+    expect(await lint('app/src/ui/probe.test.tsx', code)).toEqual([]);
+  });
+});
+
 describe('layer boundaries', () => {
   it.each([
     ['ui', 'adapters', 'app/src/ui/probe.ts', '../adapters/repository'],

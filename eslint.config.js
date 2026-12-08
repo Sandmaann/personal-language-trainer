@@ -9,6 +9,9 @@ import tseslint from 'typescript-eslint';
 // React itself and React-bound packages such as react-router or react-i18next.
 const reactPackages = ['react', 'react/**', 'react-*', 'react-*/**', '@testing-library/react'];
 
+// JSX attributes that hold text users see or hear.
+const textAttributes = '/^(aria-label|title|alt|placeholder|label)$/';
+
 export default defineConfig([
   globalIgnores(['dist', 'coverage', 'tooling/fixtures', '.tmp']),
   {
@@ -30,6 +33,29 @@ export default defineConfig([
     files: ['app/src/**/*.{ts,tsx}'],
     ignores: ['app/src/domain/**'],
     languageOptions: { globals: globals.browser },
+  },
+  {
+    // No hard-coded UI text (CLAUDE.md): visible text and accessible names come from t().
+    // A guard rail, not proof: text passed through other props or variables is not caught.
+    files: ['app/src/**/*.tsx'],
+    ignores: ['**/*.test.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'JSXText[value=/\\p{L}/u]',
+          message: 'UI text must come from the language files (t()).',
+        },
+        {
+          selector: `JSXAttribute[name.name=${textAttributes}] > Literal`,
+          message: 'UI text must come from the language files (t()).',
+        },
+        {
+          selector: `JSXAttribute[name.name=${textAttributes}] > JSXExpressionContainer > :matches(Literal, TemplateLiteral)`,
+          message: 'UI text must come from the language files (t()).',
+        },
+      ],
+    },
   },
   {
     // Layer rule (SPEC §5): dependencies point inward only; main.tsx is the composition root.
