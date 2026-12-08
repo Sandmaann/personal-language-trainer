@@ -149,6 +149,12 @@ Agreed in the plan:
 - S0.2: Update notice through an `AppUpdates` port and a service worker adapter; it reloads only when the learner taps "Update". "Later" hides it until the next start. No "ready for offline use" message.
 - S0.2: Test host GitHub Pages, deployed from `main` by GitHub Actions under `/personal-language-trainer/` (`BASE_PATH`). Deep links: navigation fallback in the service worker plus `404.html` copied from `index.html` in the deploy workflow. Final hosting stays deferred (SPEC §15).
 - S0.2: Offline and home-screen behaviour are checked manually; Playwright comes later.
+- S0.6: Content Security Policy as a `<meta>` tag added to production builds only (GitHub Pages sets no custom headers; the dev server needs inline scripts). Strict `'self'` policy without `unsafe-*` or `data:`; font files are never inlined. `frame-ancestors` and reporting are unavailable in a meta tag and are revisited with the hosting decision (SPEC §15).
+- S0.6: `connect-src 'self'` in M1; allowing a learner-configured AI provider is decided in the AI milestone, since the policy cannot be widened at runtime.
+- S0.6: Settings subpages `/settings/privacy` and `/settings/licenses`. The consents section is a placeholder ("none yet"); no stored consent values.
+- S0.6: Licence notices for bundled npm packages are generated at build time by an own Vite plugin (`licenses/third-party.txt`, from the bundled modules), together with a copy of the AGPL text; no new dependency. The file exists only in production builds.
+- S0.6: No bundled data yet; the data section of "Sources & licences" comes with the first data in M4.
+- S0.6: Criterion "network recording of app start and a study session" is checked manually in M1 for app start, navigation and settings changes; the study session follows in M3 with Playwright.
 
 Found during the work:
 
@@ -183,6 +189,11 @@ Found during the work:
 - #48: `crypto.randomUUID()` exists only in secure contexts, so saving failed on a phone over `http://<pc-ip>:5173`. The ID generator falls back to a UUID v4 from `crypto.getRandomValues()`.
 - S0.2: The `theme-color` meta tags in `index.html` follow only the system theme; with a manual theme that differs from the system, the browser bar colour does not match. A test keeps both values equal to the `--color-surface` tokens.
 - S0.2: The `fonts` runtime cache expires slices unused for a year, so slices from an old fontsource version do not stay forever (review finding).
+- S0.6: Vite inlined 11 small `.woff` files as `data:` URIs; `build.assetsInlineLimit` now keeps font files separate so `font-src 'self'` holds.
+- S0.6: zod 4 probes `new Function` when the first object schema is created; according to zod, strict CSPs report that as a policy violation although zod falls back (not visible in headless Chrome's log either way). `app/src/adapters/system/zod-config.ts` sets `z.config({ jitless: true })` and is the first import of `main.tsx`, before any module defines a schema (review finding).
+- S0.6: Checked in headless Chrome against `npm run preview`: start page, settings and both new pages render without CSP violations or console errors, all requests go to the app's origin, the service worker registers, and an external `fetch` is blocked by `connect-src 'self'`.
+- S0.6: The licence notices cover the packages rendered into the bundle (dexie, i18next, react, react-dom, react-i18next, react-router, scheduler, workbox-window, zod) the six Workbox modules of the service worker and `vite-plugin-pwa` (its `virtual:pwa-register` client). The modulepreload polyfill is switched off, so no Vite runtime code ships. Fontsource packages are credited as fonts on the page.
+- S0.6: The first ESLint rule test timed out once (5 s) under full parallel load: it also paid for loading `eslint.config.js` with all plugins (about 2 s under load). The config now loads once in `beforeAll` with its own timeout.
 
 ## To agree on in the plan
 

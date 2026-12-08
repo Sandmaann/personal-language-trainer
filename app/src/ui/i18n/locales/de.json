@@ -26,7 +26,13 @@
       "light": "Hell",
       "dark": "Dunkel"
     },
-    "saveFailed": "Die Einstellung konnte nicht gespeichert werden. Bitte versuche es noch einmal."
+    "saveFailed": "Die Einstellung konnte nicht gespeichert werden. Bitte versuche es noch einmal.",
+    "back": "Zurück zu den Einstellungen",
+    "about": {
+      "heading": "Über die App",
+      "privacy": "Datenschutz",
+      "licenses": "Quellen & Lizenzen"
+    }
   },
   "dialog": {
     "close": "Schließen"
@@ -35,5 +41,49 @@
     "ready": "Eine neue Version ist bereit.",
     "apply": "Aktualisieren",
     "later": "Später"
+  },
+  "privacy": {
+    "heading": "Datenschutz",
+    "local": {
+      "heading": "Was auf diesem Gerät bleibt",
+      "text": "Alles, was du anlegst, bleibt auf diesem Gerät: Einträge, Karten, dein Lernverlauf und deine Einstellungen. Die App speichert sie in deinem Browser. Es gibt kein Konto und keinen Server, der sie empfängt.",
+      "delete": "Um alles zu löschen, entferne die Websitedaten dieser App in deinem Browser."
+    },
+    "sent": {
+      "heading": "Was gesendet werden kann – und wann",
+      "now": "Im Moment nichts. Die App lädt nur ihre eigenen Dateien.",
+      "ai": "Wenn du später KI-Funktionen nutzt, kommen nur deine Eingabe und der nötige Lernkontext (Niveau, Sprachpaar, bekannte Wörter) in die Anfrage, nie dein Profil oder dein Lernverlauf. Du siehst die vollständige Anfrage, bevor sie die App verlässt.",
+      "sync": "Die Synchronisierung zwischen Geräten startet erst, wenn du sie einrichtest."
+    },
+    "tracking": {
+      "heading": "Kein Tracking",
+      "text": "Keine Analyse, keine Werbung, kein Tracking. Die App lädt nichts von anderen Servern."
+    },
+    "consents": {
+      "heading": "Optionale Datenweitergabe",
+      "none": "Noch gibt es nichts zuzustimmen. Falls eine optionale Funktion einmal Daten senden muss, erscheint sie hier und bleibt aus, bis du sie einschaltest."
+    }
+  },
+  "licenses": {
+    "heading": "Quellen & Lizenzen",
+    "app": {
+      "heading": "Diese App",
+      "text": "Diese App ist freie Software. Du darfst sie unter der GNU Affero General Public License, Version 3, nutzen, untersuchen, weitergeben und verändern. Sie kommt ohne jede Gewährleistung.",
+      "source": "Quellcode",
+      "licenseText": "Lizenztext (GNU AGPL v3)"
+    },
+    "fonts": {
+      "heading": "Schriften",
+      "usage": {
+        "ui": "Oberfläche",
+        "japanese": "japanischer Text",
+        "mark": "App-Zeichen"
+      }
+    },
+    "libraries": {
+      "heading": "Bibliotheken",
+      "text": "Die App nutzt Open-Source-Bibliotheken wie React, Dexie, i18next und zod.",
+      "link": "Lizenzen der enthaltenen Bibliotheken"
+    }
   }
 }

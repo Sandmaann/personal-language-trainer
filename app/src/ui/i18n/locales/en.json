@@ -26,7 +26,13 @@
       "light": "Light",
       "dark": "Dark"
     },
-    "saveFailed": "Could not save the setting. Please try again."
+    "saveFailed": "Could not save the setting. Please try again.",
+    "back": "Back to settings",
+    "about": {
+      "heading": "About this app",
+      "privacy": "Privacy",
+      "licenses": "Sources & licences"
+    }
   },
   "dialog": {
     "close": "Close"
@@ -35,5 +41,49 @@
     "ready": "A new version is ready.",
     "apply": "Update",
     "later": "Later"
+  },
+  "privacy": {
+    "heading": "Privacy",
+    "local": {
+      "heading": "What stays on this device",
+      "text": "Everything you create stays on this device: entries, cards, your review history and your settings. The app stores them in your browser. There is no account and no server that receives them.",
+      "delete": "To remove everything, clear this app's site data in your browser."
+    },
+    "sent": {
+      "heading": "What may be sent, and when",
+      "now": "Right now, nothing. The app only loads its own files.",
+      "ai": "When you use AI features later, only your input and the learning context they need (level, language pair, known words) go into the request, never your profile or study history. You see the full request before it leaves the app.",
+      "sync": "Syncing between devices will only start once you set it up."
+    },
+    "tracking": {
+      "heading": "No tracking",
+      "text": "No analytics, no ads, no tracking. The app loads nothing from other servers."
+    },
+    "consents": {
+      "heading": "Optional data sharing",
+      "none": "There is nothing to agree to yet. If an optional feature ever needs to send data, it will appear here and stay off until you turn it on."
+    }
+  },
+  "licenses": {
+    "heading": "Sources & licences",
+    "app": {
+      "heading": "This app",
+      "text": "This app is free software. You may use, study, share and change it under the GNU Affero General Public License, version 3. It comes without any warranty.",
+      "source": "Source code",
+      "licenseText": "Licence text (GNU AGPL v3)"
+    },
+    "fonts": {
+      "heading": "Fonts",
+      "usage": {
+        "ui": "interface",
+        "japanese": "Japanese text",
+        "mark": "app mark"
+      }
+    },
+    "libraries": {
+      "heading": "Libraries",
+      "text": "The app is built with open-source libraries such as React, Dexie, i18next and zod.",
+      "link": "Licences of the included libraries"
+    }
   }
 }

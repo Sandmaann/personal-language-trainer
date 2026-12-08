@@ -7,10 +7,11 @@ Short records of significant decisions: architecture, data model, libraries, and
 - An ADR is proposed in a pull request and committed after the maintainer approves it. If it changes a rule, the maintainer updates `docs/SPEC.md`.
 - Accepted ADRs are not rewritten. A later decision gets a new ADR that supersedes the old one; the old one is marked "Superseded by NNNN".
 
-| ADR                                                    | Title                                  | Status   |
-| ------------------------------------------------------ | -------------------------------------- | -------- |
-| [0001](0001-single-package-at-repository-root.md)      | Single package at the repository root  | Accepted |
-| [0002](0002-local-data-model-and-schema-migrations.md) | Local data model and schema migrations | Accepted |
-| [0003](0003-i18next-for-ui-strings.md)                 | i18next for UI strings                 | Accepted |
-| [0004](0004-design-tokens-and-bundled-fonts.md)        | Design tokens and bundled fonts        | Accepted |
-| [0005](0005-service-worker-caching-and-updates.md)     | Service worker, caching and updates    | Accepted |
+| ADR                                                         | Title                                       | Status   |
+| ----------------------------------------------------------- | ------------------------------------------- | -------- |
+| [0001](0001-single-package-at-repository-root.md)           | Single package at the repository root       | Accepted |
+| [0002](0002-local-data-model-and-schema-migrations.md)      | Local data model and schema migrations      | Accepted |
+| [0003](0003-i18next-for-ui-strings.md)                      | i18next for UI strings                      | Accepted |
+| [0004](0004-design-tokens-and-bundled-fonts.md)             | Design tokens and bundled fonts             | Accepted |
+| [0005](0005-service-worker-caching-and-updates.md)          | Service worker, caching and updates         | Accepted |
+| [0006](0006-content-security-policy-and-licence-notices.md) | Content Security Policy and licence notices | Accepted |

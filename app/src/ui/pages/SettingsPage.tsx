@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+import { List, ListItem } from '../components/List';
 import { LanguageSetting } from '../settings/LanguageSetting';
 import { ThemeSetting } from '../settings/ThemeSetting';
 
@@ -9,6 +11,17 @@ export function SettingsPage() {
       <h1>{t('settings.heading')}</h1>
       <LanguageSetting />
       <ThemeSetting />
+      <section aria-labelledby="settings-about">
+        <h2 id="settings-about">{t('settings.about.heading')}</h2>
+        <List>
+          <ListItem>
+            <Link to="/settings/privacy">{t('settings.about.privacy')}</Link>
+          </ListItem>
+          <ListItem>
+            <Link to="/settings/licenses">{t('settings.about.licenses')}</Link>
+          </ListItem>
+        </List>
+      </section>
     </>
   );
 }

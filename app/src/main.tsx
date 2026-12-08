@@ -1,3 +1,5 @@
+// Must stay the first import: it configures zod before any schema is created.
+import './adapters/system/zod-config';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AppDatabase } from './adapters/dexie/database';
