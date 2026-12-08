@@ -41,5 +41,5 @@ export async function updateSettings(
         },
   );
 
-  return updateSettingsOutputSchema.parse({ uiLanguage: values.uiLanguage, theme: values.theme });
+  return updateSettingsOutputSchema.parse(values);
 }
