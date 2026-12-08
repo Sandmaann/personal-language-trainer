@@ -87,7 +87,7 @@ Decisions: [ADR 0003](adr/0003-i18next-for-ui-strings.md).
 
 Decisions: [ADR 0004](adr/0004-design-tokens-and-bundled-fonts.md).
 
-- `ui/styles/tokens.css`: every colour, spacing, radius, font size and the focus ring as CSS variables. Components use CSS Modules (`*.module.css`) with these variables only, never their own colours or fonts.
+- `ui/styles/tokens.css`: every colour, spacing, radius, font size, the touch-target size and the focus ring as CSS variables. Components use CSS Modules (`*.module.css`) with these variables only, never their own colours or fonts.
 - Themes: light in `:root`, dark in `:root[data-theme='dark']` and again in the `prefers-color-scheme` block (keep both identical). `ThemeSync` sets `data-theme` from the `theme` setting and removes it for `system`.
 - `ui/styles/fonts.css` is the only place that imports and names fonts (`--font-ui`, `--font-ja`, `--font-display`). To swap a font, change its import and variable, and replace its licence file in `app/public/licenses/` (the test compares it with the package).
 - `ui/styles/global.css`: base styles, `:lang(ja)` uses `--font-ja`, one `:focus-visible` ring.

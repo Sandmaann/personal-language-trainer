@@ -75,10 +75,13 @@ describe('design tokens', () => {
       expect(contrast(theme.get(fg) ?? '', theme.get(bg) ?? '')).toBeGreaterThanOrEqual(4.5);
     });
 
-    it('keeps the focus ring visible against the background (at least 3:1)', () => {
-      expect(
-        contrast(theme.get('--color-focus') ?? '', theme.get('--color-bg') ?? ''),
-      ).toBeGreaterThanOrEqual(3);
-    });
+    it.each(['--color-bg', '--color-surface'])(
+      'keeps the focus ring visible on %s (at least 3:1)',
+      (background) => {
+        expect(
+          contrast(theme.get('--color-focus') ?? '', theme.get(background) ?? ''),
+        ).toBeGreaterThanOrEqual(3);
+      },
+    );
   });
 });

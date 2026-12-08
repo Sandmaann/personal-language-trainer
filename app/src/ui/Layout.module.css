@@ -53,7 +53,7 @@
 .navLink {
   display: inline-flex;
   align-items: center;
-  min-height: 2.75rem;
+  min-height: var(--size-touch-target);
   color: var(--color-text);
   text-decoration: none;
 }

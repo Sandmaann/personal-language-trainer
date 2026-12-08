@@ -165,4 +165,30 @@ describe('SettingsPage when saving fails', () => {
     expect(screen.getByRole('radio', { name: 'System language' })).toBeChecked();
     expect(screen.getByRole('heading', { name: 'Settings' })).toBeInTheDocument();
   });
+
+  it('tells the user when the theme cannot be saved', async () => {
+    document.documentElement.removeAttribute('data-theme');
+    const services = createTestServices();
+    renderApp({
+      path: '/settings',
+      services: {
+        ...services,
+        updateSettings: () => Promise.reject(new Error('quota exceeded')),
+      },
+      wrap: (app: ReactNode) => (
+        <>
+          <ThemeSync />
+          <LanguageSync preferredLanguages={['en-US']}>{app}</LanguageSync>
+        </>
+      ),
+    });
+
+    await choose('Dark');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not save the setting. Please try again.',
+    );
+    expect(screen.getByRole('radio', { name: 'Same as system' })).toBeChecked();
+    expect(document.documentElement).not.toHaveAttribute('data-theme');
+  });
 });

@@ -4,7 +4,7 @@
  *
  * Theme resolution is pure CSS: `data-theme` on <html> wins; without it the
  * system preference decides. The dark colour values appear twice (explicit
- * and system), tokens.test.ts keeps both blocks identical.
+ * and system); tooling/design-tokens.test.ts keeps both blocks identical.
  */
 
 :root {
@@ -27,9 +27,7 @@
   --space-4: 1rem;
   --space-5: 1.5rem;
   --space-6: 2rem;
-  --space-7: 3rem;
 
-  --radius-s: 0.25rem;
   --radius-m: 0.5rem;
 
   --font-size-s: 0.875rem;
@@ -42,6 +40,9 @@
 
   --focus-ring-width: 3px;
   --focus-ring-offset: 2px;
+
+  /* Minimum height of anything tapped: buttons, fields, options, links. */
+  --size-touch-target: 2.75rem;
 
   --content-max-width: 48rem;
 }
