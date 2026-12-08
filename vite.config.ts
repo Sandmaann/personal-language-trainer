@@ -2,12 +2,14 @@
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+import { VitePWA } from 'vite-plugin-pwa';
+import { pwaOptions } from './pwa.config.ts';
 
 const repositoryRoot = fileURLToPath(new URL('.', import.meta.url));
 
 export default defineConfig({
   root: 'app',
-  plugins: [react()],
+  plugins: [react(), VitePWA(pwaOptions)],
   build: {
     outDir: '../dist',
     emptyOutDir: true,
