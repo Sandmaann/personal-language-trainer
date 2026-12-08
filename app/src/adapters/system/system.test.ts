@@ -57,4 +57,19 @@ describe('system adapters', () => {
 
     expect(ids.newId()).toBe('00000000-0000-4000-8000-000000000000');
   });
+
+  it('calls randomUUID on the crypto object, as browsers require', () => {
+    // Browsers throw "Illegal invocation" when randomUUID runs detached from crypto.
+    const cryptoApi: IdCrypto = {
+      getRandomValues: (array) => array,
+      randomUUID(this: unknown) {
+        if (this !== cryptoApi) {
+          throw new TypeError('Illegal invocation');
+        }
+        return '00000000-0000-4000-8000-000000000001';
+      },
+    };
+
+    expect(createCryptoIdGenerator(cryptoApi).newId()).toBe('00000000-0000-4000-8000-000000000001');
+  });
 });
