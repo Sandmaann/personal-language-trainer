@@ -7,14 +7,30 @@ import { CONTENT_SECURITY_POLICY } from './csp.config.ts';
 import { pwaOptions } from './pwa.config.ts';
 import { contentSecurityPolicy } from './tooling/vite/content-security-policy.ts';
 import { inlineAssetsExceptFonts } from './tooling/vite/inline-assets.ts';
+import { thirdPartyLicenses } from './tooling/vite/third-party-licenses.ts';
 
 const repositoryRoot = fileURLToPath(new URL('.', import.meta.url));
+
+// Workbox modules that generateSW bundles into the service worker, outside Vite's bundle.
+const SERVICE_WORKER_PACKAGES = [
+  'workbox-cacheable-response',
+  'workbox-core',
+  'workbox-expiration',
+  'workbox-precaching',
+  'workbox-routing',
+  'workbox-strategies',
+];
 
 export default defineConfig({
   root: 'app',
   // GitHub Pages serves the app under /<repository>/; the Pages workflow sets BASE_PATH.
   base: process.env['BASE_PATH'] ?? '/',
-  plugins: [react(), VitePWA(pwaOptions), contentSecurityPolicy(CONTENT_SECURITY_POLICY)],
+  plugins: [
+    react(),
+    VitePWA(pwaOptions),
+    contentSecurityPolicy(CONTENT_SECURITY_POLICY),
+    thirdPartyLicenses({ root: repositoryRoot, extraPackages: SERVICE_WORKER_PACKAGES }),
+  ],
   build: {
     outDir: '../dist',
     emptyOutDir: true,
