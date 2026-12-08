@@ -16,6 +16,10 @@ import { createI18n } from './ui/i18n/i18n';
 import { LanguageSync } from './ui/i18n/LanguageSync';
 import { routes } from './ui/routes';
 import { ServicesProvider, type AppServices } from './ui/services-context';
+import { ThemeSync } from './ui/theme/ThemeSync';
+import './ui/styles/tokens.css';
+import './ui/styles/fonts.css';
+import './ui/styles/global.css';
 
 // Composition root: the only place that knows the concrete adapters.
 const db = new AppDatabase();
@@ -43,6 +47,7 @@ if (!container) {
 createRoot(container).render(
   <StrictMode>
     <ServicesProvider services={services}>
+      <ThemeSync />
       <I18nextProvider i18n={i18n}>
         <LanguageSync>
           <RouterProvider router={router} />

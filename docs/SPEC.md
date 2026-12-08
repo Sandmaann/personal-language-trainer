@@ -161,7 +161,7 @@ Shortcuts are visible in the UI; every action is also reachable by touch.
 **Presentation**
 
 - Colours, spacing and typography via CSS variables; light/dark following the system and switchable manually.
-- Japanese font Klee One (OFL, bundled), system font as fallback.
+- UI font PT Sans, Japanese font Klee One, decorative font Yuji Syuku (app mark); all OFL, bundled; system fonts as fallback; fonts defined in one place.
 - Responsive: phone portrait, tablet, desktop.
 - Accessible base components: visible focus, ARIA roles, keyboard operable.
 - Settings pages "Privacy" (what stays local, what may be sent when) and "Sources & licences" (attribution for data and fonts, AGPL notice with link to the source code).

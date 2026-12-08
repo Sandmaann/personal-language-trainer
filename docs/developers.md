@@ -83,6 +83,19 @@ Decisions: [ADR 0003](adr/0003-i18next-for-ui-strings.md).
 - Routes: `app/src/ui/routes.tsx` (`/`, `/settings`; unknown paths redirect to `/`). `main.tsx` uses `createBrowserRouter` with Vite's `BASE_URL` as basename.
 - Component tests render the app with `renderApp()` from `ui/testing/render.tsx` (memory router, fresh i18n instance, in-memory services from `ui/testing/services.ts`). Files under `testing/` count as test code; production code may not import them.
 
+### Styles and components
+
+Decisions: [ADR 0004](adr/0004-design-tokens-and-bundled-fonts.md).
+
+- `ui/styles/tokens.css`: every colour, spacing, radius, font size, the touch-target size and the focus ring as CSS variables. Components use CSS Modules (`*.module.css`) with these variables only, never their own colours or fonts.
+- Themes: light in `:root`, dark in `:root[data-theme='dark']` and again in the `prefers-color-scheme` block (keep both identical). `ThemeSync` sets `data-theme` from the `theme` setting and removes it for `system`.
+- `ui/styles/fonts.css` is the only place that imports and names fonts (`--font-ui`, `--font-ja`, `--font-display`). To swap a font, change its import and variable, and replace its licence file in `app/public/licenses/` (the test compares it with the package).
+- `ui/styles/global.css`: base styles, `:lang(ja)` uses `--font-ja`, one `:focus-visible` ring.
+- Base components in `ui/components/`: `Button`, `TextField`, `Dialog`, `List`/`ListItem`, `RadioGroup`. They render and emit events only.
+- `/dev/components` shows all of them; the route exists only in the dev server. Use it to check focus, keyboard, both themes and the phone layout. Its demo texts are exempt from the UI text rule.
+- Vitest does not load CSS. The token and font checks read the files as text (`tooling/design-tokens.test.ts`, `tooling/fonts.test.ts`). jsdom has no `showModal()`; the dialog test stubs it.
+- CSS Module classes are typed `string | undefined`; join them (`[a, b].join(' ')`) or use `?? ''` where a prop needs a string.
+
 ## Testing
 
 - Vitest with jsdom and Testing Library; test files sit next to the code as `*.test.ts(x)`.

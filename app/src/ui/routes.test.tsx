@@ -42,4 +42,10 @@ describe('routes', () => {
     expect(screen.getByRole('navigation', { name: 'Hauptnavigation' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Einstellungen' })).toBeInTheDocument();
   });
+
+  it('opens the component overview in development', async () => {
+    renderApp({ path: '/dev/components' });
+
+    expect(await screen.findByRole('heading', { name: 'Component overview' })).toBeInTheDocument();
+  });
 });

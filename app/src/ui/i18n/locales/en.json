@@ -1,6 +1,7 @@
 {
   "app": {
-    "title": "Personal Language Trainer"
+    "title": "Personal Language Trainer",
+    "mark": "学"
   },
   "nav": {
     "label": "Main navigation",
@@ -19,6 +20,15 @@
       "de": "Deutsch",
       "en": "English"
     },
+    "theme": {
+      "legend": "Appearance",
+      "system": "Same as system",
+      "light": "Light",
+      "dark": "Dark"
+    },
     "saveFailed": "Could not save the setting. Please try again."
+  },
+  "dialog": {
+    "close": "Close"
   }
 }
