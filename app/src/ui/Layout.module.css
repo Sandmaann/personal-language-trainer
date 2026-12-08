@@ -1,0 +1,96 @@
+/* Mobile first: phone portrait by default, then tablet (40rem) and desktop (64rem). */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.header {
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.inner,
+.main {
+  width: 100%;
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4);
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-l);
+  font-weight: 700;
+  line-height: var(--line-height-tight);
+}
+
+.mark {
+  font-family: var(--font-display);
+  font-size: var(--font-size-xxl);
+  font-weight: 400;
+  color: var(--color-accent);
+}
+
+.navList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.navLink:hover {
+  text-decoration: underline;
+}
+
+.navLink[aria-current='page'] {
+  color: var(--color-accent);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.main {
+  flex: 1;
+  padding-block: var(--space-5);
+}
+
+@media (min-width: 40rem) {
+  .inner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+  }
+
+  .main {
+    padding-inline: var(--space-5);
+  }
+}
+
+@media (min-width: 64rem) {
+  .inner,
+  .main {
+    max-width: var(--content-max-width);
+    padding-inline: 0;
+  }
+}

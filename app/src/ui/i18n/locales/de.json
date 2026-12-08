@@ -1,6 +1,7 @@
 {
   "app": {
-    "title": "Personal Language Trainer"
+    "title": "Personal Language Trainer",
+    "mark": "学"
   },
   "nav": {
     "label": "Hauptnavigation",
