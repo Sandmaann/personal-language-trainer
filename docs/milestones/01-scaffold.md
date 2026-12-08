@@ -153,6 +153,9 @@ Found during the work:
 - S0.3: fake-indexeddb is registered globally in the Vitest setup; Dexie's `liveQuery` silently emits nothing without the global IndexedDB API.
 - S0.3: `watch*` use cases take an `Observer` as a transport argument; only the emitted values must be serialisable. Other use-case input stays free of functions.
 - S0.3: `expectTypeOf` counts as an assertion for `vitest/expect-expect` (the review-log type test); `tsc -b` enforces it. The Vitest lint rules also cover `adapters/contract-tests/*.contract.ts`.
+- S0.4: Files under `app/src/**/testing/` count as test code for the layer rule (may use in-memory adapters); production code may not import them (`no-restricted-imports`).
+- S0.4: The empty `App` component is replaced by `Layout` with the main navigation; unknown paths redirect to `/`.
+- S0.4: Bundle grew from 398 kB to 553 kB (gzip 123 kB to 172 kB) with React Router and i18next; Vite warns above 500 kB. Code splitting is left until after the MVP (#43).
 
 ## To agree on in the plan
 
