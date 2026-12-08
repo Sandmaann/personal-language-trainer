@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createInMemorySettingsRepository } from '../../adapters/in-memory/settings-repository';
 import type { SettingsRepository } from '../../application/ports/settings-repository';
 import { LanguageSync } from '../i18n/LanguageSync';
+import { ThemeSync } from '../theme/ThemeSync';
 import { renderApp } from '../testing/render';
 import { createTestServices } from '../testing/services';
 
@@ -11,7 +12,12 @@ function renderSettings(settingsRepository: SettingsRepository) {
   return renderApp({
     path: '/settings',
     services: createTestServices(settingsRepository),
-    wrap: (app: ReactNode) => <LanguageSync preferredLanguages={['en-US']}>{app}</LanguageSync>,
+    wrap: (app: ReactNode) => (
+      <>
+        <ThemeSync />
+        <LanguageSync preferredLanguages={['en-US']}>{app}</LanguageSync>
+      </>
+    ),
   });
 }
 
@@ -77,6 +83,65 @@ describe('SettingsPage language switch', () => {
 
     expect(await screen.findByText('Deutsch')).toHaveAttribute('lang', 'de');
     expect(screen.getByText('English')).toHaveAttribute('lang', 'en');
+  });
+});
+
+describe('SettingsPage theme switch', () => {
+  beforeEach(() => {
+    document.documentElement.removeAttribute('data-theme');
+  });
+
+  it('follows the system theme by default', async () => {
+    renderSettings(createInMemorySettingsRepository());
+
+    await waitFor(() => {
+      expect(screen.getByRole('radio', { name: 'Same as system' })).toBeChecked();
+    });
+    expect(screen.getByRole('group', { name: 'Appearance' })).toBeInTheDocument();
+    expect(document.documentElement).not.toHaveAttribute('data-theme');
+  });
+
+  it('switches to the dark theme', async () => {
+    renderSettings(createInMemorySettingsRepository());
+
+    await choose('Dark');
+
+    await waitFor(() => {
+      expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+    });
+    expect(screen.getByRole('radio', { name: 'Dark' })).toBeChecked();
+  });
+
+  it('keeps the chosen theme after a reload', async () => {
+    const settingsRepository = createInMemorySettingsRepository();
+    const first = renderSettings(settingsRepository);
+    await choose('Light');
+    await waitFor(() => {
+      expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked();
+    });
+    first.unmount();
+    document.documentElement.removeAttribute('data-theme');
+
+    renderSettings(settingsRepository);
+
+    await waitFor(() => {
+      expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked();
+    });
+    expect(document.documentElement).toHaveAttribute('data-theme', 'light');
+  });
+
+  it('switches back to the system theme', async () => {
+    renderSettings(createInMemorySettingsRepository());
+    await choose('Dark');
+    await waitFor(() => {
+      expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+    });
+
+    await choose('Same as system');
+
+    await waitFor(() => {
+      expect(document.documentElement).not.toHaveAttribute('data-theme');
+    });
   });
 });
 
