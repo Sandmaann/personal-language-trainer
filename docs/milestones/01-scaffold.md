@@ -149,6 +149,12 @@ Agreed in the plan:
 - S0.2: Update notice through an `AppUpdates` port and a service worker adapter; it reloads only when the learner taps "Update". "Later" hides it until the next start. No "ready for offline use" message.
 - S0.2: Test host GitHub Pages, deployed from `main` by GitHub Actions under `/personal-language-trainer/` (`BASE_PATH`). Deep links: navigation fallback in the service worker plus `404.html` copied from `index.html` in the deploy workflow. Final hosting stays deferred (SPEC §15).
 - S0.2: Offline and home-screen behaviour are checked manually; Playwright comes later.
+- S0.6: Content Security Policy as a `<meta>` tag added to production builds only (GitHub Pages sets no custom headers; the dev server needs inline scripts). Strict `'self'` policy without `unsafe-*` or `data:`; font files are never inlined. `frame-ancestors` and reporting are unavailable in a meta tag and are revisited with the hosting decision (SPEC §15).
+- S0.6: `connect-src 'self'` in M1; allowing a learner-configured AI provider is decided in the AI milestone, since the policy cannot be widened at runtime.
+- S0.6: Settings subpages `/settings/privacy` and `/settings/licenses`. The consents section is a placeholder ("none yet"); no stored consent values.
+- S0.6: Licence notices for bundled npm packages are generated at build time by an own Vite plugin (`licenses/third-party.txt`, from the bundled modules), together with a copy of the AGPL text; no new dependency. The file exists only in production builds.
+- S0.6: No bundled data yet; the data section of "Sources & licences" comes with the first data in M4.
+- S0.6: Criterion "network recording of app start and a study session" is checked manually in M1 for app start, navigation and settings changes; the study session follows in M3 with Playwright.
 
 Found during the work:
 
