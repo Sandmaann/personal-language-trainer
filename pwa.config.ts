@@ -27,12 +27,43 @@ export const manifest: Partial<ManifestOptions> = {
   ],
 };
 
+/**
+ * Precached on install (about 1.3 MB): the app shell, PT Sans and the Latin font slices.
+ * The Japanese slices (about 11 MB in total) are cached when first used instead; offline, a
+ * kanji whose slice was never loaded falls back to the system font. `.woff` is never cached,
+ * since every browser with service workers uses `.woff2`.
+ */
+export const PRECACHE_PATTERNS = [
+  // Manifest and its icons are added by the plugin itself.
+  '**/*.{html,js,css,svg,ico,txt}',
+  'assets/pt-sans-*.woff2',
+  'assets/*-latin-*.woff2',
+];
+export const FONT_SLICE_PATTERN = /\.woff2$/;
+
 export const pwaOptions: Partial<VitePWAOptions> = {
   strategies: 'generateSW',
   registerType: 'prompt',
   // The app registers the service worker itself, so it can offer the update notice.
   injectRegister: false,
   manifest,
+  workbox: {
+    globPatterns: PRECACHE_PATTERNS,
+    // Deep links such as /settings load the app shell, also offline.
+    navigateFallback: 'index.html',
+    cleanupOutdatedCaches: true,
+    runtimeCaching: [
+      {
+        urlPattern: FONT_SLICE_PATTERN,
+        // File names carry a content hash, so a cached slice never goes stale.
+        handler: 'CacheFirst',
+        options: {
+          cacheName: 'fonts',
+          cacheableResponse: { statuses: [200] },
+        },
+      },
+    ],
+  },
   // No service worker on the dev server; test the PWA with `npm run build && npm run preview`.
   devOptions: { enabled: false },
 };
