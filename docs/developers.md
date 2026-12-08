@@ -114,7 +114,7 @@ Decisions: [ADR 0006](adr/0006-content-security-policy-and-licence-notices.md).
 
 - The Content Security Policy lives in `csp.config.ts` and is added as a `<meta>` tag to production builds only. Everything must come from the app's own origin: no inline scripts or styles, no `eval`, no `data:` URLs. Check changes with `npm run build && npm run preview` and the browser console; the dev server runs without the policy.
 - `tooling/privacy.test.ts` fails on URLs to other hosts in app code, styles and `index.html` (only the source code link in `ui/licenses/credits.ts` is allowed), on runtime dependencies missing from its approved list, and on known tracking packages in the lockfile. Before approving a new dependency, check that it makes no requests.
-- The build writes `licenses/third-party.txt` (licences of the bundled npm packages) and `licenses/AGPL-3.0.txt`. Packages bundled into the service worker by Workbox are listed in `SERVICE_WORKER_PACKAGES` in `vite.config.ts`.
+- The build writes `licenses/third-party.txt` (licences of the bundled npm packages) and `licenses/AGPL-3.0.txt`. Code the plugin cannot see in the bundle (Workbox modules in the service worker, the `virtual:pwa-register` client) is listed in `EXTRA_LICENSED_PACKAGES` in `vite.config.ts`. The modulepreload polyfill is off, so no Vite runtime code ships.
 - Fonts are credited in `ui/licenses/credits.ts`; `tooling/licenses.test.ts` keeps the list in step with the OFL files in `app/public/licenses/`. Bundled data (from M4) gets its attribution there too.
 
 ## Testing

@@ -52,7 +52,7 @@
     "sent": {
       "heading": "What may be sent, and when",
       "now": "Right now, nothing. The app only loads its own files.",
-      "ai": "Later, AI features will send text only when you start them: your input and the learning context they need (level, language pair, known words), never your profile or study history. You see the full request before anything is sent.",
+      "ai": "When you use AI features later, only your input and the learning context they need (level, language pair, known words) go into the request, never your profile or study history. You see the full request before it leaves the app.",
       "sync": "Syncing between devices will only start once you set it up."
     },
     "tracking": {

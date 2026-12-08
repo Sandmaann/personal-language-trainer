@@ -49,9 +49,16 @@ describe('content security policy', () => {
 });
 
 describe('code under the policy', () => {
-  it('keeps zod from probing eval', () => {
+  it('keeps zod from probing eval, before any schema is created', () => {
+    const config = readFileSync(
+      new URL('../app/src/adapters/system/zod-config.ts', import.meta.url),
+      'utf8',
+    );
     const main = readFileSync(new URL('../app/src/main.tsx', import.meta.url), 'utf8');
-    expect(main).toContain('z.config({ jitless: true })');
+    const firstImport = main.split('\n').find((line) => line.startsWith('import '));
+
+    expect(config).toContain('z.config({ jitless: true })');
+    expect(firstImport).toBe("import './adapters/system/zod-config';");
   });
 });
 

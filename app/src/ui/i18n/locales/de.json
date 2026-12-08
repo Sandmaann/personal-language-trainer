@@ -52,7 +52,7 @@
     "sent": {
       "heading": "Was gesendet werden kann – und wann",
       "now": "Im Moment nichts. Die App lädt nur ihre eigenen Dateien.",
-      "ai": "Später senden KI-Funktionen nur dann Text, wenn du sie startest: deine Eingabe und den nötigen Lernkontext (Niveau, Sprachpaar, bekannte Wörter), nie dein Profil oder deinen Lernverlauf. Du siehst die vollständige Anfrage, bevor etwas gesendet wird.",
+      "ai": "Wenn du später KI-Funktionen nutzt, kommen nur deine Eingabe und der nötige Lernkontext (Niveau, Sprachpaar, bekannte Wörter) in die Anfrage, nie dein Profil oder dein Lernverlauf. Du siehst die vollständige Anfrage, bevor sie die App verlässt.",
       "sync": "Die Synchronisierung zwischen Geräten startet erst, wenn du sie einrichtest."
     },
     "tracking": {

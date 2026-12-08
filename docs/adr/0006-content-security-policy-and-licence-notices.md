@@ -20,5 +20,5 @@ SPEC §3.2 allows no network access at runtime except for features the learner t
 - A meta CSP ignores `frame-ancestors` and has no reporting. Both, and real security headers, come with the hosting decision (SPEC §15).
 - The policy cannot be widened at runtime. Allowing an AI provider the learner configures needs a decision in the AI milestone (for example a fixed list of provider origins in the build, or a proxy on the app's origin).
 - The dev server runs without the policy; CSP problems show up only in `npm run build && npm run preview`.
-- A new runtime dependency means updating the approved list in `tooling/privacy.test.ts` after checking it makes no requests. New code in the service worker bundle needs its package added to `SERVICE_WORKER_PACKAGES` in `vite.config.ts`.
+- A new runtime dependency means updating the approved list in `tooling/privacy.test.ts` after checking it makes no requests. Code shipped outside the bundled modules (service worker, virtual modules) needs its package in `EXTRA_LICENSED_PACKAGES` in `vite.config.ts`.
 - The licence file exists only in production builds; in dev the link leads nowhere.

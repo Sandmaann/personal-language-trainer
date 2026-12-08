@@ -11,8 +11,10 @@ import { thirdPartyLicenses } from './tooling/vite/third-party-licenses.ts';
 
 const repositoryRoot = fileURLToPath(new URL('.', import.meta.url));
 
-// Workbox modules that generateSW bundles into the service worker, outside Vite's bundle.
-const SERVICE_WORKER_PACKAGES = [
+// Code shipped outside the modules the licence plugin sees: the Workbox modules that generateSW
+// bundles into the service worker, and the virtual:pwa-register client of vite-plugin-pwa.
+const EXTRA_LICENSED_PACKAGES = [
+  'vite-plugin-pwa',
   'workbox-cacheable-response',
   'workbox-core',
   'workbox-expiration',
@@ -29,12 +31,15 @@ export default defineConfig({
     react(),
     VitePWA(pwaOptions),
     contentSecurityPolicy(CONTENT_SECURITY_POLICY),
-    thirdPartyLicenses({ root: repositoryRoot, extraPackages: SERVICE_WORKER_PACKAGES }),
+    thirdPartyLicenses({ root: repositoryRoot, extraPackages: EXTRA_LICENSED_PACKAGES }),
   ],
   build: {
     outDir: '../dist',
     emptyOutDir: true,
     assetsInlineLimit: inlineAssetsExceptFonts,
+    // Every browser with service workers supports modulepreload; the polyfill would be the only
+    // Vite runtime code in the bundle.
+    modulePreload: { polyfill: false },
   },
   test: {
     // Vite serves from app/, but tests also live in tooling/.

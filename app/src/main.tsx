@@ -1,3 +1,5 @@
+// Must stay the first import: it configures zod before any schema is created.
+import './adapters/system/zod-config';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AppDatabase } from './adapters/dexie/database';
@@ -14,7 +16,6 @@ import { resolveUiLanguage } from './domain/ui-language';
 import { I18nextProvider } from 'react-i18next';
 import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
-import { z } from 'zod';
 import { createI18n } from './ui/i18n/i18n';
 import { LanguageSync } from './ui/i18n/LanguageSync';
 import { routes } from './ui/routes';
@@ -23,10 +24,6 @@ import { ThemeSync } from './ui/theme/ThemeSync';
 import './ui/styles/tokens.css';
 import './ui/styles/fonts.css';
 import './ui/styles/global.css';
-
-// The Content Security Policy forbids eval; without this, zod probes `new Function` and the
-// browser reports a policy violation even though zod falls back on its own.
-z.config({ jitless: true });
 
 // Composition root: the only place that knows the concrete adapters.
 const db = new AppDatabase();
