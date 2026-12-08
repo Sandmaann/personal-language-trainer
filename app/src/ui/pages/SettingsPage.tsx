@@ -1,6 +1,12 @@
 import { useTranslation } from 'react-i18next';
+import { LanguageSetting } from '../settings/LanguageSetting';
 
 export function SettingsPage() {
   const { t } = useTranslation();
-  return <h1>{t('settings.heading')}</h1>;
+  return (
+    <>
+      <h1>{t('settings.heading')}</h1>
+      <LanguageSetting />
+    </>
+  );
 }
