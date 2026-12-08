@@ -2,13 +2,17 @@
 import { ESLint } from 'eslint';
 import { fileURLToPath } from 'node:url';
 import tseslint from 'typescript-eslint';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 const configFile = fileURLToPath(new URL('../eslint.config.js', import.meta.url));
 const layersFixture = fileURLToPath(new URL('./fixtures/layers', import.meta.url));
 
-async function lint(filePath: string, code: string): Promise<string[]> {
-  const eslint = new ESLint({
+let eslint: ESLint;
+
+// The first lint loads eslint.config.js with all plugins (about 1–2 s, much more under full
+// parallel load). Do it once here with its own timeout, not inside the first test.
+beforeAll(async () => {
+  eslint = new ESLint({
     cwd: layersFixture,
     overrideConfigFile: configFile,
     overrideConfig: [
@@ -18,6 +22,10 @@ async function lint(filePath: string, code: string): Promise<string[]> {
       { settings: { 'boundaries/root-path': layersFixture } },
     ],
   });
+  await eslint.lintText('', { filePath: 'app/src/domain/warm-up.ts' });
+}, 30_000);
+
+async function lint(filePath: string, code: string): Promise<string[]> {
   const [result] = await eslint.lintText(code, { filePath });
   return result?.messages.map((message) => message.ruleId ?? `fatal: ${message.message}`) ?? [];
 }
