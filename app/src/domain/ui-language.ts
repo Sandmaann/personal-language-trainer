@@ -1,6 +1,7 @@
-import type { SettingsValues } from './settings';
+import { settingsValuesSchema, type SettingsValues } from './settings';
 
-export const UI_LANGUAGES = ['en', 'de'] as const;
+/** Languages the UI is translated into: every `uiLanguage` setting except `system`. */
+export const UI_LANGUAGES = settingsValuesSchema.shape.uiLanguage.exclude(['system']).options;
 export type UiLanguage = (typeof UI_LANGUAGES)[number];
 
 /** Language used when neither the setting nor the browser names a supported one. */
