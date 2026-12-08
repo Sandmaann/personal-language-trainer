@@ -49,7 +49,10 @@ describe('SettingsPage language switch', () => {
     await choose('Deutsch');
 
     expect(await screen.findByRole('heading', { name: 'Einstellungen' })).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: 'Deutsch' })).toBeChecked();
+    // LanguageSync remounts the page on a language change; the setting subscribes again.
+    await waitFor(() => {
+      expect(screen.getByRole('radio', { name: 'Deutsch' })).toBeChecked();
+    });
     expect(screen.getByRole('navigation', { name: 'Hauptnavigation' })).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('de');
   });
@@ -64,7 +67,10 @@ describe('SettingsPage language switch', () => {
     renderSettings(settingsRepository);
 
     expect(await screen.findByRole('heading', { name: 'Einstellungen' })).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: 'Deutsch' })).toBeChecked();
+    // LanguageSync remounts the page on a language change; the setting subscribes again.
+    await waitFor(() => {
+      expect(screen.getByRole('radio', { name: 'Deutsch' })).toBeChecked();
+    });
   });
 
   it('switches back to English', async () => {
@@ -109,7 +115,10 @@ describe('SettingsPage theme switch', () => {
     await waitFor(() => {
       expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
     });
-    expect(screen.getByRole('radio', { name: 'Dark' })).toBeChecked();
+    // ThemeSync and ThemeSetting have separate subscriptions.
+    await waitFor(() => {
+      expect(screen.getByRole('radio', { name: 'Dark' })).toBeChecked();
+    });
   });
 
   it('keeps the chosen theme after a reload', async () => {
