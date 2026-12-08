@@ -143,6 +143,12 @@ Agreed in the plan:
 - S0.5: Responsive layout is checked manually; no automated layout tests before Playwright.
 - S0.5: A learner setting for the Japanese font is a later story; precaching fonts for offline use belongs to S0.2.
 - S0.5: New dependencies `@fontsource/klee-one`, `@fontsource/pt-sans`, `@fontsource/yuji-syuku`, `@testing-library/user-event` (dev), latest versions.
+- S0.2: Service worker via `vite-plugin-pwa` (`generateSW`, `registerType: 'prompt'`), only in production builds. New dependencies `vite-plugin-pwa` (dev) and `workbox-window`.
+- S0.2: Precache the app shell, PT Sans and the Latin font slices (about 1 MB). Other `.woff2` slices (Japanese, the 学 mark) are cached on first use (cache-first); `.woff` is never cached. Offline, a kanji whose slice was never loaded stays in the system font.
+- S0.2: Manifest in English: name "Personal Language Trainer", short name "学 Trainer", both constants in `pwa.config.ts`. Placeholder icon of our own; PNGs generated once with an uncommitted script.
+- S0.2: Update notice through an `AppUpdates` port and a service worker adapter; it reloads only when the learner taps "Update". "Later" hides it until the next start. No "ready for offline use" message.
+- S0.2: Test host GitHub Pages, deployed from `main` by GitHub Actions under `/personal-language-trainer/` (`BASE_PATH`). Deep links: navigation fallback in the service worker plus `404.html` copied from `index.html` in the deploy workflow. Final hosting stays deferred (SPEC §15).
+- S0.2: Offline and home-screen behaviour are checked manually; Playwright comes later.
 
 Found during the work:
 
