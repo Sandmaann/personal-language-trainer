@@ -7,9 +7,8 @@ export function describeReviewLogContract(create: () => ReviewLog | Promise<Revi
   describe('ReviewLog contract', () => {
     it('offers no update or delete operation', async () => {
       const log = await create();
-      for (const name of ['update', 'put', 'save', 'delete', 'remove', 'clear']) {
-        expect(name in log, name).toBe(false);
-      }
+      const writeOperations = ['update', 'put', 'save', 'delete', 'remove', 'clear'];
+      expect(writeOperations.filter((name) => name in log)).toEqual([]);
     });
 
     it('lists the events of a card oldest first', async () => {

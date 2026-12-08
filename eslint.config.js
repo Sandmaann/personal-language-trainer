@@ -99,7 +99,8 @@ export default defineConfig([
     },
   },
   {
-    files: ['**/*.test.{ts,tsx}'],
+    // Contract suites hold the repository tests but are imported by *.test.ts files.
+    files: ['**/*.test.{ts,tsx}', 'app/src/adapters/contract-tests/*.contract.ts'],
     plugins: { vitest },
     rules: {
       ...vitest.configs.recommended.rules,
