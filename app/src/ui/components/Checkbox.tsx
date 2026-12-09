@@ -9,10 +9,11 @@ export interface CheckboxProps {
   hint?: string | undefined;
   /** Language of the label, e.g. for Japanese category names. */
   lang?: string | undefined;
+  disabled?: boolean | undefined;
 }
 
 /** A native checkbox with its label; the whole row is the touch target. */
-export function Checkbox({ label, checked, onChange, hint, lang }: CheckboxProps) {
+export function Checkbox({ label, checked, onChange, hint, lang, disabled }: CheckboxProps) {
   const hintId = useId();
   return (
     <div className={styles.field}>
@@ -20,7 +21,7 @@ export function Checkbox({ label, checked, onChange, hint, lang }: CheckboxProps
         <input
           type="checkbox"
           checked={checked ?? false}
-          disabled={checked === undefined}
+          disabled={disabled === true || checked === undefined}
           aria-describedby={hint ? hintId : undefined}
           onChange={(event) => {
             onChange(event.target.checked);

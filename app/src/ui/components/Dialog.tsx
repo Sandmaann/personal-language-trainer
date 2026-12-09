@@ -38,6 +38,8 @@ export function Dialog({ open, title, onClose, children }: DialogProps) {
       className={styles.dialog}
       onCancel={(event) => {
         event.preventDefault();
+        // React passes `cancel` on to dialogs further up the tree; only this one should close.
+        event.stopPropagation();
         onClose();
       }}
     >

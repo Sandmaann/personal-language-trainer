@@ -44,4 +44,9 @@ describe('Checkbox', () => {
     render(<Checkbox label="名詞" checked={false} onChange={() => undefined} lang="ja" />);
     expect(screen.getByText('名詞')).toHaveAttribute('lang', 'ja');
   });
+
+  it('can be disabled while a change is saved', () => {
+    render(<Checkbox label="Preselect" checked onChange={() => undefined} disabled />);
+    expect(screen.getByRole('checkbox', { name: 'Preselect' })).toBeDisabled();
+  });
 });

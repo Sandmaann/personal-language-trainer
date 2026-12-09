@@ -173,6 +173,7 @@ function EditEntry({ entryId, onSaved, onDeleted, onSuspendedChange }: EditEntry
           label={t('entries.edit.suspend')}
           hint={t('entries.edit.suspendHint')}
           checked={entry.suspended}
+          disabled={busy}
           onChange={(suspended) => {
             void suspend(suspended);
           }}

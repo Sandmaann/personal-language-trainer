@@ -38,6 +38,20 @@ async function setup() {
   return { dependencies, clock, entryId: created.entryId, cardIds: created.cardIds };
 }
 
+function reviewDependencies(
+  dependencies: EntryDependencies,
+  clock: ReturnType<typeof createFixedClock>,
+) {
+  return {
+    cardRepository: dependencies.cardRepository,
+    cardStateRepository: createInMemoryCardStateRepository(),
+    reviewLog: createInMemoryReviewLog(),
+    clock,
+    idGenerator: dependencies.idGenerator,
+    scheduler: createScheduler(),
+  };
+}
+
 describe('updateEntry', () => {
   it('changes fields and categories and keeps cards, card state and the log', async () => {
     const { dependencies, clock, entryId, cardIds } = await setup();
@@ -127,6 +141,19 @@ describe('deleteEntry', () => {
       updatedAt: '2026-12-10T09:00:00.000Z',
     });
     expect(await dependencies.cardRepository.listByEntry(entryId)).toHaveLength(cardIds.length);
+  });
+
+  it('keeps the review log and card state of the deleted entry', async () => {
+    const { dependencies, clock, entryId, cardIds } = await setup();
+    const reviews = reviewDependencies(dependencies, clock);
+    const [cardId = ''] = cardIds;
+    await rateCard(reviews, { cardId, answer: 'good', helpStagesUsed: 0, answerDurationMs: 1 });
+    const stateBefore = await reviews.cardStateRepository.get(cardId);
+
+    await deleteEntry(dependencies, { entryId });
+
+    expect(await reviews.reviewLog.listByCard(cardId)).toHaveLength(1);
+    expect(await reviews.cardStateRepository.get(cardId)).toEqual(stateBefore);
   });
 
   it('reports an unknown or already deleted entry as not found', async () => {

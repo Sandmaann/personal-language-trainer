@@ -12,7 +12,7 @@ import { useCategoryGroups } from './category-options';
 import { EditEntryDialog } from './EditEntryDialog';
 import styles from './EntryPage.module.css';
 
-/** Read view of one entry; the target of duplicate links. Editing follows in #14. */
+/** Read view of one entry, the target of duplicate links; editing opens a dialog (#14). */
 export function EntryPage() {
   const { t } = useTranslation();
   const label = useModuleLabel();
