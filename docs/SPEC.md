@@ -171,7 +171,7 @@ Shortcuts are visible in the UI; every action is also reachable by touch.
 
 - **Tests:** domain and use cases with Vitest (use cases against in-memory adapters); component tests for important building blocks; Playwright for end-to-end flows later. Acceptance criteria become automated tests where sensible.
 - **Coverage:** threshold enforced in CI for `domain` and `application` (≥ 90 %). No blanket quota for the UI.
-- **Mutation testing:** StrykerJS with the Vitest runner on `domain` and `application` from milestone 2. Run locally and incrementally in CI for changed files; mutation score target 70–80 %, reported first, enforced later. **(draft, confirm in M2)** ESLint rule against tests without assertions from milestone 1.
+- **Mutation testing:** StrykerJS with the Vitest runner on `domain` and `application` from milestone 2. Run locally and incrementally in CI for changed files; mutation score target 70–80 %, reported first, enforced later. ESLint rule against tests without assertions from milestone 1.
 - **CI (GitHub Actions):** typecheck, lint, tests and coverage on every push and pull request; secret scanning.
 - **Git:** feature branches, protected `main`, pull requests with green CI, squash merge by the maintainer only.
 - **Tooling for Claude Code (committed):** `.claude/settings.json` (allowed and denied commands, formatting hook), skills `/plan-story` and `/draft-pr`, read-only `reviewer` subagent. Git hooks (husky, lint-staged, commitlint) enforce formatting and the commit format for everyone.
