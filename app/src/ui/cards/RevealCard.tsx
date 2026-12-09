@@ -16,10 +16,12 @@ import {
   type RevealPlan,
   type RevealState,
 } from '../../domain/card-reveal';
+import type { RateCardInput } from '../../application/reviews/rate-card';
 import type { Entry } from '../../domain/entry';
 import { hasRubyReading } from '../../domain/language-extensions';
 import { actionForKey, type KeyAction, type KeyBindings } from '../../domain/key-bindings';
 import type { CardType, EntryType } from '../../domain/language-module';
+import { allowedRatings } from '../../domain/scheduling';
 import { Button } from '../components/Button';
 import { FuriganaText } from '../components/FuriganaText';
 import { useModuleLabel } from '../module-label';
@@ -29,20 +31,47 @@ import styles from './RevealCard.module.css';
 
 const EXTRA_ACTIONS = ['extra1', 'extra2', 'extra3'] as const satisfies readonly KeyAction[];
 
+export type RatingAnswer = RateCardInput['answer'];
+
+/** Rating buttons in SPEC §9 order; "don't know" counts as Again and is always allowed. */
+const RATING_ACTIONS = [
+  { answer: 'again', action: 'rateAgain', label: 'card.again' },
+  { answer: 'hard', action: 'rateHard', label: 'card.hard' },
+  { answer: 'good', action: 'rateGood', label: 'card.good' },
+  { answer: 'easy', action: 'rateEasy', label: 'card.easy' },
+  { answer: 'dont-know', action: 'dontKnow', label: 'card.dontKnow' },
+] as const satisfies readonly { answer: RatingAnswer; action: KeyAction; label: string }[];
+
+export interface RatingResult {
+  answer: RatingAnswer;
+  helpStagesUsed: number;
+  /** From showing the card to rating it. */
+  answerDurationMs: number;
+}
+
 export interface RevealCardProps {
   cardType: CardType;
   entryType: EntryType;
   fields: Entry['fields'];
   keyBindings: KeyBindings;
-  /** Called once when the card is flipped; #11 starts the rating from here. */
+  /** Called once when the card is flipped. */
   onFlip?: (result: { helpStagesUsed: number }) => void;
+  /** Shows the rating after flipping; called once, the card is done afterwards. */
+  onRate?: (result: RatingResult) => void;
 }
 
 /**
  * A card revealed step by step (SPEC §8, variant 1): question, help stages one at a time,
  * flip to the answer, then extras one by one. Every action works by touch and by keyboard.
  */
-export function RevealCard({ cardType, entryType, fields, keyBindings, onFlip }: RevealCardProps) {
+export function RevealCard({
+  cardType,
+  entryType,
+  fields,
+  keyBindings,
+  onFlip,
+  onRate,
+}: RevealCardProps) {
   const { t } = useTranslation();
   const label = useModuleLabel();
   const { parseRubyText } = useServices();
@@ -51,7 +80,25 @@ export function RevealCard({ cardType, entryType, fields, keyBindings, onFlip }:
     [cardType, entryType, fields, parseRubyText],
   );
   const [state, setState] = useState<RevealState>(INITIAL_REVEAL_STATE);
+  const [rated, setRated] = useState(false);
   const cardRef = useRef<HTMLElement>(null);
+  const shownAt = useRef(0);
+  const allowed = allowedRatings(helpStagesUsed(state));
+  const canRate = (answer: RatingAnswer) =>
+    onRate !== undefined &&
+    state.flipped &&
+    !rated &&
+    (answer === 'dont-know' || allowed.includes(answer));
+
+  const rate = (answer: RatingAnswer) => {
+    if (!onRate || !canRate(answer)) return;
+    setRated(true);
+    onRate({
+      answer,
+      helpStagesUsed: helpStagesUsed(state),
+      answerDurationMs: Math.max(0, Math.round(Date.now() - shownAt.current)),
+    });
+  };
 
   const doFlip = () => {
     if (state.flipped) return;
@@ -72,6 +119,12 @@ export function RevealCard({ cardType, entryType, fields, keyBindings, onFlip }:
     }
     if (action === 'furigana') {
       setState(revealFurigana(plan, state));
+      return true;
+    }
+    const rating = RATING_ACTIONS.find((entry) => entry.action === action);
+    if (rating) {
+      if (!onRate) return false;
+      rate(rating.answer);
       return true;
     }
     const extra = (EXTRA_ACTIONS as readonly KeyAction[]).indexOf(action);
@@ -101,6 +154,7 @@ export function RevealCard({ cardType, entryType, fields, keyBindings, onFlip }:
   useEffect(() => {
     // A new card takes the focus, so Enter flips it instead of pressing the button clicked last.
     cardRef.current?.focus();
+    shownAt.current = Date.now();
     document.addEventListener('keydown', onKeyDown);
     document.addEventListener('keyup', onKeyUp);
     return () => {
@@ -135,6 +189,28 @@ export function RevealCard({ cardType, entryType, fields, keyBindings, onFlip }:
           );
         })}
       </div>
+
+      {state.flipped && onRate && (
+        <div className={styles.rating} role="group" aria-label={t('card.rate')}>
+          {RATING_ACTIONS.map(({ answer, action, label: ratingLabel }) => (
+            <Button
+              key={answer}
+              variant={answer === 'good' ? 'primary' : 'secondary'}
+              onClick={() => {
+                rate(answer);
+              }}
+              disabled={!canRate(answer)}
+              aria-keyshortcuts={ariaKey(keyBindings[action])}
+            >
+              {t(ratingLabel)}
+              <KeyHint keyName={keyBindings[action]} />
+            </Button>
+          ))}
+          {!rated && helpStagesUsed(state) > 0 && (
+            <p className={styles.note}>{t('card.helpLimit')}</p>
+          )}
+        </div>
+      )}
 
       <div className={styles.actions}>
         {state.flipped ? (

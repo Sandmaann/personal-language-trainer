@@ -81,9 +81,18 @@ Decisions: [ADR 0007](adr/0007-language-modules-as-validated-json.md).
 ### Card reveal and key bindings
 
 - `domain/card-reveal.ts` is a pure state machine for a free flashcard (SPEC §8): `planReveal` drops help and extra stages that would add nothing (empty fields, furigana for text without readings, via `hasRubyReading`), then `revealHelp`, `flip`, `revealExtra` and `revealNextExtra` move through it. `visibleFields` lists each field once, with furigana on as soon as a revealed stage shows them. Furigana are also a help of their own: `revealFurigana` shows all readings before flipping and counts as one help stage (SPEC §7). Flipping shows all help stages and all readings; `helpStagesUsed` counts only what was revealed before.
-- `ui/cards/RevealCard` renders it: buttons with key hints (a "Furigana" button only while readings are hidden), one button per extra after flipping, `onFlip({ helpStagesUsed })` for the rating. It takes the focus when shown and listens on `document`. Inside the card its keys win, also over a focused card button; a focused button outside the card, inputs and Ctrl/Alt/Meta keep their keys.
+- `ui/cards/RevealCard` renders it: buttons with key hints (a "Furigana" button only while readings are hidden), one button per extra after flipping, and with `onRate` the rating buttons (keys 1–4, 0). After help only Again, Hard and "don't know" are enabled (`allowedRatings`). `onRate({ answer, helpStagesUsed, answerDurationMs })` fires once; the duration runs from showing the card. It takes the focus when shown and listens on `document`. Inside the card its keys win, also over a focused card button; a focused button outside the card, inputs and Ctrl/Alt/Meta keep their keys.
 - Keys live in one place: `domain/key-bindings.ts` (named actions, defaults from SPEC §12, `F` for furigana, `E`/`R`/`T` for extras). Settings store only changed keys (`keyBindings`); a merge that uses a key twice is rejected. Components get the bindings as a prop from `useKeyBindings()`. A page to change them: #58.
-- `/dev/card` (dev server only) shows every card of `testdata/ja-sample-entries.json`.
+- `/dev/card` (dev server only) shows every card of `testdata/ja-sample-entries.json` and, after rating, the due date FSRS computes for a new card. It stores nothing.
+
+### Rating and scheduling
+
+Decisions: [ADR 0009](adr/0009-card-state-as-a-rebuildable-cache.md).
+
+- `domain/scheduling.ts` is the only place that imports ts-fsrs and holds its settings (FSRS-7 defaults, retention 0.9, deterministic fuzz). `createScheduler()` returns `initialState` and `applyRating` on a plain `CardState`; `rebuildCardState` replays a card's rating events (refresh events skipped).
+- `main.tsx` creates the scheduler in the background and passes the pending promise on; nothing else waits for it.
+- `application/reviews/rate-card.ts` appends one rating event, then saves the state in `CardStateRepository` (Dexie table `cardStates`, key `cardId`, index `due`). A state that is missing, unreadable or does not match the log (number of ratings, last review time) is rebuilt from the log first. Expected failures are error values: `card-not-found`, `rating-not-allowed`, `scheduler-unavailable`.
+- Card state is a cache: never read it for statistics, and it may be cleared at any time. Changing FSRS settings affects future intervals only, unless all states are rebuilt.
 
 ### Local data
 

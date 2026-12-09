@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { makeEntry, makeSettings } from '../contract-tests/fixtures';
+import { makeCard, makeEntry, makeRatingEvent, makeSettings } from '../contract-tests/fixtures';
 import { SCHEMA_VERSIONS, type SchemaVersion } from './database';
 import { createTestDatabase } from './test-database';
 
+const LATEST = SCHEMA_VERSIONS.length;
+const VERSION_1 = SCHEMA_VERSIONS.slice(0, 1);
+
 /**
- * Example step for the test only: the app ships version 1. It adds an index and fills a
- * new field on existing entries, the two things real migrations will do.
+ * Example step for the test only, after the latest shipped version. It adds an index and
+ * fills a new field on existing entries, the two things real migrations will do.
  */
-const exampleVersion2: SchemaVersion = {
-  version: 2,
+const exampleNextVersion: SchemaVersion = {
+  version: LATEST + 1,
   stores: { entries: 'id, *categoryIds, archived' },
   upgrade: (transaction) =>
     transaction
@@ -20,32 +23,53 @@ const exampleVersion2: SchemaVersion = {
 };
 
 describe('schema migration', () => {
-  it('upgrades a version 1 database to version 2 without losing data', async () => {
-    const name = 'migration-v1-to-v2';
-    const v1 = createTestDatabase(name, SCHEMA_VERSIONS);
-    const entry = makeEntry(1);
-    const settings = makeSettings(2, { theme: 'dark' });
-    await v1.entries.add(entry);
-    await v1.settings.add(settings);
-    expect(v1.verno).toBe(1);
+  it('upgrades version 1 to 2 with an empty card state cache, keeping all data', async () => {
+    const name = 'migration-v1-to-v2-card-states';
+    const v1 = createTestDatabase(name, VERSION_1);
+    const card = makeCard(1);
+    const event = makeRatingEvent(2, { cardId: card.id });
+    await v1.cards.add(card);
+    await v1.reviewEvents.add(event);
     v1.close();
 
-    const v2 = createTestDatabase(name, [...SCHEMA_VERSIONS, exampleVersion2]);
+    const v2 = createTestDatabase(name, SCHEMA_VERSIONS.slice(0, 2));
     await v2.open();
 
     expect(v2.verno).toBe(2);
-    expect(await v2.entries.get(entry.id)).toEqual({ ...entry, archived: 0 });
-    expect(await v2.table('entries').where('archived').equals(0).primaryKeys()).toEqual([entry.id]);
-    expect(await v2.settings.get(settings.userId)).toEqual(settings);
+    expect(await v2.cards.get(card.id)).toEqual(card);
+    expect(await v2.reviewEvents.get(event.id)).toEqual(event);
+    expect(await v2.cardStates.count()).toBe(0);
     v2.close();
   });
 
+  it('upgrades the latest version to the next without losing data', async () => {
+    const name = 'migration-latest-to-next';
+    const current = createTestDatabase(name, SCHEMA_VERSIONS);
+    const entry = makeEntry(1);
+    const settings = makeSettings(2, { theme: 'dark' });
+    await current.entries.add(entry);
+    await current.settings.add(settings);
+    expect(current.verno).toBe(LATEST);
+    current.close();
+
+    const next = createTestDatabase(name, [...SCHEMA_VERSIONS, exampleNextVersion]);
+    await next.open();
+
+    expect(next.verno).toBe(LATEST + 1);
+    expect(await next.entries.get(entry.id)).toEqual({ ...entry, archived: 0 });
+    expect(await next.table('entries').where('archived').equals(0).primaryKeys()).toEqual([
+      entry.id,
+    ]);
+    expect(await next.settings.get(settings.userId)).toEqual(settings);
+    next.close();
+  });
+
   it('starts a new installation directly at the latest version', async () => {
-    const db = createTestDatabase('migration-fresh', [...SCHEMA_VERSIONS, exampleVersion2]);
+    const db = createTestDatabase('migration-fresh', [...SCHEMA_VERSIONS, exampleNextVersion]);
     await db.open();
     await db.entries.add(makeEntry(1));
 
-    expect(db.verno).toBe(2);
+    expect(db.verno).toBe(LATEST + 1);
     expect(await db.entries.count()).toBe(1);
     db.close();
   });

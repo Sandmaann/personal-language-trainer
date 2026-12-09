@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createTestDatabase } from './test-database';
 
 describe('AppDatabase', () => {
-  it('has stores for profile, entries, cards, review log, categories and settings', async () => {
+  it('has stores for profile, entries, cards, review log, categories, settings and card state', async () => {
     const db = createTestDatabase();
     await db.open();
 
@@ -22,8 +22,9 @@ describe('AppDatabase', () => {
       reviewEvents: { primaryKey: 'id', indexes: ['cardId'] },
       categories: { primaryKey: 'id', indexes: [] },
       settings: { primaryKey: 'userId', indexes: [] },
+      cardStates: { primaryKey: 'cardId', indexes: ['due'] },
     });
-    expect(db.verno).toBe(1);
+    expect(db.verno).toBe(2);
     db.close();
   });
 });

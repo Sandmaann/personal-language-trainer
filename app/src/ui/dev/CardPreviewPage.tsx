@@ -1,26 +1,46 @@
 import { useState } from 'react';
 import { z } from 'zod';
 import { cardTypesForEntryType, findEntryType } from '../../domain/language-module';
-import { RevealCard } from '../cards/RevealCard';
+import { RevealCard, type RatingResult } from '../cards/RevealCard';
 import { Button } from '../components/Button';
 import { useKeyBindings } from '../hooks/use-key-bindings';
 import { useServices } from '../services-context';
 import samples from '../../../../testdata/ja-sample-entries.json';
 import styles from './ComponentOverviewPage.module.css';
 
+const MINUTE_MS = 60_000;
+const DAY_MS = 24 * 60 * MINUTE_MS;
+
+/** "in 10 minutes", "in 4 days": enough to judge the scheduling at a glance. */
+function describeInterval(from: number, to: number): string {
+  const ms = to - from;
+  if (ms < DAY_MS) return `in ${String(Math.round(ms / MINUTE_MS))} minutes`;
+  return `in ${String(Math.round(ms / DAY_MS))} days`;
+}
+
+/** Stand-in card ID per sample card; FSRS fuzz depends on it. */
+function sampleCardId(index: number): string {
+  return `00000000-0000-4000-8000-${index.toString().padStart(12, '0')}`;
+}
+
+/** `index` ties the result to its card, in case the learner moved on while it was computed. */
+type Rated = RatingResult & { index: number; next: string };
+
 const samplesSchema = z.object({
   entries: z.array(z.object({ entryType: z.string(), fields: z.record(z.string(), z.string()) })),
 });
 
 /**
- * Development only: every card of the sample entries, so reveal stages can be tried before
- * entries can be created (#13) and before a study session exists (M3).
+ * Development only: every card of the sample entries, so reveal stages and rating can be tried
+ * before entries can be created (#13) and before a study session exists (M3). Nothing is
+ * stored: the page only shows the due date FSRS would compute for a new card.
  */
 export function CardPreviewPage() {
-  const { languageModule } = useServices();
+  const { languageModule, previewNextDue } = useServices();
   const keyBindings = useKeyBindings();
   const [index, setIndex] = useState(0);
   const [helpUsed, setHelpUsed] = useState<number | undefined>(undefined);
+  const [rated, setRated] = useState<Rated | undefined>(undefined);
 
   const cards = samplesSchema.parse(samples).entries.flatMap((entry) => {
     const entryType = findEntryType(languageModule, entry.entryType);
@@ -44,6 +64,22 @@ export function CardPreviewPage() {
   const go = (step: number) => {
     setIndex((current) => (current + step + cards.length) % cards.length);
     setHelpUsed(undefined);
+    setRated(undefined);
+  };
+
+  const preview = async (result: RatingResult) => {
+    const ratedIndex = index;
+    const output = await previewNextDue({
+      cardId: sampleCardId(ratedIndex),
+      answer: result.answer,
+    });
+    setRated({
+      ...result,
+      index: ratedIndex,
+      next: output.ok
+        ? `${output.due} (${describeInterval(Date.parse(output.now), Date.parse(output.due))})`
+        : 'Scheduling is not available.',
+    });
   };
 
   return (
@@ -61,10 +97,19 @@ export function CardPreviewPage() {
         onFlip={(result) => {
           setHelpUsed(result.helpStagesUsed);
         }}
+        onRate={(result) => {
+          void preview(result);
+        }}
       />
       <p aria-live="polite">
         {helpUsed === undefined ? 'Not flipped yet.' : `Help stages used: ${String(helpUsed)}`}
       </p>
+      {rated?.index === index && (
+        <p aria-live="polite">
+          Rated {rated.answer} after {(rated.answerDurationMs / 1000).toFixed(1)} s. Next due as a
+          new card: {rated.next}
+        </p>
+      )}
       <div className={styles.row}>
         <Button
           onClick={() => {
