@@ -58,6 +58,8 @@ export function makeRatingEvent(
     eventSchemaVersion: REVIEW_EVENT_SCHEMA_VERSION,
     rating: 'good',
     dontKnow: false,
+    helpStagesUsed: 0,
+    answerDurationMs: 4000,
     ...overrides,
   };
 }
