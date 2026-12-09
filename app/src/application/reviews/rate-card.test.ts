@@ -125,8 +125,12 @@ describe('rateCard', () => {
     expect(await dependencies.cardStateRepository.get(CARD.id)).toEqual(expected);
   });
 
-  it('continues from the stored card state', async () => {
+  it('continues from a stored card state that matches the log', async () => {
     const dependencies = await setup();
+    await dependencies.reviewLog.append(
+      ratingEvent(100, { rating: 'good', occurredAt: '2026-12-01T08:00:00.000Z' }),
+    );
+    // Deliberately not what a rebuild gives, so the test shows the cache is used.
     const stored: CardState = {
       ...scheduler.initialState(CARD.id, '2026-12-01T08:00:00.000Z'),
       phase: 'review',
@@ -242,6 +246,102 @@ describe('rateCard', () => {
     expect(await dependencies.reviewLog.listByCard(CARD.id)).toMatchObject([
       { answerDurationMs: MAX_ANSWER_DURATION_MS },
     ]);
+  });
+
+  it('rebuilds a stored card state that does not match the log', async () => {
+    const dependencies = await setup();
+    const first = ratingEvent(100, { rating: 'good', occurredAt: '2026-12-01T08:00:00.000Z' });
+    const second = ratingEvent(101, { rating: 'again', occurredAt: '2026-12-05T08:00:00.000Z' });
+    await dependencies.reviewLog.append(first);
+    await dependencies.reviewLog.append(second);
+    // The cache missed the second rating, e.g. because saving it failed.
+    await dependencies.cardStateRepository.save(rebuildCardState(scheduler, CARD, [first]));
+
+    await rateCard(dependencies, input({ answer: 'good' }));
+
+    expect(await dependencies.cardStateRepository.get(CARD.id)).toEqual(
+      scheduler.applyRating(rebuildCardState(scheduler, CARD, [first, second]), 'good', NOW),
+    );
+  });
+
+  describe('checks a stored state against the log', () => {
+    const first = ratingEvent(100, { rating: 'good', occurredAt: '2026-12-01T08:00:00.000Z' });
+    /** A recognisable cached state; a rebuild would never produce stability 99. */
+    const marked = (overrides: Partial<CardState>): CardState => ({
+      ...rebuildCardState(scheduler, CARD, [first]),
+      stability: 99,
+      ...overrides,
+    });
+    const usedCache = async (dependencies: ReviewDependencies, stored: CardState) => {
+      await rateCard(dependencies, input({ answer: 'good' }));
+      const saved = await dependencies.cardStateRepository.get(CARD.id);
+      return saved?.stability === scheduler.applyRating(stored, 'good', NOW).stability;
+    };
+
+    it('uses a state without reviews while the log is empty', async () => {
+      const dependencies = await setup();
+      const stored = scheduler.initialState(CARD.id, CARD.createdAt);
+      await dependencies.cardStateRepository.save(stored);
+      await rateCard(dependencies, input({ answer: 'good' }));
+      expect(await dependencies.cardStateRepository.get(CARD.id)).toEqual(
+        scheduler.applyRating(stored, 'good', NOW),
+      );
+    });
+
+    it('ignores refresh events when comparing', async () => {
+      const dependencies = await setup();
+      await dependencies.reviewLog.append(first);
+      await dependencies.reviewLog.append({
+        ...ratingEvent(101, { occurredAt: '2026-12-03T08:00:00.000Z' }),
+        type: 'refresh',
+        result: 'knew',
+      } as never);
+      const stored = marked({});
+      await dependencies.cardStateRepository.save(stored);
+      expect(await usedCache(dependencies, stored)).toBe(true);
+    });
+
+    it('rebuilds when the number of ratings differs', async () => {
+      const dependencies = await setup();
+      await dependencies.reviewLog.append(first);
+      const stored = marked({ reps: 2 });
+      await dependencies.cardStateRepository.save(stored);
+      expect(await usedCache(dependencies, stored)).toBe(false);
+    });
+
+    it('rebuilds when the last review time differs', async () => {
+      const dependencies = await setup();
+      await dependencies.reviewLog.append(first);
+      const stored = marked({ lastReview: '2026-12-02T08:00:00.000Z' });
+      await dependencies.cardStateRepository.save(stored);
+      expect(await usedCache(dependencies, stored)).toBe(false);
+    });
+  });
+
+  it('repairs the cache on the next rating after saving the state failed', async () => {
+    const states = createInMemoryCardStateRepository();
+    const dependencies = await setup({ cardStateRepository: states });
+    const clock = createFixedClock('2026-12-10T08:00:00.000Z');
+    await rateCard({ ...dependencies, clock }, input({ answer: 'good' }));
+
+    clock.set('2026-12-14T08:00:00.000Z');
+    const failOnce: CardStateRepository = {
+      get: states.get,
+      save: () => Promise.reject(new Error('quota exceeded')),
+    };
+    await expect(
+      rateCard(
+        { ...dependencies, clock, cardStateRepository: failOnce },
+        input({ answer: 'again' }),
+      ),
+    ).rejects.toThrow('quota exceeded');
+
+    clock.set('2026-12-14T08:10:00.000Z');
+    await rateCard({ ...dependencies, clock }, input({ answer: 'good' }));
+
+    expect(await states.get(CARD.id)).toEqual(
+      rebuildCardState(scheduler, CARD, await dependencies.reviewLog.listByCard(CARD.id)),
+    );
   });
 
   it('keeps the event when saving the card state fails, so a rebuild can repair it', async () => {

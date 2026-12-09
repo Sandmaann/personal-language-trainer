@@ -2,7 +2,7 @@ import { DefaultScheduler, Rating as FsrsRating, type DefaultSchedulerCard } fro
 import { z } from 'zod';
 import type { Card } from './card';
 import { timestampSchema, uuidSchema, type Timestamp, type Uuid } from './record';
-import type { Rating, RatingEvent, ReviewEvent } from './review-event';
+import { ratingSchema, type Rating, type RatingEvent, type ReviewEvent } from './review-event';
 
 /** The only place with FSRS settings (ADR 0009); changing them affects future intervals only. */
 const SCHEDULER_OPTIONS = { desiredRetention: 0.9, enableFuzz: true } as const;
@@ -58,6 +58,15 @@ export async function createScheduler(): Promise<Scheduler> {
           .card,
       ),
   };
+}
+
+/** What the learner can answer: a rating or "don't know" (SPEC §9). */
+export const ratingAnswerSchema = z.union([ratingSchema, z.literal('dont-know')]);
+export type RatingAnswer = z.infer<typeof ratingAnswerSchema>;
+
+/** "Don't know" counts as Again for scheduling; it is stored separately. */
+export function ratingOf(answer: RatingAnswer): Rating {
+  return answer === 'dont-know' ? 'again' : answer;
 }
 
 /** Helping yourself limits the rating to at most Hard (SPEC §9). */

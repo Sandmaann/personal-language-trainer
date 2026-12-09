@@ -13,7 +13,7 @@ Options for the state: fields on the card, or a separate table. Options for the 
 ## Decision
 
 - **Separate Dexie table `cardStates`**, one row per card, key `cardId`, index `due` for the study session (M3). The card stays pure content. A state row has no UUID of its own and no `createdAt`: it can be dropped and recomputed at any time.
-- **Write order:** `rateCard` appends the event first, then saves the state. If saving the state fails, the log is still right; a missing or unreadable state is rebuilt from the log on the next access.
+- **Write order:** `rateCard` appends the event first, then saves the state. If saving the state fails, the log is still right: before rating, a state that is missing, unreadable or does not match the log (number of ratings, time of the last one) is rebuilt from it.
 - **Rebuild = replay:** start from a new card at the card's `createdAt` and apply every rating event in order; refresh events are skipped (SPEC §9). Fuzz is on but deterministic, because ts-fsrs seeds it from the card ID and review data.
 - **ts-fsrs stays inside `domain/scheduling.ts`.** It maps between the library's card and our `CardState` (ISO strings, plain numbers), validated with zod.
 - **The scheduler is created once in the background:** `main.tsx` starts creating it at app start without waiting and passes the pending scheduler to the use cases. Only use cases that schedule wait for it; nothing else does. If it cannot be created, `rateCard` returns the error value `scheduler-unavailable` and the UI shows a clear message instead of failing silently; nothing is written.

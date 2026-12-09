@@ -17,6 +17,7 @@ import { rubyTextParser, type LanguageExtensions } from './domain/language-exten
 import { languageModuleSchema } from './domain/language-module';
 import { DEFAULT_LANGUAGE_PAIR, LOCAL_USER_ID } from './domain/record';
 import { createScheduler } from './domain/scheduling';
+import { previewNextDue } from './application/reviews/preview-next-due';
 import { resolveUiLanguage } from './domain/ui-language';
 import { I18nextProvider } from 'react-i18next';
 import { createBrowserRouter } from 'react-router';
@@ -80,7 +81,7 @@ const services: AppServices = {
   applyAppUpdate: () => appUpdates.apply(),
   parseRubyText: rubyTextParser(selectedModule?.extensions ?? {}),
   languageModule,
-  scheduler,
+  previewNextDue: (input) => previewNextDue({ clock, scheduler }, input),
 };
 
 // Start in the browser language; LanguageSync switches once the saved setting is loaded.

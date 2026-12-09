@@ -7,6 +7,8 @@ import type { SettingsRepository } from '../../application/ports/settings-reposi
 import { updateSettings } from '../../application/settings/update-settings';
 import { watchSettings } from '../../application/settings/watch-settings';
 import { plainRubyText } from '../../domain/language-extensions';
+import { previewNextDue } from '../../application/reviews/preview-next-due';
+import type { Scheduler } from '../../domain/scheduling';
 import { DEFAULT_LANGUAGE_PAIR, LOCAL_USER_ID } from '../../domain/record';
 import { createScheduler } from '../../domain/scheduling';
 import { createTestLanguageModule } from '../../domain/testing/language-module';
@@ -19,6 +21,7 @@ const testScheduler = createScheduler();
 export function createTestServices(
   settingsRepository: SettingsRepository = createInMemorySettingsRepository(),
   appUpdates: AppUpdates = createInMemoryAppUpdates(),
+  scheduler: Promise<Scheduler> = testScheduler,
 ): AppServices {
   const dependencies = {
     settingsRepository,
@@ -35,6 +38,6 @@ export function createTestServices(
     // The UI may not import modules; tests that need readings pass their own parser.
     parseRubyText: plainRubyText,
     languageModule: createTestLanguageModule(),
-    scheduler: testScheduler,
+    previewNextDue: (input) => previewNextDue({ clock: dependencies.clock, scheduler }, input),
   };
 }

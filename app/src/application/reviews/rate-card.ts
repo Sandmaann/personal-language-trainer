@@ -1,24 +1,27 @@
 import { z } from 'zod';
+import type { Card } from '../../domain/card';
 import { timestampSchema, uuidSchema } from '../../domain/record';
 import {
   MAX_ANSWER_DURATION_MS,
   REVIEW_EVENT_SCHEMA_VERSION,
-  ratingSchema,
   type RatingEvent,
 } from '../../domain/review-event';
 import {
   allowedRatings,
   cardStateSchema,
+  ratingAnswerSchema,
+  ratingOf,
   rebuildCardState,
+  type CardState,
   type Scheduler,
 } from '../../domain/scheduling';
 import type { ReviewDependencies } from './dependencies';
+import { loadedScheduler } from './loaded-scheduler';
 
 export const rateCardInputSchema = z
   .object({
     cardId: uuidSchema,
-    /** "Don't know" counts as Again but is stored separately (SPEC §9). */
-    answer: z.union([ratingSchema, z.literal('dont-know')]),
+    answer: ratingAnswerSchema,
     helpStagesUsed: z.number().int().nonnegative(),
     answerDurationMs: z.number().int().nonnegative(),
   })
@@ -40,7 +43,7 @@ export type RateCardOutput = z.infer<typeof rateCardOutputSchema>;
 
 /**
  * Rates a card: appends exactly one rating event, then updates the cached card state
- * (ADR 0009). The log comes first, so a failed cache write is repaired by the next rebuild.
+ * (ADR 0009). The log comes first; a cached state that does not match the log is rebuilt.
  */
 export async function rateCard(
   dependencies: ReviewDependencies,
@@ -52,15 +55,13 @@ export async function rateCard(
   const card = await dependencies.cardRepository.get(cardId);
   if (!card) return failure('card-not-found');
 
-  const rating = answer === 'dont-know' ? 'again' : answer;
+  const rating = ratingOf(answer);
   if (!allowedRatings(helpStagesUsed).includes(rating)) return failure('rating-not-allowed');
 
-  const scheduler = await schedulerOrUndefined(dependencies.scheduler);
+  const scheduler = await loadedScheduler(dependencies.scheduler);
   if (!scheduler) return failure('scheduler-unavailable');
 
-  const current =
-    (await dependencies.cardStateRepository.get(cardId)) ??
-    rebuildCardState(scheduler, card, await dependencies.reviewLog.listByCard(cardId));
+  const current = await currentState(dependencies, scheduler, card);
 
   const now = dependencies.clock.now();
   const event: RatingEvent = {
@@ -85,10 +86,23 @@ export async function rateCard(
   return rateCardOutputSchema.parse({ ok: true, due: next.due, phase: next.phase });
 }
 
-async function schedulerOrUndefined(pending: Promise<Scheduler>): Promise<Scheduler | undefined> {
-  try {
-    return await pending;
-  } catch {
-    return undefined;
-  }
+/**
+ * The cached state, unless it is missing or does not match the log (e.g. a cache write failed
+ * after the event was appended); then it is rebuilt from the log.
+ */
+async function currentState(
+  dependencies: ReviewDependencies,
+  scheduler: Scheduler,
+  card: Card,
+): Promise<CardState> {
+  const [cached, events] = await Promise.all([
+    dependencies.cardStateRepository.get(card.id),
+    dependencies.reviewLog.listByCard(card.id),
+  ]);
+  const ratings = events.filter((event) => event.type === 'rating');
+  const matchesLog =
+    cached !== undefined &&
+    cached.reps === ratings.length &&
+    cached.lastReview === (ratings.at(-1)?.occurredAt ?? null);
+  return matchesLog ? cached : rebuildCardState(scheduler, card, events);
 }

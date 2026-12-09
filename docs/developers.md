@@ -91,7 +91,7 @@ Decisions: [ADR 0009](adr/0009-card-state-as-a-rebuildable-cache.md).
 
 - `domain/scheduling.ts` is the only place that imports ts-fsrs and holds its settings (FSRS-7 defaults, retention 0.9, deterministic fuzz). `createScheduler()` returns `initialState` and `applyRating` on a plain `CardState`; `rebuildCardState` replays a card's rating events (refresh events skipped).
 - `main.tsx` creates the scheduler in the background and passes the pending promise on; nothing else waits for it.
-- `application/reviews/rate-card.ts` appends one rating event, then saves the state in `CardStateRepository` (Dexie table `cardStates`, key `cardId`, index `due`). A missing or unreadable state is rebuilt from the log first. Expected failures are error values: `card-not-found`, `rating-not-allowed`, `scheduler-unavailable`.
+- `application/reviews/rate-card.ts` appends one rating event, then saves the state in `CardStateRepository` (Dexie table `cardStates`, key `cardId`, index `due`). A state that is missing, unreadable or does not match the log (number of ratings, last review time) is rebuilt from the log first. Expected failures are error values: `card-not-found`, `rating-not-allowed`, `scheduler-unavailable`.
 - Card state is a cache: never read it for statistics, and it may be cleared at any time. Changing FSRS settings affects future intervals only, unless all states are rebuilt.
 
 ### Local data

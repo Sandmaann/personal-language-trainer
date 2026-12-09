@@ -23,7 +23,8 @@ function sampleCardId(index: number): string {
   return `00000000-0000-4000-8000-${index.toString().padStart(12, '0')}`;
 }
 
-type Rated = RatingResult & { next: string };
+/** `index` ties the result to its card, in case the learner moved on while it was computed. */
+type Rated = RatingResult & { index: number; next: string };
 
 const samplesSchema = z.object({
   entries: z.array(z.object({ entryType: z.string(), fields: z.record(z.string(), z.string()) })),
@@ -35,7 +36,7 @@ const samplesSchema = z.object({
  * stored: the page only shows the due date FSRS would compute for a new card.
  */
 export function CardPreviewPage() {
-  const { languageModule, scheduler } = useServices();
+  const { languageModule, previewNextDue } = useServices();
   const keyBindings = useKeyBindings();
   const [index, setIndex] = useState(0);
   const [helpUsed, setHelpUsed] = useState<number | undefined>(undefined);
@@ -68,18 +69,17 @@ export function CardPreviewPage() {
 
   const preview = async (result: RatingResult) => {
     const ratedIndex = index;
-    const now = new Date().toISOString();
-    try {
-      const fsrs = await scheduler;
-      const rating = result.answer === 'dont-know' ? 'again' : result.answer;
-      const next = fsrs.applyRating(fsrs.initialState(sampleCardId(ratedIndex), now), rating, now);
-      setRated({
-        ...result,
-        next: `${next.due} (${describeInterval(Date.parse(now), Date.parse(next.due))})`,
-      });
-    } catch {
-      setRated({ ...result, next: 'Scheduling is not available.' });
-    }
+    const output = await previewNextDue({
+      cardId: sampleCardId(ratedIndex),
+      answer: result.answer,
+    });
+    setRated({
+      ...result,
+      index: ratedIndex,
+      next: output.ok
+        ? `${output.due} (${describeInterval(Date.parse(output.now), Date.parse(output.due))})`
+        : 'Scheduling is not available.',
+    });
   };
 
   return (
@@ -104,7 +104,7 @@ export function CardPreviewPage() {
       <p aria-live="polite">
         {helpUsed === undefined ? 'Not flipped yet.' : `Help stages used: ${String(helpUsed)}`}
       </p>
-      {rated && (
+      {rated?.index === index && (
         <p aria-live="polite">
           Rated {rated.answer} after {(rated.answerDurationMs / 1000).toFixed(1)} s. Next due as a
           new card: {rated.next}

@@ -206,7 +206,9 @@ export function RevealCard({
               <KeyHint keyName={keyBindings[action]} />
             </Button>
           ))}
-          {!rated && allowed.length < 4 && <p className={styles.note}>{t('card.helpLimit')}</p>}
+          {!rated && helpStagesUsed(state) > 0 && (
+            <p className={styles.note}>{t('card.helpLimit')}</p>
+          )}
         </div>
       )}
 

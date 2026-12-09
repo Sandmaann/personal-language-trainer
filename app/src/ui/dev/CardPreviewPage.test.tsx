@@ -89,7 +89,10 @@ describe('CardPreviewPage', () => {
     failed.catch(() => undefined);
     renderApp({
       path: '/dev/card',
-      services: { ...createTestServices(), languageModule: moduleForSamples(), scheduler: failed },
+      services: {
+        ...createTestServices(undefined, undefined, failed),
+        languageModule: moduleForSamples(),
+      },
     });
     await screen.findByText(/Card 1 of 2/);
 
