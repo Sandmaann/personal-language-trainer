@@ -100,6 +100,14 @@ describe('layer boundaries', () => {
     ['application', 'react-dom', 'app/src/application/probe.ts', 'react-dom/client'],
     ['domain', 'react-router', 'app/src/domain/probe.ts', 'react-router'],
     ['ui', 'dexie', 'app/src/ui/probe.ts', 'dexie'],
+    ['domain', 'a language module', 'app/src/domain/probe.ts', '../../../modules/xx/module.json'],
+    [
+      'application',
+      'a language module',
+      'app/src/application/probe.ts',
+      '../../../modules/xx/module.json',
+    ],
+    ['ui', 'a language module', 'app/src/ui/probe.ts', '../../../modules/xx/module.json'],
     [
       'application',
       'in-memory adapters',
@@ -165,6 +173,7 @@ describe('layer boundaries', () => {
     ],
     ['main.tsx', 'adapters', 'app/src/main.tsx', './adapters/repository'],
     ['main.tsx', 'ui', 'app/src/main.tsx', './ui/view'],
+    ['main.tsx', 'a language module', 'app/src/main.tsx', '../../modules/xx/module.json'],
   ])('allows %s importing %s', async (_from, _to, filePath, source) => {
     expect(await lint(filePath, `import '${source}';\n`)).toEqual([]);
   });

@@ -16,8 +16,9 @@
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
     "moduleDetection": "force",
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "resolveJsonModule": true
   },
-  "include": ["app/src", "tooling/vitest.setup.ts"],
+  "include": ["app/src", "modules", "tooling/vitest.setup.ts"],
   "exclude": ["app/src/domain"]
 }

@@ -1,0 +1,541 @@
+{
+  "formatVersion": 1,
+  "language": "ja",
+  "entryTypes": [
+    {
+      "id": "vocabulary",
+      "label": {
+        "en": "Vocabulary",
+        "de": "Vokabel"
+      },
+      "fields": [
+        {
+          "id": "word",
+          "label": {
+            "en": "Word",
+            "de": "Wort"
+          },
+          "required": true,
+          "furigana": true
+        },
+        {
+          "id": "meaning",
+          "label": {
+            "en": "Meaning",
+            "de": "Bedeutung"
+          },
+          "required": true,
+          "furigana": false
+        },
+        {
+          "id": "hint",
+          "label": {
+            "en": "Hint",
+            "de": "Hinweis"
+          },
+          "required": false,
+          "furigana": false
+        },
+        {
+          "id": "notes",
+          "label": {
+            "en": "Notes",
+            "de": "Notizen"
+          },
+          "required": false,
+          "furigana": false
+        },
+        {
+          "id": "example",
+          "label": {
+            "en": "Example sentence",
+            "de": "Beispielsatz"
+          },
+          "required": false,
+          "furigana": true
+        }
+      ]
+    },
+    {
+      "id": "sentence",
+      "label": {
+        "en": "Sentence",
+        "de": "Satz"
+      },
+      "fields": [
+        {
+          "id": "sentence",
+          "label": {
+            "en": "Sentence",
+            "de": "Satz"
+          },
+          "required": true,
+          "furigana": true
+        },
+        {
+          "id": "translation",
+          "label": {
+            "en": "Translation",
+            "de": "Übersetzung"
+          },
+          "required": true,
+          "furigana": false
+        },
+        {
+          "id": "explanation",
+          "label": {
+            "en": "Explanation",
+            "de": "Erklärung"
+          },
+          "required": false,
+          "furigana": false
+        }
+      ]
+    },
+    {
+      "id": "kanji",
+      "label": {
+        "en": "Kanji",
+        "de": "Kanji"
+      },
+      "fields": [
+        {
+          "id": "character",
+          "label": {
+            "en": "Character",
+            "de": "Zeichen"
+          },
+          "required": true,
+          "furigana": false
+        },
+        {
+          "id": "meaning",
+          "label": {
+            "en": "Meaning",
+            "de": "Bedeutung"
+          },
+          "required": true,
+          "furigana": false
+        },
+        {
+          "id": "on-readings",
+          "label": {
+            "en": "On readings",
+            "de": "On-Lesungen"
+          },
+          "required": false,
+          "furigana": false
+        },
+        {
+          "id": "kun-readings",
+          "label": {
+            "en": "Kun readings",
+            "de": "Kun-Lesungen"
+          },
+          "required": false,
+          "furigana": false
+        },
+        {
+          "id": "example-words",
+          "label": {
+            "en": "Example words",
+            "de": "Beispielwörter"
+          },
+          "required": false,
+          "furigana": true
+        }
+      ]
+    }
+  ],
+  "cardTypes": [
+    {
+      "id": "vocabulary-ja-de",
+      "entryType": "vocabulary",
+      "label": {
+        "en": "Vocabulary JP→DE",
+        "de": "Vokabel JP→DE"
+      },
+      "exerciseVariant": "1",
+      "stages": [
+        {
+          "kind": "question",
+          "fields": [
+            {
+              "field": "word",
+              "furigana": false
+            }
+          ]
+        },
+        {
+          "kind": "help",
+          "fields": [
+            {
+              "field": "word",
+              "furigana": true
+            }
+          ]
+        },
+        {
+          "kind": "answer",
+          "fields": [
+            {
+              "field": "meaning",
+              "furigana": false
+            }
+          ]
+        },
+        {
+          "kind": "extra",
+          "fields": [
+            {
+              "field": "notes",
+              "furigana": false
+            },
+            {
+              "field": "example",
+              "furigana": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vocabulary-de-ja",
+      "entryType": "vocabulary",
+      "label": {
+        "en": "Vocabulary DE→JP",
+        "de": "Vokabel DE→JP"
+      },
+      "exerciseVariant": "1",
+      "stages": [
+        {
+          "kind": "question",
+          "fields": [
+            {
+              "field": "meaning",
+              "furigana": false
+            }
+          ]
+        },
+        {
+          "kind": "help",
+          "fields": [
+            {
+              "field": "hint",
+              "furigana": false
+            }
+          ]
+        },
+        {
+          "kind": "answer",
+          "fields": [
+            {
+              "field": "word",
+              "furigana": true
+            }
+          ]
+        },
+        {
+          "kind": "extra",
+          "fields": [
+            {
+              "field": "notes",
+              "furigana": false
+            },
+            {
+              "field": "example",
+              "furigana": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sentence-ja-de",
+      "entryType": "sentence",
+      "label": {
+        "en": "Sentence JP→DE",
+        "de": "Satz JP→DE"
+      },
+      "exerciseVariant": "1",
+      "stages": [
+        {
+          "kind": "question",
+          "fields": [
+            {
+              "field": "sentence",
+              "furigana": false
+            }
+          ]
+        },
+        {
+          "kind": "help",
+          "fields": [
+            {
+              "field": "sentence",
+              "furigana": true
+            }
+          ]
+        },
+        {
+          "kind": "answer",
+          "fields": [
+            {
+              "field": "translation",
+              "furigana": false
+            }
+          ]
+        },
+        {
+          "kind": "extra",
+          "fields": [
+            {
+              "field": "explanation",
+              "furigana": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kanji",
+      "entryType": "kanji",
+      "label": {
+        "en": "Kanji",
+        "de": "Kanji"
+      },
+      "exerciseVariant": "1",
+      "stages": [
+        {
+          "kind": "question",
+          "fields": [
+            {
+              "field": "character",
+              "furigana": false
+            }
+          ]
+        },
+        {
+          "kind": "answer",
+          "fields": [
+            {
+              "field": "meaning",
+              "furigana": false
+            }
+          ]
+        },
+        {
+          "kind": "extra",
+          "fields": [
+            {
+              "field": "on-readings",
+              "furigana": false
+            },
+            {
+              "field": "kun-readings",
+              "furigana": false
+            }
+          ]
+        },
+        {
+          "kind": "extra",
+          "fields": [
+            {
+              "field": "example-words",
+              "furigana": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "systemCategories": [
+    {
+      "id": "b1796a05-adc4-4681-a56d-b76267b85c5e",
+      "group": {
+        "en": "Level",
+        "de": "Niveau"
+      },
+      "name": {
+        "en": "N5",
+        "de": "N5"
+      }
+    },
+    {
+      "id": "eba6cb4d-5dac-4b95-88f2-05ce0232b0ad",
+      "group": {
+        "en": "Level",
+        "de": "Niveau"
+      },
+      "name": {
+        "en": "N4",
+        "de": "N4"
+      }
+    },
+    {
+      "id": "ce9b0cef-6eb6-40a0-ae9b-da216a674e5e",
+      "group": {
+        "en": "Level",
+        "de": "Niveau"
+      },
+      "name": {
+        "en": "N3",
+        "de": "N3"
+      }
+    },
+    {
+      "id": "29b75f8e-bdea-4d7f-a87d-bdf1ca849d08",
+      "group": {
+        "en": "Level",
+        "de": "Niveau"
+      },
+      "name": {
+        "en": "N2",
+        "de": "N2"
+      }
+    },
+    {
+      "id": "d472e1ab-5da5-492b-9e4b-398d40bec829",
+      "group": {
+        "en": "Level",
+        "de": "Niveau"
+      },
+      "name": {
+        "en": "N1",
+        "de": "N1"
+      }
+    },
+    {
+      "id": "a5fe4c39-5457-4358-94b6-9a418836802c",
+      "group": {
+        "en": "Part of speech",
+        "de": "Wortart"
+      },
+      "name": {
+        "en": "Noun",
+        "de": "Nomen"
+      }
+    },
+    {
+      "id": "0c959491-524c-4fab-ac04-ba8828b4b816",
+      "group": {
+        "en": "Part of speech",
+        "de": "Wortart"
+      },
+      "name": {
+        "en": "Godan verb",
+        "de": "Godan-Verb"
+      }
+    },
+    {
+      "id": "fe143117-db72-44b1-88bb-9eadf4435f9b",
+      "group": {
+        "en": "Part of speech",
+        "de": "Wortart"
+      },
+      "name": {
+        "en": "Ichidan verb",
+        "de": "Ichidan-Verb"
+      }
+    },
+    {
+      "id": "8ca4619f-71f7-47b1-8100-dc108600d835",
+      "group": {
+        "en": "Part of speech",
+        "de": "Wortart"
+      },
+      "name": {
+        "en": "Irregular verb",
+        "de": "Unregelmäßiges Verb"
+      }
+    },
+    {
+      "id": "64b2a50c-29a6-4a43-9a87-4a94798da583",
+      "group": {
+        "en": "Part of speech",
+        "de": "Wortart"
+      },
+      "name": {
+        "en": "i-adjective",
+        "de": "i-Adjektiv"
+      }
+    },
+    {
+      "id": "08b6001a-2cc6-48f8-8504-cce6dcff0c3a",
+      "group": {
+        "en": "Part of speech",
+        "de": "Wortart"
+      },
+      "name": {
+        "en": "na-adjective",
+        "de": "na-Adjektiv"
+      }
+    },
+    {
+      "id": "ccca8d70-7814-4bd8-b92f-401d0f8ae8da",
+      "group": {
+        "en": "Part of speech",
+        "de": "Wortart"
+      },
+      "name": {
+        "en": "Adverb",
+        "de": "Adverb"
+      }
+    },
+    {
+      "id": "9c25f1b3-98b9-4906-a2bc-aa8ab8cbd7b2",
+      "group": {
+        "en": "Part of speech",
+        "de": "Wortart"
+      },
+      "name": {
+        "en": "Particle",
+        "de": "Partikel"
+      }
+    },
+    {
+      "id": "092ce792-583e-4d73-8ad0-d0a2989ba7f0",
+      "group": {
+        "en": "Part of speech",
+        "de": "Wortart"
+      },
+      "name": {
+        "en": "Pronoun",
+        "de": "Pronomen"
+      }
+    },
+    {
+      "id": "2b9549d6-f63b-4c8a-a89b-12971e358391",
+      "group": {
+        "en": "Part of speech",
+        "de": "Wortart"
+      },
+      "name": {
+        "en": "Conjunction",
+        "de": "Konjunktion"
+      }
+    },
+    {
+      "id": "d4fadca7-be21-4e9b-b52f-bdc85a422a9b",
+      "group": {
+        "en": "Part of speech",
+        "de": "Wortart"
+      },
+      "name": {
+        "en": "Counter",
+        "de": "Zählwort"
+      }
+    },
+    {
+      "id": "e660c72d-b515-442b-9de2-de922fc8e289",
+      "group": {
+        "en": "Part of speech",
+        "de": "Wortart"
+      },
+      "name": {
+        "en": "Expression",
+        "de": "Ausdruck"
+      }
+    }
+  ]
+}
