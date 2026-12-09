@@ -124,16 +124,20 @@ describe('Japanese language module', () => {
     expect(module.systemCategories).toHaveLength(17);
   });
 
-  it('marks Japanese fields as target language and the rest as source language', () => {
+  it('marks Japanese fields and hints as target language and the rest as source language', () => {
     expect(
       module.entryTypes.flatMap((type) =>
         type.fields.filter((field) => field.language === 'target').map((field) => field.id),
       ),
     ).toEqual([
       'word',
+      'hint-recognition',
+      'hint-production',
       'example',
       'sentence',
+      'hint',
       'character',
+      'hint',
       'on-readings',
       'kun-readings',
       'example-words',

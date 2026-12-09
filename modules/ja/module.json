@@ -36,7 +36,7 @@
             "de": "Hinweis JP→DE"
           },
           "required": false,
-          "language": "source",
+          "language": "target",
           "furigana": false
         },
         {
@@ -46,7 +46,7 @@
             "de": "Hinweis DE→JP"
           },
           "required": false,
-          "language": "source",
+          "language": "target",
           "furigana": false
         },
         {
@@ -105,7 +105,7 @@
             "de": "Hinweis"
           },
           "required": false,
-          "language": "source",
+          "language": "target",
           "furigana": false
         },
         {
@@ -154,7 +154,7 @@
             "de": "Hinweis"
           },
           "required": false,
-          "language": "source",
+          "language": "target",
           "furigana": false
         },
         {
