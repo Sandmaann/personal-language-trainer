@@ -66,7 +66,11 @@ The first learnable cards: Japanese card types from the language module, furigan
 
 Agreed in the plan:
 
-- (filled in during planning)
+- #8: The language module is JSON validated by a zod schema in `domain` (ADR 0007): entry types with fields, card types with stages (question → help* → answer → extra*), system categories with fixed UUIDs. Labels as `{ en, de }` in the module, English as fallback.
+- #8: Entries store `entryType`, cards `cardType` (module IDs). Cards copy no fields; stages live only in the module. No migration, because no entries or cards can exist yet.
+- #8: Fields: vocabulary word*, meaning*, hint, notes, example; sentence sentence*, translation*, explanation; kanji character*, meaning*, on readings, kun readings, example words (* required).
+- #8: System categories: levels N5–N1 and 12 parts of speech; stored with English names, synced at app start (missing ones created, existing ones unchanged).
+- #8: Entry and cards are saved one after another, without a shared transaction. Empty help stages are skipped in #10. Module code extensions are decided in #9.
 
 Found during the work:
 
