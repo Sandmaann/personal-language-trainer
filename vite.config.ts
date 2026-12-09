@@ -1,6 +1,6 @@
-/// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
+import { configDefaults } from 'vitest/config';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { CONTENT_SECURITY_POLICY } from './csp.config.ts';
@@ -46,6 +46,8 @@ export default defineConfig({
     root: repositoryRoot,
     environment: 'jsdom',
     setupFiles: ['tooling/vitest.setup.ts'],
+    // A Stryker sandbox left behind by an aborted run would otherwise add a second copy of every test.
+    exclude: [...configDefaults.exclude, '.stryker-tmp/**'],
     coverage: {
       provider: 'v8',
       include: ['app/src/domain/**', 'app/src/application/**'],

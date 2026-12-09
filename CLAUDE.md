@@ -98,7 +98,7 @@ npm run preview        # serve the production build locally
 - Pull requests: create as **draft** with `git later gh pr create --draft`, fill `.github/pull_request_template.md`, title = Conventional Commit line, link the issue with `Closes #<issue>`, list the issue's acceptance criteria as checkboxes with the covering test. Keep the "Generated with Claude Code" note.
 - **Never merge.** The user reviews, completes the pull request and squash-merges.
 - **Publishing** goes through the maintainer's local tools: push with `git safepush` (same arguments as `git push`; plain `git push` is blocked), and run GitHub commands that create or change something (`gh pr create`, `gh issue comment`, …) as `git later gh …`. Both may collect the action and run it later in a batch. A message that it was queued is success: do not retry or work around it, do not wait for CI or the remote branch, tell the user and stop the workflow there.
-- **Next story while a pull request is open:** if it builds on the open one, branch off that branch instead of `main`; after the squash merge, rebase with `git rebase --onto origin/main <previous-branch>`.
+- **Next story while a pull request is open:** independent stories branch off `origin/main` and can be pushed right away. A story that builds on the open one branches off that branch, and its pull request targets that branch (`--base <previous-branch>`). After the previous squash merge, run `git merge origin/main` (not rebase: force push is blocked) and push normally; GitHub retargets the pull request to `main` when the merged branch is deleted.
 
 ## Forbidden
 

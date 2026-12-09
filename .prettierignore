@@ -2,3 +2,5 @@ dist/
 coverage/
 package-lock.json
 LICENSE
+reports/
+.stryker-tmp/
