@@ -94,6 +94,16 @@ Decisions: [ADR 0009](adr/0009-card-state-as-a-rebuildable-cache.md).
 - `application/reviews/rate-card.ts` appends one rating event, then saves the state in `CardStateRepository` (Dexie table `cardStates`, key `cardId`, index `due`). A state that is missing, unreadable or does not match the log (number of ratings, last review time) is rebuilt from the log first. Expected failures are error values: `card-not-found`, `rating-not-allowed`, `scheduler-unavailable`.
 - Card state is a cache: never read it for statistics, and it may be cleared at any time. Changing FSRS settings affects future intervals only, unless all states are rebuilt.
 
+### Study session
+
+Decisions: [ADR 0010](adr/0010-study-day-and-session-queue-from-data.md).
+
+- `domain/study-day.ts`: a study day runs from 04:00 to 04:00 local time; `Clock.utcOffsetMinutes` gives the offset, so the domain needs no browser API.
+- `domain/session-queue.ts` (`buildSessionQueue`): reviews due today, new cards up to `newCardsPerDay` (new cards started earlier today count), then learning cards due today. A card is left out if a sibling was rated today or is ahead in the queue.
+- `application/session/`: `getSessionQueue` reads all cards, states and entries plus today's events and rebuilds the queue on every call; `getStudyCard`; `getSessionSummary` (from the log since the session start).
+- `/learn` (`ui/session/LearnPage.tsx`) keeps only `?since=` and reloads the queue after every rating; there is no stored session.
+- Performance: the queue reads every card on each call. Fine for hand-made data; watch it after large imports (M4) and query due cards via the `cardStates.due` index if needed.
+
 ### Entries
 
 - `/entries/new` (`ui/entries/NewEntryPage.tsx`) loads, checks and saves; `EntryForm` only renders the fields of an entry type from the module and emits changes, so #14 can reuse it in a dialog.
@@ -123,7 +133,7 @@ Decisions: [ADR 0003](adr/0003-i18next-for-ui-strings.md).
 - Lint rejects JSX text with letters and literals in `aria-label`, `title`, `alt`, `placeholder` and `label` outside tests. Text passed through other props is not checked.
 - Japanese from data goes through `<JapaneseText>` (`lang="ja"`).
 - `LanguageSync` applies the saved `uiLanguage` to i18next, `<html lang>` and the title, and renders the app only once the language matches.
-- Routes: `app/src/ui/routes.tsx` (`/`, `/entries/new`, `/entries/:entryId`, `/settings`; unknown paths redirect to `/`). `main.tsx` uses `createBrowserRouter` with Vite's `BASE_URL` as basename.
+- Routes: `app/src/ui/routes.tsx` (`/`, `/learn`, `/entries/new`, `/entries/:entryId`, `/settings`; unknown paths redirect to `/`). `main.tsx` uses `createBrowserRouter` with Vite's `BASE_URL` as basename.
 - Component tests render the app with `renderApp()` from `ui/testing/render.tsx` (memory router, fresh i18n instance, in-memory services from `ui/testing/services.ts`). Files under `testing/` count as test code; production code may not import them.
 
 ### Styles and components
