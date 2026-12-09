@@ -131,7 +131,7 @@ Decisions: [ADR 0006](adr/0006-content-security-policy-and-licence-notices.md).
 
 - Stryker (`stryker.config.mjs`) changes small pieces of `domain` and `application` code and runs the Vitest tests against each change. A surviving mutant means no test noticed the change.
 - Score target (SPEC §13): 80 % and above is good, below 70 % is weak. It is reported, not enforced; the run never fails on the score.
-- `npm run test:mutation` takes about three minutes; the report is in `reports/mutation/index.html`. `npm run test:mutation -- --incremental` reuses `reports/stryker-incremental.json` and only tests mutants in changed source or test files.
+- `npm run test:mutation` takes about three minutes; the report is in `reports/mutation/index.html`. `npm run test:mutation -- --incremental` reuses `reports/stryker-incremental.json` and only tests mutants in changed source or test files. It does not notice changes to `vite.config.ts`, `tooling/vitest.setup.ts`, `stryker.config.mjs` or dependencies; after such a change run `npm run test:mutation -- --incremental --force` once to refresh the results.
 - CI job `mutation` runs on every push with `--incremental`. The incremental file lives in the Actions cache (a new branch starts from `main`'s), the score is in the job log and the HTML report is the `mutation-report` artifact. It is not a required check.
 - Most mutants in zod schemas are static (they run at import time), so Stryker runs all tests for them. That is why a full run is slow.
 
@@ -178,7 +178,7 @@ Deny rules match command patterns. They are a safety net, not a guarantee:
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on every push and pull request: `npm ci`, `npm run check`, `npm run build`. The job is named **`check`**. Do not rename it, because the `main` ruleset requires it.
+`.github/workflows/ci.yml` runs on every push and pull request: `npm ci`, `npm run check`, `npm run build`. The job is named **`check`**. Do not rename it, because the `main` ruleset requires it. The second job, **`mutation`**, runs on pushes only and is not required (see [Mutation testing](#mutation-testing)).
 
 `.github/workflows/pr-title.yml` checks the pull request title with commitlint whenever a pull request is opened, edited, updated or reopened. The job is named **`pr-title`**. It runs in its own workflow so that a title edit does not rerun the full check. The title is passed through `env:` and never interpolated into the script, so a crafted title cannot run shell code. The job has no `if:` to skip body-only edits, because a skipped required check counts as passed.
 

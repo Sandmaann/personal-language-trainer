@@ -76,4 +76,4 @@ Found during the work:
 
 - Shape of the language module JSON and how module code extensions are registered.
 - FSRS parameters (defaults vs. configurable) and desired retention.
-- Mutation score target and whether CI reports or enforces it.
+- ~~Mutation score target and whether CI reports or enforces it.~~ Decided in #7 (see Assumptions).
