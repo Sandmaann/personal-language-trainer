@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_SETTINGS_VALUES,
+  newCardsPerDay,
   preselectsRecentCategories,
   settingsValuesSchema,
 } from './settings';
@@ -15,6 +16,11 @@ describe('settingsValuesSchema', () => {
     [{ uiLanguage: 'en', theme: 'light' }, true],
     [{ uiLanguage: 'ja', theme: 'light' }, false],
     [{ uiLanguage: 'de', theme: 'blue' }, false],
+    [{ uiLanguage: 'de', theme: 'dark', newCardsPerDay: 0 }, true],
+    [{ uiLanguage: 'de', theme: 'dark', newCardsPerDay: 100 }, true],
+    [{ uiLanguage: 'de', theme: 'dark', newCardsPerDay: 101 }, false],
+    [{ uiLanguage: 'de', theme: 'dark', newCardsPerDay: -1 }, false],
+    [{ uiLanguage: 'de', theme: 'dark', newCardsPerDay: 2.5 }, false],
   ])('validates %j', (values, valid) => {
     expect(settingsValuesSchema.safeParse(values).success).toBe(valid);
   });
@@ -29,5 +35,12 @@ describe('preselectsRecentCategories', () => {
     expect(
       preselectsRecentCategories({ ...DEFAULT_SETTINGS_VALUES, preselectRecentCategories: false }),
     ).toBe(false);
+  });
+});
+
+describe('newCardsPerDay', () => {
+  it('is 10 until the learner changes it', () => {
+    expect(newCardsPerDay(DEFAULT_SETTINGS_VALUES)).toBe(10);
+    expect(newCardsPerDay({ ...DEFAULT_SETTINGS_VALUES, newCardsPerDay: 0 })).toBe(0);
   });
 });
