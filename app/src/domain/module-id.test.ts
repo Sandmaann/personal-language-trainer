@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { moduleIdSchema } from './module-id';
 
 describe('moduleIdSchema', () => {
-  it.each(['word', 'vocabulary-ja-de', 'level2', 'a'])('accepts %j', (id) => {
+  it.each(['word', 'vocabulary-recognition', 'level2', 'a'])('accepts %j', (id) => {
     expect(moduleIdSchema.safeParse(id).success).toBe(true);
   });
 
