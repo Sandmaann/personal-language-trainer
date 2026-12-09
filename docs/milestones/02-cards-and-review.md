@@ -70,7 +70,7 @@ Agreed in the plan:
 
 Found during the work:
 
-- (filled in during implementation)
+- #7: First full run: mutation score 93 % (`domain` 92 %, `application` 100 %), about three minutes locally. Limiting the runner to `app/src` saved no time, so the `tooling/` tests stay in. Stryker pulls in `minimatch` with a moderate advisory (no fix yet); dev dependency only.
 
 ## To agree on in the plan
 
