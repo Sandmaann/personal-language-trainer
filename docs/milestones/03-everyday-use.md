@@ -81,6 +81,9 @@ Found during the work:
 - #12: A card whose cached state was lost counts as new in the queue until it is rated again; `rateCard` then rebuilds its state from the log.
 - #12: A card rated Good during its first learning step is due again in about 10 minutes (FSRS learning steps), so it comes back at the end of the session.
 - #12: The multiple-choice criterion stays open until M5.
+- #14: Suspended entries still trigger the duplicate warning; deleted ones do not.
+- #14: After saving an edit in the session, the same card starts again at its question; resuming a suspended entry from the session is not offered (it is not in the queue).
+- #14: A deleted entry cannot be restored from the UI yet.
 
 ## To agree on in the plan
 

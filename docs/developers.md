@@ -111,6 +111,9 @@ Decisions: [ADR 0010](adr/0010-study-day-and-session-queue-from-data.md).
 - Field texts are limited to `MAX_FIELD_LENGTH` (2000) in `createEntry`.
 - Recently used categories = categories of the newest entry (`getRecentCategoryIds`); the setting `preselectRecentCategories` (default on) switches the preselection off.
 - System categories show their module label in the UI language and keep the module order (`useCategoryGroups`).
+- Editing, deleting and suspending ([ADR 0011](adr/0011-deleted-and-suspended-entries-as-flags.md)): `EditEntryDialog` (entry page and study session) uses `updateEntry`, `deleteEntry` (sets `deletedAt`) and `setEntrySuspended`. Cards, card state and the log stay. `isDeletedEntry` hides an entry everywhere; `isStudiedEntry` also leaves suspended entries out of the session. Suspended entries still count as duplicates.
+- While any `<dialog>` is open, `RevealCard` ignores its keys.
+- Component tests: `tooling/vitest.setup.ts` stands in for `showModal`/`close`, which jsdom lacks.
 
 ### Local data
 
