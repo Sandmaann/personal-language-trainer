@@ -3,6 +3,8 @@ import { createInMemoryCardRepository } from '../../adapters/in-memory/card-repo
 import { createFixedClock } from '../../adapters/in-memory/clock';
 import { createInMemoryEntryRepository } from '../../adapters/in-memory/entry-repository';
 import { createSequentialIdGenerator } from '../../adapters/in-memory/id-generator';
+import { MAX_FIELD_LENGTH } from '../../domain/entry';
+import { plainRubyText } from '../../domain/language-extensions';
 import { DEFAULT_LANGUAGE_PAIR, LOCAL_USER_ID } from '../../domain/record';
 import { createTestLanguageModule } from '../../domain/testing/language-module';
 import { createEntry, type CreateEntryInput } from './create-entry';
@@ -21,6 +23,7 @@ function setup() {
     userId: LOCAL_USER_ID,
     languagePair: DEFAULT_LANGUAGE_PAIR,
     languageModule: createTestLanguageModule(),
+    parseRubyText: plainRubyText,
   };
   return { entryRepository, cardRepository, dependencies };
 }
@@ -105,5 +108,26 @@ describe('createEntry', () => {
 
     await expect(createEntry(dependencies, input as unknown as CreateEntryInput)).rejects.toThrow();
     expect(await entryRepository.list()).toEqual([]);
+  });
+
+  it('rejects a field longer than the limit', async () => {
+    const { dependencies } = setup();
+    await expect(
+      createEntry(dependencies, {
+        entryType: 'word',
+        fields: { term: 'a'.repeat(MAX_FIELD_LENGTH + 1), translation: 'Wasser' },
+        categoryIds: [],
+      }),
+    ).rejects.toThrow();
+  });
+
+  it('accepts a field at the limit', async () => {
+    const { dependencies } = setup();
+    const result = await createEntry(dependencies, {
+      entryType: 'word',
+      fields: { term: 'a'.repeat(MAX_FIELD_LENGTH), translation: 'Wasser' },
+      categoryIds: [],
+    });
+    expect(result.ok).toBe(true);
   });
 });

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { createCardsForEntry } from '../../domain/create-cards-for-entry';
-import { EMPTY_MEDIA, type Entry } from '../../domain/entry';
+import { EMPTY_MEDIA, MAX_FIELD_LENGTH, type Entry } from '../../domain/entry';
 import { entryFieldErrorSchema, validateEntryFields } from '../../domain/entry-fields';
 import { uuidSchema } from '../../domain/record';
 import type { EntryDependencies } from './dependencies';
@@ -8,7 +8,7 @@ import type { EntryDependencies } from './dependencies';
 export const createEntryInputSchema = z
   .object({
     entryType: z.string(),
-    fields: z.record(z.string(), z.string()),
+    fields: z.record(z.string(), z.string().max(MAX_FIELD_LENGTH)),
     categoryIds: z.array(uuidSchema),
   })
   .strict();
