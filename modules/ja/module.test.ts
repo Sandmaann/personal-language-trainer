@@ -34,12 +34,16 @@ describe('Japanese language module', () => {
         optional: type.fields.filter((field) => !field.required).map((field) => field.id),
       })),
     ).toEqual([
-      { id: 'vocabulary', required: ['word', 'meaning'], optional: ['hint', 'notes', 'example'] },
-      { id: 'sentence', required: ['sentence', 'translation'], optional: ['explanation'] },
+      {
+        id: 'vocabulary',
+        required: ['word', 'meaning'],
+        optional: ['hint-recognition', 'hint-production', 'notes', 'example'],
+      },
+      { id: 'sentence', required: ['sentence', 'translation'], optional: ['hint', 'explanation'] },
       {
         id: 'kanji',
         required: ['character', 'meaning'],
-        optional: ['on-readings', 'kun-readings', 'example-words'],
+        optional: ['hint', 'on-readings', 'kun-readings', 'example-words'],
       },
     ]);
   });
@@ -55,9 +59,10 @@ describe('Japanese language module', () => {
     expect(cardTypesForEntryType(module, 'kanji').map((type) => type.id)).toEqual(['kanji']);
   });
 
-  it('reveals vocabulary JP→DE as word → meaning → extras (furigana on request)', () => {
+  it('reveals vocabulary JP→DE as word → (hint) → meaning → extras', () => {
     expect(stagesOf(cardType('vocabulary-recognition'))).toEqual([
       'question:word',
+      'help:hint-recognition',
       'answer:meaning',
       'extra:notes,example+',
     ]);
@@ -66,23 +71,25 @@ describe('Japanese language module', () => {
   it('reveals vocabulary DE→JP as meaning → (hint) → word with furigana → extras', () => {
     expect(stagesOf(cardType('vocabulary-production'))).toEqual([
       'question:meaning',
-      'help:hint',
+      'help:hint-production',
       'answer:word+',
       'extra:notes,example+',
     ]);
   });
 
-  it('reveals sentences as sentence → translation → explanation (furigana on request)', () => {
+  it('reveals sentences as sentence → (hint) → translation → explanation', () => {
     expect(stagesOf(cardType('sentence-recognition'))).toEqual([
       'question:sentence',
+      'help:hint',
       'answer:translation',
       'extra:explanation',
     ]);
   });
 
-  it('reveals kanji as character → meaning → on/kun readings → example words', () => {
+  it('reveals kanji as character → (hint) → meaning → on/kun readings → example words', () => {
     expect(stagesOf(cardType('kanji'))).toEqual([
       'question:character',
+      'help:hint',
       'answer:meaning',
       'extra:on-readings,kun-readings',
       'extra:example-words+',
@@ -140,13 +147,25 @@ describe('Japanese language module', () => {
         .map((stage) => `${type.id}:${stage.label?.en ?? ''}`),
     );
     expect(named).toEqual([
+      'vocabulary-recognition:Hint',
       'vocabulary-recognition:Notes & example',
       'vocabulary-production:Hint',
       'vocabulary-production:Notes & example',
+      'sentence-recognition:Hint',
       'sentence-recognition:Explanation',
+      'kanji:Hint',
       'kanji:Readings',
       'kanji:Example words',
     ]);
+  });
+
+  it('gives every card type a free hint as its help (SPEC §8)', () => {
+    for (const type of module.cardTypes) {
+      const help = type.stages.filter((stage) => stage.kind === 'help');
+      expect(help.map((stage) => stage.fields.map((shown) => shown.field))).toEqual([
+        [expect.stringMatching(/^hint/)],
+      ]);
+    }
   });
 
   it('labels everything in German and English', () => {

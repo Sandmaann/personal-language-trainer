@@ -7,7 +7,8 @@
       "fields": {
         "word": "食[た]べる",
         "meaning": "essen",
-        "hint": "Etwas mit Essen",
+        "hint-recognition": "Verb, Ichidan",
+        "hint-production": "Etwas mit Essen",
         "notes": "Ichidan-Verb",
         "example": "毎朝[まいあさ]パンを食[た]べます。"
       }
@@ -17,7 +18,8 @@
       "fields": {
         "word": "ありがとう",
         "meaning": "danke",
-        "hint": "",
+        "hint-recognition": "",
+        "hint-production": "",
         "notes": "",
         "example": ""
       }
@@ -27,6 +29,7 @@
       "fields": {
         "sentence": "駅[えき]はどこですか。",
         "translation": "Wo ist der Bahnhof?",
+        "hint": "Frage nach einem Ort",
         "explanation": "どこ = wo; か macht den Satz zur Frage."
       }
     },
@@ -35,6 +38,7 @@
       "fields": {
         "character": "日",
         "meaning": "Sonne, Tag",
+        "hint": "Lesung: ひ / ニチ",
         "on-readings": "ニチ、ジツ",
         "kun-readings": "ひ、か",
         "example-words": "日本[にほん]、毎日[まいにち]"

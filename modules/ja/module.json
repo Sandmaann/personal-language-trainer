@@ -30,10 +30,20 @@
           "furigana": false
         },
         {
-          "id": "hint",
+          "id": "hint-recognition",
           "label": {
-            "en": "Hint",
-            "de": "Hinweis"
+            "en": "Hint JP→DE",
+            "de": "Hinweis JP→DE"
+          },
+          "required": false,
+          "language": "source",
+          "furigana": false
+        },
+        {
+          "id": "hint-production",
+          "label": {
+            "en": "Hint DE→JP",
+            "de": "Hinweis DE→JP"
           },
           "required": false,
           "language": "source",
@@ -89,6 +99,16 @@
           "furigana": false
         },
         {
+          "id": "hint",
+          "label": {
+            "en": "Hint",
+            "de": "Hinweis"
+          },
+          "required": false,
+          "language": "source",
+          "furigana": false
+        },
+        {
           "id": "explanation",
           "label": {
             "en": "Explanation",
@@ -124,6 +144,16 @@
             "de": "Bedeutung"
           },
           "required": true,
+          "language": "source",
+          "furigana": false
+        },
+        {
+          "id": "hint",
+          "label": {
+            "en": "Hint",
+            "de": "Hinweis"
+          },
+          "required": false,
           "language": "source",
           "furigana": false
         },
@@ -175,6 +205,19 @@
           "fields": [
             {
               "field": "word",
+              "furigana": false
+            }
+          ]
+        },
+        {
+          "kind": "help",
+          "label": {
+            "en": "Hint",
+            "de": "Hinweis"
+          },
+          "fields": [
+            {
+              "field": "hint-recognition",
               "furigana": false
             }
           ]
@@ -233,7 +276,7 @@
           },
           "fields": [
             {
-              "field": "hint",
+              "field": "hint-production",
               "furigana": false
             }
           ]
@@ -285,6 +328,19 @@
           ]
         },
         {
+          "kind": "help",
+          "label": {
+            "en": "Hint",
+            "de": "Hinweis"
+          },
+          "fields": [
+            {
+              "field": "hint",
+              "furigana": false
+            }
+          ]
+        },
+        {
           "kind": "answer",
           "fields": [
             {
@@ -322,6 +378,19 @@
           "fields": [
             {
               "field": "character",
+              "furigana": false
+            }
+          ]
+        },
+        {
+          "kind": "help",
+          "label": {
+            "en": "Hint",
+            "de": "Hinweis"
+          },
+          "fields": [
+            {
+              "field": "hint",
               "furigana": false
             }
           ]
