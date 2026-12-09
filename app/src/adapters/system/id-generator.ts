@@ -1,5 +1,26 @@
 import type { IdGenerator } from '../../application/ports/id-generator';
 
-export function createCryptoIdGenerator(): IdGenerator {
-  return { newId: () => crypto.randomUUID() };
+/** The parts of the Web Crypto API the generator needs; `randomUUID` exists only in secure contexts. */
+export type IdCrypto = Pick<Crypto, 'getRandomValues'> & Partial<Pick<Crypto, 'randomUUID'>>;
+
+export function createCryptoIdGenerator(cryptoApi: IdCrypto = crypto): IdGenerator {
+  // Browsers offer randomUUID only over HTTPS or on localhost; testing on a phone over
+  // http://<pc-ip> would otherwise fail on the first new record.
+  const randomUUID = cryptoApi.randomUUID?.bind(cryptoApi);
+  return { newId: randomUUID ?? (() => uuidFromRandomBytes(cryptoApi)) };
+}
+
+/** UUID version 4 (RFC 9562) from 16 random bytes. */
+function uuidFromRandomBytes(cryptoApi: IdCrypto): string {
+  const bytes = cryptoApi.getRandomValues(new Uint8Array(16));
+  bytes[6] = ((bytes[6] ?? 0) & 0x0f) | 0x40; // version 4
+  bytes[8] = ((bytes[8] ?? 0) & 0x3f) | 0x80; // variant 10xx
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  return [
+    hex.slice(0, 8),
+    hex.slice(8, 12),
+    hex.slice(12, 16),
+    hex.slice(16, 20),
+    hex.slice(20),
+  ].join('-');
 }

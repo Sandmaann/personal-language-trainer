@@ -1,0 +1,21 @@
+.section {
+  margin-top: var(--space-6);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.large {
+  font-size: var(--font-size-xl);
+}
+
+.display {
+  font-family: var(--font-display);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}

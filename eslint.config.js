@@ -39,7 +39,8 @@ export default defineConfig([
     // No hard-coded UI text (CLAUDE.md): visible text and accessible names come from t().
     // A guard rail, not proof: text passed through other props or variables is not caught.
     files: ['app/src/**/*.tsx'],
-    ignores: ['**/*.test.tsx'],
+    // The dev-only component overview is not part of the product and stays untranslated.
+    ignores: ['**/*.test.tsx', 'app/src/ui/dev/**'],
     rules: {
       'no-restricted-syntax': [
         'error',

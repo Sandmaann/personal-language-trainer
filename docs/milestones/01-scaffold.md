@@ -132,9 +132,29 @@ Agreed in the plan:
 - S0.4: i18next with react-i18next (industry standard, chosen over an own module for extensibility); own instance per app or test, resources bundled, `fallbackLng: 'en'`, keys typed from `en.json`.
 - S0.4: Only `de` and `en`; `system` resolves via `navigator.languages`, fallback `en`. `de.json` must be complete (test); the fallback is a safety net.
 - S0.4: The language comes from the settings (`uiLanguage`), not from the i18next language detector; `<html lang>` follows it. The app renders after the settings have loaded, to avoid a language flash.
-- S0.4: React Router introduced with `createBrowserRouter`, routes `/` and `/settings`. Deep-link fallback on GitHub Pages is an open point for S0.2.
+- S0.4: React Router introduced with `createBrowserRouter`, routes `/` and `/settings`. Deep-link fallback on GitHub Pages: settled in S0.2.
 - S0.4: A lint rule rejects JSX text with letters and string literals in `aria-label`, `title`, `alt`, `placeholder`, `label` (test files excluded); it is a guard rail, not proof.
 - S0.4: Language switch uses native form elements until the base components of S0.5.
+- S0.5: No UI library; plain CSS with variables (`tokens.css`) and CSS Modules. A headless library is considered only when a complex widget is needed.
+- S0.5: Fonts via fontsource (OFL, unicode-range slices): UI font PT Sans (400, 700), Japanese font Klee One (400, 600), decorative font Yuji Syuku (400) for the app mark 学. All imported only in `fonts.css` and used through `--font-ui`, `--font-ja`, `--font-display`, so a font can be swapped in one place. SPEC §12 updated with the maintainer's permission.
+- S0.5: OFL licence files ship in `app/public/licenses/`.
+- S0.5: Theme resolution in CSS (`data-theme` on `<html>`, media query for `system`); a short background flash on reload is acceptable.
+- S0.5: Base components Button, TextField, Dialog (native `<dialog>`), List (`role="list"`), RadioGroup. Focus trap and focus ring are browser features, checked manually on a dev-only overview page (`/dev/components`).
+- S0.5: Responsive layout is checked manually; no automated layout tests before Playwright.
+- S0.5: A learner setting for the Japanese font is a later story; precaching fonts for offline use belongs to S0.2.
+- S0.5: New dependencies `@fontsource/klee-one`, `@fontsource/pt-sans`, `@fontsource/yuji-syuku`, `@testing-library/user-event` (dev), latest versions.
+- S0.2: Service worker via `vite-plugin-pwa` (`generateSW`, `registerType: 'prompt'`), only in production builds. New dependencies `vite-plugin-pwa` (dev) and `workbox-window`.
+- S0.2: Precache the app shell, PT Sans and the Latin font slices (about 1 MB). Other `.woff2` slices (Japanese, the 学 mark) are cached on first use (cache-first); `.woff` is never cached. Offline, a kanji whose slice was never loaded stays in the system font.
+- S0.2: Manifest in English: name "Personal Language Trainer", short name "学 Trainer", both constants in `pwa.config.ts`. Placeholder icon of our own; PNGs generated once with an uncommitted script.
+- S0.2: Update notice through an `AppUpdates` port and a service worker adapter; it reloads only when the learner taps "Update". "Later" hides it until the next start. No "ready for offline use" message.
+- S0.2: Test host GitHub Pages, deployed from `main` by GitHub Actions under `/personal-language-trainer/` (`BASE_PATH`). Deep links: navigation fallback in the service worker plus `404.html` copied from `index.html` in the deploy workflow. Final hosting stays deferred (SPEC §15).
+- S0.2: Offline and home-screen behaviour are checked manually; Playwright comes later.
+- S0.6: Content Security Policy as a `<meta>` tag added to production builds only (GitHub Pages sets no custom headers; the dev server needs inline scripts). Strict `'self'` policy without `unsafe-*` or `data:`; font files are never inlined. `frame-ancestors` and reporting are unavailable in a meta tag and are revisited with the hosting decision (SPEC §15).
+- S0.6: `connect-src 'self'` in M1; allowing a learner-configured AI provider is decided in the AI milestone, since the policy cannot be widened at runtime.
+- S0.6: Settings subpages `/settings/privacy` and `/settings/licenses`. The consents section is a placeholder ("none yet"); no stored consent values.
+- S0.6: Licence notices for bundled npm packages are generated at build time by an own Vite plugin (`licenses/third-party.txt`, from the bundled modules), together with a copy of the AGPL text; no new dependency. The file exists only in production builds.
+- S0.6: No bundled data yet; the data section of "Sources & licences" comes with the first data in M4.
+- S0.6: Criterion "network recording of app start and a study session" is checked manually in M1 for app start, navigation and settings changes; the study session follows in M3 with Playwright.
 
 Found during the work:
 
@@ -156,11 +176,29 @@ Found during the work:
 - S0.4: Files under `app/src/**/testing/` count as test code for the layer rule (may use in-memory adapters); production code may not import them (`no-restricted-imports`).
 - S0.4: The empty `App` component is replaced by `Layout` with the main navigation; unknown paths redirect to `/`.
 - S0.4: Bundle grew from 398 kB to 553 kB (gzip 123 kB to 172 kB) with React Router and i18next; Vite warns above 500 kB. Code splitting is left until after the MVP (#43).
+- S0.5: Vitest does not load CSS (`?raw` imports come back empty), so the token and font tests live in `tooling/` and read the files as text.
+- S0.5: The font CSS is about 350 kB (137 kB gzip) because of roughly 370 unicode-range `@font-face` rules; the JS bundle is unchanged.
+- S0.5: The app mark 学 comes from the language files (`app.mark`, same in both) so the UI text lint rule needs no exception; only the dev-only overview page (`app/src/ui/dev/`) is exempt.
+- S0.5: jsdom has no `showModal()`; the dialog test stubs it and fires `cancel` for Esc. Real Esc and focus trap are checked manually.
+- S0.5: The language setting now uses `RadioGroup`; its save error is rendered after the group instead of inside the fieldset.
+- S0.5: Two `SettingsPage` tests failed intermittently: after a language change `LanguageSync` remounts the page and the setting subscribes again, so the radio state can lag behind the heading. The checks now wait with `waitFor` (pre-existing since S0.4).
+- S0.2: The placeholder icon is an ensō circle instead of 学: turning the glyph into a path needs font tooling that is not installed, and text in an SVG depends on installed fonts.
+- S0.2: Precache is about 1.3 MB (CSS 350 kB and JS 560 kB included). The plugin adds the manifest and its icons to the precache itself, so the glob leaves them out.
+- S0.2: `npm audit` reported moderate advisories in `glob`/`minimatch` under `workbox-build` 7.4.1 (latest). Fixed with an `overrides` entry that pins `glob` 15 for `workbox-build`; the precache list is unchanged. Remove it once `workbox-build` updates.
+- S0.2: Git Bash rewrites `BASE_PATH=/…/` into a Windows path; local builds with a base path need `MSYS_NO_PATHCONV=1`. CI runs on Linux and is not affected.
+- #48: `crypto.randomUUID()` exists only in secure contexts, so saving failed on a phone over `http://<pc-ip>:5173`. The ID generator falls back to a UUID v4 from `crypto.getRandomValues()`.
+- S0.2: The `theme-color` meta tags in `index.html` follow only the system theme; with a manual theme that differs from the system, the browser bar colour does not match. A test keeps both values equal to the `--color-surface` tokens.
+- S0.2: The `fonts` runtime cache expires slices unused for a year, so slices from an old fontsource version do not stay forever (review finding).
+- S0.6: Vite inlined 11 small `.woff` files as `data:` URIs; `build.assetsInlineLimit` now keeps font files separate so `font-src 'self'` holds.
+- S0.6: zod 4 probes `new Function` when the first object schema is created; according to zod, strict CSPs report that as a policy violation although zod falls back (not visible in headless Chrome's log either way). `app/src/adapters/system/zod-config.ts` sets `z.config({ jitless: true })` and is the first import of `main.tsx`, before any module defines a schema (review finding).
+- S0.6: Checked in headless Chrome against `npm run preview`: start page, settings and both new pages render without CSP violations or console errors, all requests go to the app's origin, the service worker registers, and an external `fetch` is blocked by `connect-src 'self'`.
+- S0.6: The licence notices cover the packages rendered into the bundle (dexie, i18next, react, react-dom, react-i18next, react-router, scheduler, workbox-window, zod) the six Workbox modules of the service worker and `vite-plugin-pwa` (its `virtual:pwa-register` client). The modulepreload polyfill is switched off, so no Vite runtime code ships. Fontsource packages are credited as fonts on the page.
+- S0.6: The first ESLint rule test timed out once (5 s) under full parallel load: it also paid for loading `eslint.config.js` with all plugins (about 2 s under load). The config now loads once in `beforeAll` with its own timeout.
 
 ## To agree on in the plan
 
 - ~~Whether `package.json` lives in `app/` or at the repository root~~: settled in S0.1, see Assumptions.
 - ~~How the dependency rule is enforced~~: settled in S0.1, see Assumptions.
 - ~~Exact coverage threshold and how it is reported~~: settled in S0.1, see Assumptions.
-- Static host for phone testing over HTTPS (S0.2).
+- ~~Static host for phone testing over HTTPS (S0.2)~~: settled in S0.2, see Assumptions.
 - ~~Current versions of React Router, Dexie, ts-fsrs and Node.js LTS~~: recorded in S0.1, see Assumptions.

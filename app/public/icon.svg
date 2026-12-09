@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Placeholder app icon (own work): an open ensō circle on the accent colour. -->
+  <rect width="512" height="512" rx="96" fill="#2f5d8a"/>
+  <path d="M332 150 A130 130 0 1 0 380 230" fill="none" stroke="#faf8f4" stroke-width="44" stroke-linecap="round"/>
+</svg>

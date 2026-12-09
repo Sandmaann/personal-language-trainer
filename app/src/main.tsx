@@ -1,9 +1,13 @@
+// Must stay the first import: it configures zod before any schema is created.
+import './adapters/system/zod-config';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AppDatabase } from './adapters/dexie/database';
 import { createDexieSettingsRepository } from './adapters/dexie/settings-repository';
 import { createSystemClock } from './adapters/system/clock';
 import { createCryptoIdGenerator } from './adapters/system/id-generator';
+import { createServiceWorkerUpdates } from './adapters/pwa/service-worker-updates';
+import { registerSW } from 'virtual:pwa-register';
 import type { SettingsDependencies } from './application/settings/dependencies';
 import { updateSettings } from './application/settings/update-settings';
 import { watchSettings } from './application/settings/watch-settings';
@@ -16,6 +20,10 @@ import { createI18n } from './ui/i18n/i18n';
 import { LanguageSync } from './ui/i18n/LanguageSync';
 import { routes } from './ui/routes';
 import { ServicesProvider, type AppServices } from './ui/services-context';
+import { ThemeSync } from './ui/theme/ThemeSync';
+import './ui/styles/tokens.css';
+import './ui/styles/fonts.css';
+import './ui/styles/global.css';
 
 // Composition root: the only place that knows the concrete adapters.
 const db = new AppDatabase();
@@ -26,9 +34,12 @@ const settingsDependencies: SettingsDependencies = {
   userId: LOCAL_USER_ID,
   languagePair: DEFAULT_LANGUAGE_PAIR,
 };
+const appUpdates = createServiceWorkerUpdates(registerSW);
 const services: AppServices = {
   watchSettings: (observer) => watchSettings(settingsDependencies, observer),
   updateSettings: (input) => updateSettings(settingsDependencies, input),
+  watchAppUpdate: (observer) => appUpdates.watch(observer),
+  applyAppUpdate: () => appUpdates.apply(),
 };
 
 // Start in the browser language; LanguageSync switches once the saved setting is loaded.
@@ -43,6 +54,7 @@ if (!container) {
 createRoot(container).render(
   <StrictMode>
     <ServicesProvider services={services}>
+      <ThemeSync />
       <I18nextProvider i18n={i18n}>
         <LanguageSync>
           <RouterProvider router={router} />

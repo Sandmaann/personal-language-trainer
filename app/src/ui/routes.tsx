@@ -1,6 +1,8 @@
 import { Navigate, type RouteObject } from 'react-router';
 import { Layout } from './Layout';
 import { HomePage } from './pages/HomePage';
+import { LicensesPage } from './pages/LicensesPage';
+import { PrivacyPage } from './pages/PrivacyPage';
 import { SettingsPage } from './pages/SettingsPage';
 
 export const routes: RouteObject[] = [
@@ -10,6 +12,20 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <HomePage /> },
       { path: 'settings', element: <SettingsPage /> },
+      { path: 'settings/privacy', element: <PrivacyPage /> },
+      { path: 'settings/licenses', element: <LicensesPage /> },
+      // Development only: Vite drops this branch and the page from production builds.
+      ...(import.meta.env.DEV
+        ? [
+            {
+              path: 'dev/components',
+              lazy: async () => {
+                const { ComponentOverviewPage } = await import('./dev/ComponentOverviewPage');
+                return { Component: ComponentOverviewPage };
+              },
+            },
+          ]
+        : []),
       // Unknown paths go to the start page instead of the router's untranslated error page.
       { path: '*', element: <Navigate to="/" replace /> },
     ],

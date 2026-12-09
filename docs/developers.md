@@ -34,7 +34,7 @@ app/src/adapters/       port implementations (Dexie, in-memory, …)
 app/src/ui/             React components and hooks
 modules/<lang>/         language modules (configuration)
 testdata/               freely licensed test data with source and licence
-tooling/                test setup and tests for the tooling itself
+tooling/                test setup, tests for the tooling, own Vite plugins (tooling/vite/)
 ```
 
 TypeScript configs:
@@ -82,6 +82,40 @@ Decisions: [ADR 0003](adr/0003-i18next-for-ui-strings.md).
 - `LanguageSync` applies the saved `uiLanguage` to i18next, `<html lang>` and the title, and renders the app only once the language matches.
 - Routes: `app/src/ui/routes.tsx` (`/`, `/settings`; unknown paths redirect to `/`). `main.tsx` uses `createBrowserRouter` with Vite's `BASE_URL` as basename.
 - Component tests render the app with `renderApp()` from `ui/testing/render.tsx` (memory router, fresh i18n instance, in-memory services from `ui/testing/services.ts`). Files under `testing/` count as test code; production code may not import them.
+
+### Styles and components
+
+Decisions: [ADR 0004](adr/0004-design-tokens-and-bundled-fonts.md).
+
+- `ui/styles/tokens.css`: every colour, spacing, radius, font size, the touch-target size and the focus ring as CSS variables. Components use CSS Modules (`*.module.css`) with these variables only, never their own colours or fonts.
+- Themes: light in `:root`, dark in `:root[data-theme='dark']` and again in the `prefers-color-scheme` block (keep both identical). `ThemeSync` sets `data-theme` from the `theme` setting and removes it for `system`.
+- `ui/styles/fonts.css` is the only place that imports and names fonts (`--font-ui`, `--font-ja`, `--font-display`). To swap a font, change its import and variable, and replace its licence file in `app/public/licenses/` (the test compares it with the package).
+- `ui/styles/global.css`: base styles, `:lang(ja)` uses `--font-ja`, one `:focus-visible` ring.
+- Base components in `ui/components/`: `Button`, `TextField`, `Dialog`, `List`/`ListItem`, `RadioGroup`. They render and emit events only.
+- `/dev/components` shows all of them; the route exists only in the dev server. Use it to check focus, keyboard, both themes and the phone layout. Its demo texts are exempt from the UI text rule.
+- Vitest does not load CSS. The token and font checks read the files as text (`tooling/design-tokens.test.ts`, `tooling/fonts.test.ts`). jsdom has no `showModal()`; the dialog test stubs it.
+- CSS Module classes are typed `string | undefined`; join them (`[a, b].join(' ')`) or use `?? ''` where a prop needs a string.
+
+### Offline app (PWA)
+
+Decisions: [ADR 0005](adr/0005-service-worker-caching-and-updates.md).
+
+- `pwa.config.ts` at the repository root holds the manifest (names, colours, icons) and the Workbox settings; `vite.config.ts` passes it to `vite-plugin-pwa`. `tooling/pwa-config.test.ts` checks it, including that the colours match `tokens.css`.
+- The service worker exists only in production builds. Test it with `npm run build && npm run preview`, then DevTools → Application (service worker, cache) and Network → Offline.
+- Precached: shell, PT Sans and Latin font slices. Other `.woff2` slices are cached on first use (cache `fonts`). New file types that must work offline need a pattern in `PRECACHE_PATTERNS`.
+- Updates: `main.tsx` passes `registerSW` to `createServiceWorkerUpdates` (`adapters/pwa/`). `UpdateNotice` in the layout shows the notice; tests use `createInMemoryAppUpdates` through `createTestServices`.
+- Icons in `app/public/` are placeholders generated once from `icon.svg` with `npx @vite-pwa/assets-generator` (accent background for the maskable and Apple icons).
+- Base path: `BASE_PATH` (default `/`). Locally in Git Bash, set `MSYS_NO_PATHCONV=1`, otherwise the path is rewritten to a Windows path.
+- Deployment: `.github/workflows/pages.yml` builds with `BASE_PATH=/<repository>/`, copies `index.html` to `404.html` and deploys to GitHub Pages on every push to `main`.
+
+### Privacy and licences
+
+Decisions: [ADR 0006](adr/0006-content-security-policy-and-licence-notices.md).
+
+- The Content Security Policy lives in `csp.config.ts` and is added as a `<meta>` tag to production builds only. Everything must come from the app's own origin: no inline scripts or styles, no `eval`, no `data:` URLs. Check changes with `npm run build && npm run preview` and the browser console; the dev server runs without the policy.
+- `tooling/privacy.test.ts` fails on URLs to other hosts in app code, styles and `index.html` (only the source code link in `ui/licenses/credits.ts` is allowed), on runtime dependencies missing from its approved list, and on known tracking packages in the lockfile. Before approving a new dependency, check that it makes no requests.
+- The build writes `licenses/third-party.txt` (licences of the bundled npm packages) and `licenses/AGPL-3.0.txt`. Code the plugin cannot see in the bundle (Workbox modules in the service worker, the `virtual:pwa-register` client) is listed in `EXTRA_LICENSED_PACKAGES` in `vite.config.ts`. The modulepreload polyfill is off, so no Vite runtime code ships.
+- Fonts are credited in `ui/licenses/credits.ts`; `tooling/licenses.test.ts` keeps the list in step with the OFL files in `app/public/licenses/`. Bundled data (from M4) gets its attribution there too.
 
 ## Testing
 
@@ -162,6 +196,10 @@ Settings → Rules → Rulesets → New branch ruleset, target the default branc
 - Require status checks to pass: add **`check`** and **`pr-title`** after their first run (GitHub lists only checks that have run). Also turn on "Require branches to be up to date before merging".
 
 After that, a pull request with failing CI cannot be merged.
+
+### GitHub Pages
+
+Settings → Pages → Build and deployment → Source: **GitHub Actions**. The `Pages` workflow deploys from `main`; the URL appears in the workflow run and under Settings → Pages.
 
 ### Secret scanning
 
