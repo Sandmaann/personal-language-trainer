@@ -4,6 +4,7 @@ import type {
   UpdateSettingsInput,
   UpdateSettingsOutput,
 } from '../application/settings/update-settings';
+import type { RubySegment } from '../domain/language-extensions';
 import type { SettingsValues } from '../domain/settings';
 
 /** Use cases with their dependencies already bound by the composition root (main.tsx). */
@@ -14,6 +15,8 @@ export interface AppServices {
   watchAppUpdate: (observer: Observer<boolean>) => Unsubscribe;
   /** Activates the new version and reloads; only on the learner's request. */
   applyAppUpdate: () => Promise<void>;
+  /** Ruby segments of text in the language module's notation (ADR 0008); never throws. */
+  parseRubyText: (text: string) => RubySegment[];
 }
 
 const ServicesContext = createContext<AppServices | undefined>(undefined);

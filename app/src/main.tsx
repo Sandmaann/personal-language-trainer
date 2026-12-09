@@ -13,7 +13,7 @@ import { syncSystemCategories } from './application/categories/sync-system-categ
 import type { SettingsDependencies } from './application/settings/dependencies';
 import { updateSettings } from './application/settings/update-settings';
 import { watchSettings } from './application/settings/watch-settings';
-import type { LanguageExtensions } from './domain/language-extensions';
+import { rubyTextParser, type LanguageExtensions } from './domain/language-extensions';
 import { languageModuleSchema } from './domain/language-module';
 import { DEFAULT_LANGUAGE_PAIR, LOCAL_USER_ID } from './domain/record';
 import { resolveUiLanguage } from './domain/ui-language';
@@ -71,6 +71,7 @@ const services: AppServices = {
   updateSettings: (input) => updateSettings(settingsDependencies, input),
   watchAppUpdate: (observer) => appUpdates.watch(observer),
   applyAppUpdate: () => appUpdates.apply(),
+  parseRubyText: rubyTextParser(selectedModule?.extensions ?? {}),
 };
 
 // Start in the browser language; LanguageSync switches once the saved setting is loaded.

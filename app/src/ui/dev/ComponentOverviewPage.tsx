@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from '../components/Button';
 import { Dialog } from '../components/Dialog';
+import { FuriganaText } from '../components/FuriganaText';
 import { List, ListItem } from '../components/List';
 import { RadioGroup } from '../components/RadioGroup';
 import { TextField } from '../components/TextField';
@@ -21,6 +22,7 @@ const SIZES = [
 export function ComponentOverviewPage() {
   const [size, setSize] = useState<(typeof SIZES)[number]['value']>('m');
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [showFurigana, setShowFurigana] = useState(true);
 
   return (
     <>
@@ -73,6 +75,29 @@ export function ComponentOverviewPage() {
             <JapaneseText>木</JapaneseText> tree
           </ListItem>
         </List>
+      </section>
+
+      <section className={styles.section}>
+        <h2>FuriganaText</h2>
+        <p className={styles.large}>
+          <FuriganaText
+            text="毎日[まいにち]日本語[にほんご]を勉強[べんきょう]して、新[あたら]しい言葉[ことば]を覚[おぼ]えます。"
+            showFurigana={showFurigana}
+          />
+        </p>
+        <p>
+          <FuriganaText
+            text={'Invalid: 漢字[kanji], escaped: \\[注\\]'}
+            showFurigana={showFurigana}
+          />
+        </p>
+        <Button
+          onClick={() => {
+            setShowFurigana((shown) => !shown);
+          }}
+        >
+          {showFurigana ? 'Hide furigana' : 'Show furigana'}
+        </Button>
       </section>
 
       <section className={styles.section}>

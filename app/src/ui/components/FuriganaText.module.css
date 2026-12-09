@@ -1,0 +1,4 @@
+/* Hidden readings keep their space, so the text does not move when they are revealed. */
+.hidden rt {
+  visibility: hidden;
+}
