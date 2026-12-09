@@ -74,10 +74,10 @@ Agreed in the plan:
 
 Found during the work:
 
-- (filled in during implementation)
+- #8: `modules/` is part of `tsconfig.app.json` (with `resolveJsonModule`), so the module test type-checks against the domain schema. Linting forbids non-null assertions; tests use the `at()` helper in `domain/testing/`.
 
 ## To agree on in the plan
 
-- Shape of the language module JSON and how module code extensions are registered.
+- ~~Shape of the language module JSON~~ decided in #8 (ADR 0007); how module code extensions are registered is decided in #9.
 - FSRS parameters (defaults vs. configurable) and desired retention.
 - Mutation score target and whether CI reports or enforces it.
