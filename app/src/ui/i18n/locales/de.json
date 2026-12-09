@@ -37,6 +37,12 @@
       "heading": "Einträge",
       "preselectRecentCategories": "Zuletzt benutzte Kategorien vorauswählen",
       "preselectRecentCategoriesHint": "Ein neuer Eintrag beginnt mit den Kategorien des zuletzt angelegten Eintrags."
+    },
+    "learning": {
+      "heading": "Lernen",
+      "newCardsPerDay": "Neue Karten pro Tag",
+      "newCardsPerDayHint": "Zwischen 0 und {{max}}. Wiederholungen sind nicht begrenzt.",
+      "newCardsInvalid": "Bitte gib eine ganze Zahl von 0 bis {{max}} ein."
     }
   },
   "dialog": {

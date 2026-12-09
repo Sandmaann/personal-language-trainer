@@ -1,5 +1,6 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createInMemorySettingsRepository } from '../../adapters/in-memory/settings-repository';
 import type { SettingsRepository } from '../../application/ports/settings-repository';
@@ -222,5 +223,42 @@ describe('SettingsPage entries', () => {
       expect(checkbox).not.toBeChecked();
     });
     expect((await settingsRepository.get('local'))?.preselectRecentCategories).toBe(false);
+  });
+});
+
+describe('SettingsPage learning', () => {
+  it('shows 10 new cards per day and saves a changed number', async () => {
+    const settingsRepository = createInMemorySettingsRepository();
+    renderSettings(settingsRepository);
+    const user = userEvent.setup();
+
+    const field = await screen.findByRole('spinbutton', { name: 'New cards per day' });
+    await waitFor(() => {
+      expect(field).toHaveValue(10);
+    });
+
+    await user.clear(field);
+    await user.type(field, '25');
+
+    await waitFor(async () => {
+      expect((await settingsRepository.get('local'))?.newCardsPerDay).toBe(25);
+    });
+  });
+
+  it('keeps an out-of-range number unsaved and explains the range', async () => {
+    const settingsRepository = createInMemorySettingsRepository();
+    renderSettings(settingsRepository);
+    const user = userEvent.setup();
+    const field = await screen.findByRole('spinbutton', { name: 'New cards per day' });
+    await waitFor(() => {
+      expect(field).toHaveValue(10);
+    });
+
+    await user.clear(field);
+    await user.type(field, '101');
+
+    expect(field).toBeInvalid();
+    expect(screen.getByText('Please enter a whole number from 0 to 100.')).toBeInTheDocument();
+    expect((await settingsRepository.get('local'))?.newCardsPerDay).not.toBe(101);
   });
 });

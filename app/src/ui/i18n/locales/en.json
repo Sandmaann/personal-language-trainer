@@ -37,6 +37,12 @@
       "heading": "Entries",
       "preselectRecentCategories": "Preselect recently used categories",
       "preselectRecentCategoriesHint": "A new entry starts with the categories of the entry you added last."
+    },
+    "learning": {
+      "heading": "Learning",
+      "newCardsPerDay": "New cards per day",
+      "newCardsPerDayHint": "Between 0 and {{max}}. Reviews are not limited.",
+      "newCardsInvalid": "Please enter a whole number from 0 to {{max}}."
     }
   },
   "dialog": {

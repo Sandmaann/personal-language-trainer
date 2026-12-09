@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { List, ListItem } from '../components/List';
 import { LanguageSetting } from '../settings/LanguageSetting';
+import { NewCardsSetting } from '../settings/NewCardsSetting';
 import { RecentCategoriesSetting } from '../settings/RecentCategoriesSetting';
 import { ThemeSetting } from '../settings/ThemeSetting';
 
@@ -12,6 +13,7 @@ export function SettingsPage() {
       <h1>{t('settings.heading')}</h1>
       <LanguageSetting />
       <ThemeSetting />
+      <NewCardsSetting />
       <RecentCategoriesSetting />
       <section aria-labelledby="settings-about">
         <h2 id="settings-about">{t('settings.about.heading')}</h2>
