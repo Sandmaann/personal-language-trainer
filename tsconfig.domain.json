@@ -16,8 +16,14 @@
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
     "moduleDetection": "force",
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "resolveJsonModule": true
   },
   // The canary keeps the project non-empty and shows that ECMAScript APIs (Date, Intl) stay available.
-  "include": ["app/src/domain", "tooling/fixtures/domain-globals/uses-ecmascript-only.ts"]
+  "include": [
+    "app/src/domain",
+    // Module code follows the domain rules (ADR 0008).
+    "modules",
+    "tooling/fixtures/domain-globals/uses-ecmascript-only.ts"
+  ]
 }

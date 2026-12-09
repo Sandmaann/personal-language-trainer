@@ -61,14 +61,18 @@ export default defineConfig([
   },
   {
     // Layer rule (SPEC §5): dependencies point inward only; main.tsx is the composition root.
-    files: ['app/src/**/*.{ts,tsx}'],
+    // Module code follows the domain rules (ADR 0008).
+    files: ['app/src/**/*.{ts,tsx}', 'modules/**/*.ts'],
     plugins: { boundaries },
     settings: {
       'import/resolver': { node: { extensions: ['.ts', '.tsx', '.js'] } },
       'boundaries/files': [
         { category: 'entry', pattern: 'app/src/main.tsx' },
         // Test helpers under testing/ count as tests: they may use in-memory adapters too.
-        { category: 'test', pattern: ['app/src/**/*.test.{ts,tsx}', 'app/src/**/testing/**'] },
+        {
+          category: 'test',
+          pattern: ['app/src/**/*.test.{ts,tsx}', 'app/src/**/testing/**', 'modules/**/*.test.ts'],
+        },
       ],
       'boundaries/elements': [
         { type: 'domain', pattern: 'app/src/domain' },
@@ -102,6 +106,10 @@ export default defineConfig([
               allow: { to: { element: { types: ['adapters', 'application', 'domain'] } } },
             },
             {
+              from: { element: { type: 'modules' } },
+              allow: { to: { element: { types: ['modules', 'domain'] } } },
+            },
+            {
               from: { element: { type: 'ui' } },
               allow: { to: { element: { types: ['ui', 'application', 'domain'] } } },
             },
@@ -117,12 +125,12 @@ export default defineConfig([
               },
             },
             {
-              from: { element: { types: ['domain', 'application'] } },
+              from: { element: { types: ['domain', 'application', 'modules'] } },
               disallow: { to: { module: { source: reactPackages } } },
-              message: 'domain and application must not depend on React',
+              message: 'domain, application and modules must not depend on React',
             },
             {
-              from: { element: { types: ['domain', 'application', 'ui'] } },
+              from: { element: { types: ['domain', 'application', 'ui', 'modules'] } },
               disallow: { to: { module: { source: 'dexie' } } },
               message: 'Dexie is only used inside adapters',
             },
