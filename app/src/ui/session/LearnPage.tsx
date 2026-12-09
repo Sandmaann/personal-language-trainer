@@ -1,0 +1,196 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link, useSearchParams } from 'react-router';
+import type { GetSessionSummaryOutput } from '../../application/session/get-session-summary';
+import type { StudyCard } from '../../application/session/get-study-card';
+import { findEntryType } from '../../domain/language-module';
+import { RevealCard, type RatingResult } from '../cards/RevealCard';
+import { Button } from '../components/Button';
+import { useKeyBindings } from '../hooks/use-key-bindings';
+import { useServices } from '../services-context';
+import styles from './LearnPage.module.css';
+
+type View =
+  | { kind: 'loading' }
+  | { kind: 'card'; card: StudyCard; left: number }
+  | { kind: 'summary'; summary: GetSessionSummaryOutput }
+  | { kind: 'failed' };
+
+/**
+ * A study session (ADR 0010): the queue is rebuilt after every rating, so leaving or reloading
+ * loses nothing. Only the start time lives in the URL.
+ */
+export function LearnPage() {
+  const { t } = useTranslation();
+  const services = useServices();
+  const keyBindings = useKeyBindings();
+  const [searchParams, setSearchParams] = useSearchParams();
+  // The session start stays fixed once known; a ref keeps it out of the effect's dependencies.
+  const since = useRef(searchParams.get('since') ?? undefined);
+  const [view, setView] = useState<View>({ kind: 'loading' });
+  const [rated, setRated] = useState(0);
+  const [schedulerUnavailable, setSchedulerUnavailable] = useState(false);
+
+  const show = useCallback(
+    (loaded: Loaded) => {
+      if (since.current === undefined) {
+        since.current = loaded.since;
+        setSearchParams({ since: loaded.since }, { replace: true });
+      }
+      setView(loaded.view);
+    },
+    [setSearchParams],
+  );
+  const fail = () => {
+    setView({ kind: 'failed' });
+  };
+
+  useEffect(() => {
+    let active = true;
+    loadNext(services, since.current).then(
+      (loaded) => {
+        if (active) show(loaded);
+      },
+      () => {
+        if (active) setView({ kind: 'failed' });
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [services, show]);
+
+  const rate = async (card: StudyCard, result: RatingResult) => {
+    const output = await services.rateCard({
+      cardId: card.cardId,
+      answer: result.answer,
+      helpStagesUsed: result.helpStagesUsed,
+      answerDurationMs: result.answerDurationMs,
+    });
+    if (!output.ok && output.error === 'scheduler-unavailable') {
+      setSchedulerUnavailable(true);
+      return;
+    }
+    setRated((count) => count + 1);
+    show(await loadNext(services, since.current));
+  };
+
+  const end = () => {
+    const start = since.current;
+    if (start === undefined) return;
+    services.getSessionSummary({ since: start }).then((summary) => {
+      setView({ kind: 'summary', summary });
+    }, fail);
+  };
+
+  return (
+    <>
+      <h1>{t('learn.heading')}</h1>
+      {view.kind === 'failed' && <p role="alert">{t('learn.loadFailed')}</p>}
+      {schedulerUnavailable && <p role="alert">{t('learn.schedulerUnavailable')}</p>}
+      {view.kind === 'card' && (
+        <StudyView
+          card={view.card}
+          left={view.left}
+          rated={rated}
+          keyBindings={keyBindings}
+          disabled={schedulerUnavailable}
+          onRate={(result) => {
+            rate(view.card, result).catch(fail);
+          }}
+          onEnd={end}
+        />
+      )}
+      {view.kind === 'summary' && <Summary summary={view.summary} />}
+    </>
+  );
+}
+
+interface Loaded {
+  since: string;
+  view: View;
+}
+
+/** The next card of the queue, or the summary once nothing is left. */
+async function loadNext(
+  services: ReturnType<typeof useServices>,
+  since: string | undefined,
+): Promise<Loaded> {
+  const queue = await services.getSessionQueue(since ? { since } : {});
+  const [cardId] = queue.cardIds;
+  if (cardId === undefined) {
+    const summary = await services.getSessionSummary({ since: queue.since });
+    return { since: queue.since, view: { kind: 'summary', summary } };
+  }
+  const result = await services.getStudyCard({ cardId });
+  return {
+    since: queue.since,
+    view: result.ok
+      ? { kind: 'card', card: result.card, left: queue.cardIds.length }
+      : { kind: 'failed' },
+  };
+}
+
+interface StudyViewProps {
+  card: StudyCard;
+  left: number;
+  rated: number;
+  keyBindings: ReturnType<typeof useKeyBindings>;
+  disabled: boolean;
+  onRate: (result: RatingResult) => void;
+  onEnd: () => void;
+}
+
+function StudyView({ card, left, rated, keyBindings, disabled, onRate, onEnd }: StudyViewProps) {
+  const { t } = useTranslation();
+  const { languageModule } = useServices();
+  const entryType = findEntryType(languageModule, card.entryType);
+  const cardType = languageModule.cardTypes.find((type) => type.id === card.cardType);
+  if (!entryType || !cardType) return <p role="alert">{t('learn.loadFailed')}</p>;
+
+  return (
+    <>
+      <p className={styles.progress} aria-live="polite">
+        {t('learn.left', { count: left })}
+      </p>
+      <RevealCard
+        // A new key per rating, so a card that comes back starts again at the question.
+        key={`${card.cardId}-${String(rated)}`}
+        cardType={cardType}
+        entryType={entryType}
+        fields={card.fields}
+        keyBindings={keyBindings}
+        {...(disabled ? {} : { onRate })}
+      />
+      <div className={styles.actions}>
+        <Button onClick={onEnd}>{t('learn.end')}</Button>
+      </div>
+    </>
+  );
+}
+
+function Summary({ summary }: { summary: GetSessionSummaryOutput }) {
+  const { t } = useTranslation();
+  if (summary.ratings === 0) {
+    return (
+      <section aria-labelledby="learn-summary">
+        <h2 id="learn-summary">{t('learn.nothingHeading')}</h2>
+        <p>{t('learn.nothingText')}</p>
+        <p>
+          <Link to="/entries/new">{t('entries.add')}</Link>
+        </p>
+      </section>
+    );
+  }
+  const percent = Math.round((summary.successRate ?? 0) * 100);
+  return (
+    <section aria-labelledby="learn-summary">
+      <h2 id="learn-summary">{t('learn.summaryHeading')}</h2>
+      <p>{t('learn.summaryCards', { count: summary.cards })}</p>
+      <p>{t('learn.summaryRate', { percent })}</p>
+      <p>
+        <Link to="/">{t('learn.home')}</Link>
+      </p>
+    </section>
+  );
+}

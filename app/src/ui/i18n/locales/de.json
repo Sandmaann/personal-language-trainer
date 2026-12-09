@@ -145,5 +145,21 @@
       "light": "Ähnliche Einträge, die du schon hast:"
     },
     "loadFailed": "Deine Daten konnten nicht geladen werden. Bitte lade die Seite neu."
+  },
+  "learn": {
+    "start": "Lernen starten",
+    "heading": "Lernen",
+    "left_one": "Noch {{count}} Karte",
+    "left_other": "Noch {{count}} Karten",
+    "end": "Sitzung beenden",
+    "summaryHeading": "Gut gemacht",
+    "summaryCards_one": "Du hast {{count}} Karte gelernt.",
+    "summaryCards_other": "Du hast {{count}} Karten gelernt.",
+    "summaryRate": "Beim ersten Versuch gewusst: {{percent}} %",
+    "home": "Zur Startseite",
+    "nothingHeading": "Gerade gibt es nichts zu lernen",
+    "nothingText": "Neue Karten und Wiederholungen erscheinen hier, sobald sie fällig sind.",
+    "loadFailed": "Deine Karten konnten nicht geladen werden. Bitte lade die Seite neu.",
+    "schedulerUnavailable": "Bewertungen können gerade nicht gespeichert werden. Bitte lade die App neu."
   }
 }

@@ -3,6 +3,7 @@ import { Layout } from './Layout';
 import { EntryPage } from './entries/EntryPage';
 import { NewEntryPage } from './entries/NewEntryPage';
 import { HomePage } from './pages/HomePage';
+import { LearnPage } from './session/LearnPage';
 import { LicensesPage } from './pages/LicensesPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -13,6 +14,7 @@ export const routes: RouteObject[] = [
     element: <Layout />,
     children: [
       { index: true, element: <HomePage /> },
+      { path: 'learn', element: <LearnPage /> },
       { path: 'entries/new', element: <NewEntryPage /> },
       { path: 'entries/:entryId', element: <EntryPage /> },
       { path: 'settings', element: <SettingsPage /> },

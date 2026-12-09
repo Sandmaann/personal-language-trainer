@@ -1,0 +1,113 @@
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { createInMemoryCardRepository } from '../../adapters/in-memory/card-repository';
+import { createInMemoryEntryRepository } from '../../adapters/in-memory/entry-repository';
+import { createInMemoryReviewLog } from '../../adapters/in-memory/review-log';
+import { renderApp } from '../testing/render';
+import { createTestServices, type TestServicesOptions } from '../testing/services';
+
+async function setup(terms: string[], options: TestServicesOptions = {}) {
+  const reviewLog = createInMemoryReviewLog();
+  const services = createTestServices({
+    entryRepository: createInMemoryEntryRepository(),
+    cardRepository: createInMemoryCardRepository(),
+    reviewLog,
+    ...options,
+  });
+  for (const term of terms) {
+    await services.createEntry({
+      entryType: 'word',
+      fields: { term, translation: `${term} (de)` },
+      categoryIds: [],
+    });
+  }
+  const user = userEvent.setup();
+  renderApp({ path: '/learn', services });
+  await screen.findByRole('heading', { name: 'Learning' });
+  return { user, reviewLog };
+}
+
+describe('LearnPage', () => {
+  it('says when there is nothing to study', async () => {
+    await setup([]);
+    expect(
+      await screen.findByRole('heading', { name: 'Nothing to study right now' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Add entry' })).toHaveAttribute('href', '/entries/new');
+  });
+
+  it('shows one card per entry and goes to the next card right after rating', async () => {
+    const { user } = await setup(['alpha', 'beta']);
+
+    expect(await screen.findByText('alpha')).toBeInTheDocument();
+    expect(screen.getByText('2 cards left')).toBeInTheDocument();
+
+    await user.keyboard('{Enter}');
+    await user.keyboard('3');
+
+    expect(await screen.findByText('beta')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Good/ })).toBeNull();
+  });
+
+  it('brings an "Again" card back to its question in the same session', async () => {
+    const { user, reviewLog } = await setup(['alpha']);
+    await screen.findByText('alpha');
+
+    await user.keyboard('{Enter}');
+    await user.keyboard('1');
+
+    await waitFor(async () => {
+      expect(await reviewLog.listSince('2000-01-01T00:00:00.000Z')).toHaveLength(1);
+    });
+    expect(await screen.findByText('alpha')).toBeInTheDocument();
+    expect(screen.getByText('1 card left')).toBeInTheDocument();
+    expect(screen.queryByText('alpha (de)')).toBeNull();
+  });
+
+  it('ends the session at any time with a summary and keeps the ratings', async () => {
+    const { user, reviewLog } = await setup(['alpha', 'beta']);
+    await screen.findByText('alpha');
+    await user.keyboard('{Enter}');
+    await user.keyboard('3');
+    await screen.findByText('beta');
+
+    await user.click(screen.getByRole('button', { name: 'End session' }));
+
+    expect(await screen.findByRole('heading', { name: 'Well done' })).toBeInTheDocument();
+    expect(screen.getByText('You studied 1 card.')).toBeInTheDocument();
+    expect(screen.getByText('Known at first try: 100 %')).toBeInTheDocument();
+    expect(await reviewLog.listSince('2000-01-01T00:00:00.000Z')).toHaveLength(1);
+  });
+
+  it('shows the summary when the queue is empty', async () => {
+    const { user } = await setup(['alpha']);
+    await screen.findByText('alpha');
+    await user.keyboard('{Enter}');
+    await user.keyboard('4');
+
+    expect(await screen.findByRole('heading', { name: 'Well done' })).toBeInTheDocument();
+  });
+
+  it('explains when ratings cannot be saved', async () => {
+    const failed = Promise.reject(new Error('model missing'));
+    failed.catch(() => undefined);
+    const { user, reviewLog } = await setup(['alpha'], { scheduler: failed });
+    await screen.findByText('alpha');
+
+    await user.keyboard('{Enter}');
+    await user.keyboard('3');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Ratings cannot be saved right now.',
+    );
+    expect(await reviewLog.listSince('2000-01-01T00:00:00.000Z')).toEqual([]);
+  });
+
+  it('says when the cards cannot be loaded', async () => {
+    const cardRepository = createInMemoryCardRepository();
+    cardRepository.list = () => Promise.reject(new Error('storage unavailable'));
+    await setup([], { cardRepository });
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not load your cards.');
+  });
+});

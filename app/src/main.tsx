@@ -5,7 +5,9 @@ import { createRoot } from 'react-dom/client';
 import { AppDatabase } from './adapters/dexie/database';
 import { createDexieCardRepository } from './adapters/dexie/card-repository';
 import { createDexieCategoryRepository } from './adapters/dexie/category-repository';
+import { createDexieCardStateRepository } from './adapters/dexie/card-state-repository';
 import { createDexieEntryRepository } from './adapters/dexie/entry-repository';
+import { createDexieReviewLog } from './adapters/dexie/review-log';
 import { createDexieSettingsRepository } from './adapters/dexie/settings-repository';
 import { createSystemClock } from './adapters/system/clock';
 import { createCryptoIdGenerator } from './adapters/system/id-generator';
@@ -18,6 +20,12 @@ import type { EntryDependencies } from './application/entries/dependencies';
 import { findDuplicates } from './application/entries/find-duplicates';
 import { getEntry } from './application/entries/get-entry';
 import { getRecentCategoryIds } from './application/entries/get-recent-category-ids';
+import type { ReviewDependencies } from './application/reviews/dependencies';
+import { rateCard } from './application/reviews/rate-card';
+import type { SessionDependencies } from './application/session/dependencies';
+import { getSessionQueue } from './application/session/get-session-queue';
+import { getSessionSummary } from './application/session/get-session-summary';
+import { getStudyCard } from './application/session/get-study-card';
 import type { SettingsDependencies } from './application/settings/dependencies';
 import { updateSettings } from './application/settings/update-settings';
 import { watchSettings } from './application/settings/watch-settings';
@@ -94,6 +102,24 @@ scheduler.catch((error: unknown) => {
   console.error('Loading the scheduler failed', error);
 });
 
+const reviewDependencies: ReviewDependencies = {
+  cardRepository: entryDependencies.cardRepository,
+  cardStateRepository: createDexieCardStateRepository(db),
+  reviewLog: createDexieReviewLog(db),
+  clock,
+  idGenerator: createCryptoIdGenerator(),
+  scheduler,
+};
+const sessionDependencies: SessionDependencies = {
+  cardRepository: reviewDependencies.cardRepository,
+  cardStateRepository: reviewDependencies.cardStateRepository,
+  entryRepository: entryDependencies.entryRepository,
+  reviewLog: reviewDependencies.reviewLog,
+  settingsRepository: settingsDependencies.settingsRepository,
+  clock,
+  userId: LOCAL_USER_ID,
+};
+
 const services: AppServices = {
   watchSettings: (observer) => watchSettings(settingsDependencies, observer),
   updateSettings: (input) => updateSettings(settingsDependencies, input),
@@ -107,6 +133,10 @@ const services: AppServices = {
   getRecentCategoryIds: () => getRecentCategoryIds(entryDependencies),
   getEntry: (input) => getEntry(entryDependencies, input),
   listCategories: () => listCategories({ categoryRepository }),
+  getSessionQueue: (input) => getSessionQueue(sessionDependencies, input),
+  getStudyCard: (input) => getStudyCard(sessionDependencies, input),
+  getSessionSummary: (input) => getSessionSummary(sessionDependencies, input),
+  rateCard: (input) => rateCard(reviewDependencies, input),
 };
 
 // Start in the browser language; LanguageSync switches once the saved setting is loaded.

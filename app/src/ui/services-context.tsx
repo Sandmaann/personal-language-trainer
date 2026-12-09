@@ -12,6 +12,16 @@ import type {
 } from '../application/entries/find-duplicates';
 import type { GetEntryInput, GetEntryOutput } from '../application/entries/get-entry';
 import type { GetRecentCategoryIdsOutput } from '../application/entries/get-recent-category-ids';
+import type { RateCardInput, RateCardOutput } from '../application/reviews/rate-card';
+import type {
+  GetSessionQueueInput,
+  GetSessionQueueOutput,
+} from '../application/session/get-session-queue';
+import type {
+  GetSessionSummaryInput,
+  GetSessionSummaryOutput,
+} from '../application/session/get-session-summary';
+import type { GetStudyCardInput, GetStudyCardOutput } from '../application/session/get-study-card';
 import type {
   PreviewNextDueInput,
   PreviewNextDueOutput,
@@ -42,6 +52,10 @@ export interface AppServices {
   getRecentCategoryIds: () => Promise<GetRecentCategoryIdsOutput>;
   getEntry: (input: GetEntryInput) => Promise<GetEntryOutput>;
   listCategories: () => Promise<ListCategoriesOutput>;
+  getSessionQueue: (input?: GetSessionQueueInput) => Promise<GetSessionQueueOutput>;
+  getStudyCard: (input: GetStudyCardInput) => Promise<GetStudyCardOutput>;
+  getSessionSummary: (input: GetSessionSummaryInput) => Promise<GetSessionSummaryOutput>;
+  rateCard: (input: RateCardInput) => Promise<RateCardOutput>;
 }
 
 const ServicesContext = createContext<AppServices | undefined>(undefined);
