@@ -6,6 +6,7 @@ import type {
 } from '../application/settings/update-settings';
 import type { RubySegment } from '../domain/language-extensions';
 import type { LanguageModule } from '../domain/language-module';
+import type { Scheduler } from '../domain/scheduling';
 import type { SettingsValues } from '../domain/settings';
 
 /**
@@ -23,6 +24,8 @@ export interface AppServices {
   parseRubyText: (text: string) => RubySegment[];
   /** The validated language module of the target language (ADR 0007), as plain data. */
   languageModule: LanguageModule;
+  /** Created in the background at start (ADR 0009); rejects if the model cannot be loaded. */
+  scheduler: Promise<Scheduler>;
 }
 
 const ServicesContext = createContext<AppServices | undefined>(undefined);

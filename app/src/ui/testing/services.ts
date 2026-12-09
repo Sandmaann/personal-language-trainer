@@ -8,8 +8,12 @@ import { updateSettings } from '../../application/settings/update-settings';
 import { watchSettings } from '../../application/settings/watch-settings';
 import { plainRubyText } from '../../domain/language-extensions';
 import { DEFAULT_LANGUAGE_PAIR, LOCAL_USER_ID } from '../../domain/record';
+import { createScheduler } from '../../domain/scheduling';
 import { createTestLanguageModule } from '../../domain/testing/language-module';
 import type { AppServices } from '../services-context';
+
+// One real scheduler for all component tests; creating it is pure and takes milliseconds.
+const testScheduler = createScheduler();
 
 /** The app's use cases wired to in-memory adapters, like main.tsx does with Dexie. */
 export function createTestServices(
@@ -31,5 +35,6 @@ export function createTestServices(
     // The UI may not import modules; tests that need readings pass their own parser.
     parseRubyText: plainRubyText,
     languageModule: createTestLanguageModule(),
+    scheduler: testScheduler,
   };
 }

@@ -63,4 +63,39 @@ describe('CardPreviewPage', () => {
 
     expect(await screen.findByText(/No sample cards/)).toBeInTheDocument();
   });
+
+  it('shows the due date FSRS computes for a rating without storing it', async () => {
+    const user = userEvent.setup();
+    renderApp({
+      path: '/dev/card',
+      services: { ...createTestServices(), languageModule: moduleForSamples() },
+    });
+    await screen.findByText(/Card 1 of 2/);
+
+    await user.click(screen.getByRole('button', { name: /Flip/ }));
+    await user.click(screen.getByRole('button', { name: /Good/ }));
+
+    expect(
+      await screen.findByText(/Rated good after .* s\. Next due as a new card: .*\(in 4 days\)/),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Next card' }));
+    expect(screen.queryByText(/Rated/)).toBeNull();
+  });
+
+  it('says so when the scheduler is not available', async () => {
+    const user = userEvent.setup();
+    const failed = Promise.reject(new Error('no model'));
+    failed.catch(() => undefined);
+    renderApp({
+      path: '/dev/card',
+      services: { ...createTestServices(), languageModule: moduleForSamples(), scheduler: failed },
+    });
+    await screen.findByText(/Card 1 of 2/);
+
+    await user.click(screen.getByRole('button', { name: /Flip/ }));
+    await user.click(screen.getByRole('button', { name: /Again/ }));
+
+    expect(await screen.findByText(/Scheduling is not available\./)).toBeInTheDocument();
+  });
 });
