@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EMPTY_MEDIA, entrySchema } from './entry';
+import { EMPTY_MEDIA, entrySchema, isDeletedEntry, isStudiedEntry, type Entry } from './entry';
 import { DEFAULT_LANGUAGE_PAIR, LOCAL_USER_ID } from './record';
 import { omit } from './testing/omit';
 
@@ -73,5 +73,27 @@ describe('entrySchema', () => {
     { kind: 'ai', generatedAt: '2026-12-08T10:00:00.000Z' },
   ])('rejects provenance %j', (provenance) => {
     expect(entrySchema.safeParse({ ...entry, provenance }).success).toBe(false);
+  });
+});
+
+describe('deleted and suspended entries', () => {
+  it('accepts an entry with or without the flags', () => {
+    expect(entrySchema.safeParse(entry).success).toBe(true);
+    expect(
+      entrySchema.safeParse({ ...entry, deletedAt: '2026-12-09T10:00:00.000Z', suspended: true })
+        .success,
+    ).toBe(true);
+    expect(entrySchema.safeParse({ ...entry, deletedAt: 'yesterday' }).success).toBe(false);
+  });
+
+  it.each<[Pick<Entry, 'deletedAt' | 'suspended'>, boolean, boolean]>([
+    [{}, false, true],
+    [{ suspended: false }, false, true],
+    [{ suspended: true }, false, false],
+    [{ deletedAt: '2026-12-09T10:00:00.000Z' }, true, false],
+    [{ deletedAt: '2026-12-09T10:00:00.000Z', suspended: true }, true, false],
+  ])('%j: deleted %s, studied %s', (flags, deleted, studied) => {
+    expect(isDeletedEntry(flags)).toBe(deleted);
+    expect(isStudiedEntry(flags)).toBe(studied);
   });
 });

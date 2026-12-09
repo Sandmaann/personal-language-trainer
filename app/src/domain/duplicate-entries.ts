@@ -1,4 +1,4 @@
-import type { Entry } from './entry';
+import { isDeletedEntry, type Entry } from './entry';
 import type { RubySegment } from './language-extensions';
 import type { EntryType } from './language-module';
 
@@ -51,7 +51,13 @@ export function findDuplicateEntries(
   const same = (value: string, other: string) => value !== '' && value === other;
 
   const matches = entries
-    .filter((entry) => entry.entryType === entryType.id && entry.id !== candidate.excludeEntryId)
+    .filter(
+      (entry) =>
+        entry.entryType === entryType.id &&
+        entry.id !== candidate.excludeEntryId &&
+        // Suspended entries still count: the learner has them (ADR 0011).
+        !isDeletedEntry(entry),
+    )
     .flatMap((entry): DuplicateMatch[] => {
       const found = keys(entry.fields);
       if (same(wanted.main, found.main)) return [{ entryId: entry.id, level: 'strong' }];

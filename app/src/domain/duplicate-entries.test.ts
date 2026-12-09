@@ -211,3 +211,13 @@ describe('findDuplicateEntries', () => {
     ).toEqual([]);
   });
 });
+
+describe('findDuplicateEntries with deleted and suspended entries', () => {
+  it('ignores deleted entries but still warns about suspended ones', () => {
+    const deleted = entry({ term: 'ab[xy]' }, { deletedAt: '2026-12-11T08:00:00.000Z' });
+    const suspended = entry({ term: 'ab[xy]' }, { suspended: true });
+    expect(find({ term: 'ab[xy]' }, [deleted, suspended])).toEqual([
+      { entryId: suspended.id, level: 'strong' },
+    ]);
+  });
+});
