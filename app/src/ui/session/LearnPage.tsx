@@ -7,6 +7,7 @@ import { findEntryType } from '../../domain/language-module';
 import { RevealCard, type RatingResult } from '../cards/RevealCard';
 import { Button } from '../components/Button';
 import { useKeyBindings } from '../hooks/use-key-bindings';
+import { EditEntryDialog } from '../entries/EditEntryDialog';
 import { useServices } from '../services-context';
 import styles from './LearnPage.module.css';
 
@@ -33,7 +34,9 @@ export function LearnPage() {
   // After "End session", a load that is still running must not bring the next card back.
   const ended = useRef(false);
   const [view, setView] = useState<View>({ kind: 'loading' });
-  const [rated, setRated] = useState(0);
+  // Part of the card key: a card shown again (after Again or an edit) starts at its question.
+  const [shown, setShown] = useState(0);
+  const [editing, setEditing] = useState(false);
   const [schedulerUnavailable, setSchedulerUnavailable] = useState(false);
 
   const show = useCallback((loaded: Loaded) => {
@@ -74,8 +77,15 @@ export function LearnPage() {
       setSchedulerUnavailable(true);
       return;
     }
-    setRated((count) => count + 1);
+    setShown((count) => count + 1);
     show(await loadNext(services, since.current));
+  };
+
+  // After an edit the same card shows again with the new content; deleted or suspended
+  // entries simply drop out of the rebuilt queue.
+  const reload = (restartCard: boolean) => {
+    if (restartCard) setShown((count) => count + 1);
+    loadNext(services, since.current).then(show, fail);
   };
 
   const end = () => {
@@ -96,13 +106,38 @@ export function LearnPage() {
         <StudyView
           card={view.card}
           left={view.left}
-          rated={rated}
+          shown={shown}
           keyBindings={keyBindings}
           disabled={schedulerUnavailable}
           onRate={(result) => {
             rate(view.card, result).catch(fail);
           }}
           onEnd={end}
+          onEdit={() => {
+            setEditing(true);
+          }}
+        />
+      )}
+      {view.kind === 'card' && (
+        <EditEntryDialog
+          entryId={view.card.entryId}
+          open={editing}
+          onClose={() => {
+            setEditing(false);
+          }}
+          onSaved={() => {
+            setEditing(false);
+            reload(true);
+          }}
+          onDeleted={() => {
+            setEditing(false);
+            reload(false);
+          }}
+          onSuspendedChange={(suspended) => {
+            if (!suspended) return;
+            setEditing(false);
+            reload(false);
+          }}
         />
       )}
       {view.kind === 'summary' && <Summary summary={view.summary} reason={view.reason} />}
@@ -138,14 +173,24 @@ async function loadNext(
 interface StudyViewProps {
   card: StudyCard;
   left: number;
-  rated: number;
+  shown: number;
   keyBindings: ReturnType<typeof useKeyBindings>;
   disabled: boolean;
   onRate: (result: RatingResult) => void;
   onEnd: () => void;
+  onEdit: () => void;
 }
 
-function StudyView({ card, left, rated, keyBindings, disabled, onRate, onEnd }: StudyViewProps) {
+function StudyView({
+  card,
+  left,
+  shown,
+  keyBindings,
+  disabled,
+  onRate,
+  onEnd,
+  onEdit,
+}: StudyViewProps) {
   const { t } = useTranslation();
   const { languageModule } = useServices();
   const entryType = findEntryType(languageModule, card.entryType);
@@ -159,7 +204,7 @@ function StudyView({ card, left, rated, keyBindings, disabled, onRate, onEnd }: 
       </p>
       <RevealCard
         // A new key per rating, so a card that comes back starts again at the question.
-        key={`${card.cardId}-${String(rated)}`}
+        key={`${card.cardId}-${String(shown)}`}
         cardType={cardType}
         entryType={entryType}
         fields={card.fields}
@@ -167,6 +212,7 @@ function StudyView({ card, left, rated, keyBindings, disabled, onRate, onEnd }: 
         {...(disabled ? {} : { onRate })}
       />
       <div className={styles.actions}>
+        <Button onClick={onEdit}>{t('entries.edit.open')}</Button>
         <Button onClick={onEnd}>{t('learn.end')}</Button>
       </div>
     </>
