@@ -72,6 +72,7 @@ const services: AppServices = {
   watchAppUpdate: (observer) => appUpdates.watch(observer),
   applyAppUpdate: () => appUpdates.apply(),
   parseRubyText: rubyTextParser(selectedModule?.extensions ?? {}),
+  languageModule,
 };
 
 // Start in the browser language; LanguageSync switches once the saved setting is loaded.

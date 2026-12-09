@@ -108,6 +108,8 @@ describe('layer boundaries', () => {
       '../../../modules/xx/module.json',
     ],
     ['ui', 'a language module', 'app/src/ui/probe.ts', '../../../modules/xx/module.json'],
+    ['ui outside dev pages', 'test data', 'app/src/ui/probe.ts', '../../../testdata/sample.json'],
+    ['domain', 'test data', 'app/src/domain/probe.ts', '../../../testdata/sample.json'],
     [
       'a language module',
       'application',
@@ -186,6 +188,7 @@ describe('layer boundaries', () => {
     ['a language module', 'domain', 'modules/xx/probe.ts', '../../app/src/domain/model'],
     ['a language module', 'its own files', 'modules/xx/probe.ts', './module.json'],
     ['a module test', 'domain', 'modules/xx/probe.test.ts', '../../app/src/domain/model'],
+    ['a dev page', 'test data', 'app/src/ui/dev/probe.ts', '../../../../testdata/sample.json'],
   ])('allows %s importing %s', async (_from, _to, filePath, source) => {
     expect(await lint(filePath, `import '${source}';\n`)).toEqual([]);
   });

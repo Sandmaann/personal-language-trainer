@@ -106,6 +106,44 @@ describe('languageModuleSchema', () => {
     ]);
   });
 
+  it('rejects furigana on a field in the source language', () => {
+    expect(
+      issuesOf(
+        withChange((module) => {
+          at(at(module.entryTypes, 0).fields, 0).language = 'source';
+        }),
+      ),
+    ).toEqual([
+      {
+        message: 'Field "term" has furigana but is not in the target language',
+        path: ['entryTypes', 0, 'fields', 0],
+      },
+    ]);
+  });
+
+  it('rejects a field without a language', () => {
+    const module: unknown = JSON.parse(JSON.stringify(createTestLanguageModule()));
+    delete (module as { entryTypes: { fields: { language?: string }[] }[] }).entryTypes[0]
+      ?.fields[1]?.language;
+
+    expect(issuesOf(module).map((issue) => issue.path)).toEqual([
+      ['entryTypes', 0, 'fields', 1, 'language'],
+    ]);
+  });
+
+  it('rejects an extra stage without a label and accepts help and answer without one', () => {
+    expect(
+      issuesOf(
+        withChange((module) => {
+          delete at(at(module.cardTypes, 0).stages, 3).label;
+          delete at(at(module.cardTypes, 0).stages, 1).label;
+        }),
+      ),
+    ).toEqual([
+      { message: 'An extra stage needs a label', path: ['cardTypes', 0, 'stages', 3, 'label'] },
+    ]);
+  });
+
   it.each([
     ['question', 0],
     ['answer', 2],
@@ -149,6 +187,7 @@ describe('languageModuleSchema', () => {
         withChange((module) => {
           at(module.cardTypes, 0).stages = kinds.map((kind) => ({
             kind,
+            label: { en: kind },
             fields: [{ field: 'term', furigana: false }],
           }));
         }),
@@ -170,6 +209,7 @@ describe('languageModuleSchema', () => {
         withChange((module) => {
           at(module.cardTypes, 0).stages = kinds.map((kind) => ({
             kind,
+            label: { en: kind },
             fields: [{ field: 'term', furigana: false }],
           }));
         }),

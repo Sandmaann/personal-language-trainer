@@ -43,6 +43,12 @@ describe('routes', () => {
     expect(screen.getByRole('link', { name: 'Einstellungen' })).toBeInTheDocument();
   });
 
+  it('opens the card preview in development', async () => {
+    renderApp({ path: '/dev/card' });
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Cards' })).toBeInTheDocument();
+  });
+
   it('opens the component overview in development', async () => {
     renderApp({ path: '/dev/components' });
 

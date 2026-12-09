@@ -81,6 +81,8 @@ export default defineConfig([
         { type: 'ui', pattern: 'app/src/ui' },
         // Language modules (ADR 0007): configuration the composition root loads and validates.
         { type: 'modules', pattern: 'modules' },
+        // Self-made sample data; only development pages may load it.
+        { type: 'testdata', pattern: 'testdata' },
       ],
     },
     rules: {
@@ -112,6 +114,10 @@ export default defineConfig([
             {
               from: { element: { type: 'ui' } },
               allow: { to: { element: { types: ['ui', 'application', 'domain'] } } },
+            },
+            {
+              from: { element: { type: 'ui' }, file: { path: 'app/src/ui/dev/**' } },
+              allow: { to: { element: { type: 'testdata' } } },
             },
             {
               // Use-case and hook tests run against in-memory adapters (CLAUDE.md); production code may not.

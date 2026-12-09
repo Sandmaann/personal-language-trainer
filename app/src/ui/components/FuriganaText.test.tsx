@@ -1,24 +1,9 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { RubySegment } from '../../domain/language-extensions';
 import { ServicesProvider } from '../services-context';
+import { parseBrackets } from '../testing/ruby';
 import { createTestServices } from '../testing/services';
 import { FuriganaText } from './FuriganaText';
-
-/**
- * Stand-in for a module parser: `base[reading]` after letters becomes ruby. The UI may not import
- * modules; the real Japanese parser has its own tests in modules/ja.
- */
-function parseBrackets(text: string): RubySegment[] {
-  const match = /^(.*?)(\p{L}+)\[(\p{L}+)\](.*)$/u.exec(text);
-  if (!match) return text ? [{ kind: 'text', text }] : [];
-  const [, before = '', base = '', reading = '', after = ''] = match;
-  return [
-    ...(before ? [{ kind: 'text' as const, text: before }] : []),
-    { kind: 'ruby', base, reading },
-    ...parseBrackets(after),
-  ];
-}
 
 function renderText(text: string, showFurigana: boolean, parse = parseBrackets) {
   return render(

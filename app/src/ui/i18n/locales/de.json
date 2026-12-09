@@ -92,5 +92,18 @@
       "text": "Die App nutzt Open-Source-Bibliotheken wie React, Dexie, i18next und zod.",
       "link": "Lizenzen der enthaltenen Bibliotheken"
     }
+  },
+  "card": {
+    "help": "Hilfe",
+    "helpNamed": "Hilfe: {{label}}",
+    "furigana": "Furigana",
+    "flip": "Umdrehen"
+  },
+  "keys": {
+    "space": "Leertaste",
+    "enter": "Enter",
+    "escape": "Esc",
+    "backspace": "Rücktaste",
+    "tab": "Tab"
   }
 }

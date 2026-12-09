@@ -5,6 +5,7 @@ import type {
   UpdateSettingsOutput,
 } from '../application/settings/update-settings';
 import type { RubySegment } from '../domain/language-extensions';
+import type { LanguageModule } from '../domain/language-module';
 import type { SettingsValues } from '../domain/settings';
 
 /**
@@ -20,6 +21,8 @@ export interface AppServices {
   applyAppUpdate: () => Promise<void>;
   /** Ruby segments of text in the language module's notation (ADR 0008); never throws. */
   parseRubyText: (text: string) => RubySegment[];
+  /** The validated language module of the target language (ADR 0007), as plain data. */
+  languageModule: LanguageModule;
 }
 
 const ServicesContext = createContext<AppServices | undefined>(undefined);

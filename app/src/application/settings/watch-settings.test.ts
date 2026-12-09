@@ -35,6 +35,26 @@ describe('watchSettings', () => {
     unsubscribe();
   });
 
+  it('emits changed key bindings', async () => {
+    const settingsRepository = createInMemorySettingsRepository();
+    await settingsRepository.save({ ...saved, keyBindings: { extra1: 'n' } });
+    const values: SettingsValues[] = [];
+
+    const unsubscribe = watchSettings(
+      { settingsRepository, userId: LOCAL_USER_ID },
+      { next: (value) => values.push(value), error: () => undefined },
+    );
+
+    await vi.waitFor(() => {
+      expect(values.at(-1)).toEqual({
+        uiLanguage: 'en',
+        theme: 'light',
+        keyBindings: { extra1: 'n' },
+      });
+    });
+    unsubscribe();
+  });
+
   it('passes repository errors on', () => {
     const failure = new Error('storage unavailable');
     const settingsRepository: SettingsRepository = {

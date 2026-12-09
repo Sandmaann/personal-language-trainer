@@ -16,6 +16,7 @@
             "de": "Wort"
           },
           "required": true,
+          "language": "target",
           "furigana": true
         },
         {
@@ -25,15 +26,27 @@
             "de": "Bedeutung"
           },
           "required": true,
+          "language": "source",
           "furigana": false
         },
         {
-          "id": "hint",
+          "id": "hint-recognition",
           "label": {
-            "en": "Hint",
-            "de": "Hinweis"
+            "en": "Hint JP→DE",
+            "de": "Hinweis JP→DE"
           },
           "required": false,
+          "language": "target",
+          "furigana": false
+        },
+        {
+          "id": "hint-production",
+          "label": {
+            "en": "Hint DE→JP",
+            "de": "Hinweis DE→JP"
+          },
+          "required": false,
+          "language": "target",
           "furigana": false
         },
         {
@@ -43,6 +56,7 @@
             "de": "Notizen"
           },
           "required": false,
+          "language": "source",
           "furigana": false
         },
         {
@@ -52,6 +66,7 @@
             "de": "Beispielsatz"
           },
           "required": false,
+          "language": "target",
           "furigana": true
         }
       ]
@@ -70,6 +85,7 @@
             "de": "Satz"
           },
           "required": true,
+          "language": "target",
           "furigana": true
         },
         {
@@ -79,6 +95,17 @@
             "de": "Übersetzung"
           },
           "required": true,
+          "language": "source",
+          "furigana": false
+        },
+        {
+          "id": "hint",
+          "label": {
+            "en": "Hint",
+            "de": "Hinweis"
+          },
+          "required": false,
+          "language": "target",
           "furigana": false
         },
         {
@@ -88,6 +115,7 @@
             "de": "Erklärung"
           },
           "required": false,
+          "language": "source",
           "furigana": false
         }
       ]
@@ -106,6 +134,7 @@
             "de": "Zeichen"
           },
           "required": true,
+          "language": "target",
           "furigana": false
         },
         {
@@ -115,6 +144,17 @@
             "de": "Bedeutung"
           },
           "required": true,
+          "language": "source",
+          "furigana": false
+        },
+        {
+          "id": "hint",
+          "label": {
+            "en": "Hint",
+            "de": "Hinweis"
+          },
+          "required": false,
+          "language": "target",
           "furigana": false
         },
         {
@@ -124,6 +164,7 @@
             "de": "On-Lesungen"
           },
           "required": false,
+          "language": "target",
           "furigana": false
         },
         {
@@ -133,6 +174,7 @@
             "de": "Kun-Lesungen"
           },
           "required": false,
+          "language": "target",
           "furigana": false
         },
         {
@@ -142,6 +184,7 @@
             "de": "Beispielwörter"
           },
           "required": false,
+          "language": "target",
           "furigana": true
         }
       ]
@@ -168,10 +211,14 @@
         },
         {
           "kind": "help",
+          "label": {
+            "en": "Hint",
+            "de": "Hinweis"
+          },
           "fields": [
             {
-              "field": "word",
-              "furigana": true
+              "field": "hint-recognition",
+              "furigana": false
             }
           ]
         },
@@ -186,6 +233,10 @@
         },
         {
           "kind": "extra",
+          "label": {
+            "en": "Notes & example",
+            "de": "Notizen & Beispiel"
+          },
           "fields": [
             {
               "field": "notes",
@@ -219,9 +270,13 @@
         },
         {
           "kind": "help",
+          "label": {
+            "en": "Hint",
+            "de": "Hinweis"
+          },
           "fields": [
             {
-              "field": "hint",
+              "field": "hint-production",
               "furigana": false
             }
           ]
@@ -237,6 +292,10 @@
         },
         {
           "kind": "extra",
+          "label": {
+            "en": "Notes & example",
+            "de": "Notizen & Beispiel"
+          },
           "fields": [
             {
               "field": "notes",
@@ -270,10 +329,14 @@
         },
         {
           "kind": "help",
+          "label": {
+            "en": "Hint",
+            "de": "Hinweis"
+          },
           "fields": [
             {
-              "field": "sentence",
-              "furigana": true
+              "field": "hint",
+              "furigana": false
             }
           ]
         },
@@ -288,6 +351,10 @@
         },
         {
           "kind": "extra",
+          "label": {
+            "en": "Explanation",
+            "de": "Erklärung"
+          },
           "fields": [
             {
               "field": "explanation",
@@ -316,6 +383,19 @@
           ]
         },
         {
+          "kind": "help",
+          "label": {
+            "en": "Hint",
+            "de": "Hinweis"
+          },
+          "fields": [
+            {
+              "field": "hint",
+              "furigana": false
+            }
+          ]
+        },
+        {
           "kind": "answer",
           "fields": [
             {
@@ -326,6 +406,10 @@
         },
         {
           "kind": "extra",
+          "label": {
+            "en": "Readings",
+            "de": "Lesungen"
+          },
           "fields": [
             {
               "field": "on-readings",
@@ -339,6 +423,10 @@
         },
         {
           "kind": "extra",
+          "label": {
+            "en": "Example words",
+            "de": "Beispielwörter"
+          },
           "fields": [
             {
               "field": "example-words",

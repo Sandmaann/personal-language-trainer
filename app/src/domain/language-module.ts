@@ -14,7 +14,9 @@ export const fieldDefinitionSchema = z.object({
   id: moduleIdSchema,
   label: moduleLabelSchema,
   required: z.boolean(),
-  /** The field may contain furigana notation (SPEC §7). */
+  /** Text in the module's language or in the learner's source language; drives the `lang` mark. */
+  language: z.enum(['target', 'source']),
+  /** The field may contain furigana notation (SPEC §7); only target-language fields. */
   furigana: z.boolean(),
 });
 export type FieldDefinition = z.infer<typeof fieldDefinitionSchema>;
@@ -30,6 +32,8 @@ export const STAGE_KINDS = ['question', 'help', 'answer', 'extra'] as const;
 
 export const stageSchema = z.object({
   kind: z.enum(STAGE_KINDS),
+  /** Button text for revealing the stage; required for extras, which have one button each. */
+  label: moduleLabelSchema.optional(),
   fields: z
     .array(
       z.object({
@@ -97,6 +101,16 @@ export const languageModuleSchema = z
         ['entryTypes', index, 'fields'],
         issue,
       );
+      type.fields.forEach((field, fieldIndex) => {
+        if (field.furigana && field.language !== 'target') {
+          issue(`Field "${field.id}" has furigana but is not in the target language`, [
+            'entryTypes',
+            index,
+            'fields',
+            fieldIndex,
+          ]);
+        }
+      });
     });
 
     module.cardTypes.forEach((cardType, cardIndex) => {
@@ -117,6 +131,9 @@ export const languageModuleSchema = z
         );
         if ((stage.kind === 'question' || stage.kind === 'answer') && !showsRequiredField) {
           issue(`The ${stage.kind} must show a required field`, [...path, 'stages', stageIndex]);
+        }
+        if (stage.kind === 'extra' && !stage.label) {
+          issue('An extra stage needs a label', [...path, 'stages', stageIndex, 'label']);
         }
         stage.fields.forEach((shown, fieldIndex) => {
           const fieldPath = [...path, 'stages', stageIndex, 'fields', fieldIndex];

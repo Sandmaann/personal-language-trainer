@@ -92,5 +92,18 @@
       "text": "The app is built with open-source libraries such as React, Dexie, i18next and zod.",
       "link": "Licences of the included libraries"
     }
+  },
+  "card": {
+    "help": "Help",
+    "helpNamed": "Help: {{label}}",
+    "furigana": "Furigana",
+    "flip": "Flip"
+  },
+  "keys": {
+    "space": "Space",
+    "enter": "Enter",
+    "escape": "Esc",
+    "backspace": "Backspace",
+    "tab": "Tab"
   }
 }
