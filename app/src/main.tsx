@@ -3,14 +3,17 @@ import './adapters/system/zod-config';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AppDatabase } from './adapters/dexie/database';
+import { createDexieCategoryRepository } from './adapters/dexie/category-repository';
 import { createDexieSettingsRepository } from './adapters/dexie/settings-repository';
 import { createSystemClock } from './adapters/system/clock';
 import { createCryptoIdGenerator } from './adapters/system/id-generator';
 import { createServiceWorkerUpdates } from './adapters/pwa/service-worker-updates';
 import { registerSW } from 'virtual:pwa-register';
+import { syncSystemCategories } from './application/categories/sync-system-categories';
 import type { SettingsDependencies } from './application/settings/dependencies';
 import { updateSettings } from './application/settings/update-settings';
 import { watchSettings } from './application/settings/watch-settings';
+import { languageModuleSchema } from './domain/language-module';
 import { DEFAULT_LANGUAGE_PAIR, LOCAL_USER_ID } from './domain/record';
 import { resolveUiLanguage } from './domain/ui-language';
 import { I18nextProvider } from 'react-i18next';
@@ -24,17 +27,36 @@ import { ThemeSync } from './ui/theme/ThemeSync';
 import './ui/styles/tokens.css';
 import './ui/styles/fonts.css';
 import './ui/styles/global.css';
+import japaneseModule from '../../modules/ja/module.json';
 
 // Composition root: the only place that knows the concrete adapters.
 const db = new AppDatabase();
+const clock = createSystemClock();
+
+// Language modules by target language (ADR 0007). An invalid module is a programming error.
+const LANGUAGE_MODULES: Readonly<Record<string, unknown>> = { ja: japaneseModule };
+const languageModule = languageModuleSchema.parse(LANGUAGE_MODULES[DEFAULT_LANGUAGE_PAIR.target]);
+
 const settingsDependencies: SettingsDependencies = {
   settingsRepository: createDexieSettingsRepository(db),
-  clock: createSystemClock(),
+  clock,
   idGenerator: createCryptoIdGenerator(),
   userId: LOCAL_USER_ID,
   languagePair: DEFAULT_LANGUAGE_PAIR,
 };
 const appUpdates = createServiceWorkerUpdates(registerSW);
+
+// Nothing renders categories yet, so the app starts without waiting for the sync.
+syncSystemCategories({
+  categoryRepository: createDexieCategoryRepository(db),
+  clock,
+  userId: LOCAL_USER_ID,
+  languagePair: DEFAULT_LANGUAGE_PAIR,
+  languageModule,
+}).catch((error: unknown) => {
+  console.error('Syncing system categories failed', error);
+});
+
 const services: AppServices = {
   watchSettings: (observer) => watchSettings(settingsDependencies, observer),
   updateSettings: (input) => updateSettings(settingsDependencies, input),
