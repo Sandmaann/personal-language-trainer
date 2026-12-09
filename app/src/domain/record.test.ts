@@ -20,9 +20,16 @@ const otherId = '5d1e2c3b-4a59-4f6e-8d7c-1b2a3c4d5e6f';
 const validRecords = {
   entry: [
     entrySchema,
-    { ...base, fields: {}, categoryIds: [], media: EMPTY_MEDIA, provenance: { kind: 'manual' } },
+    {
+      ...base,
+      entryType: 'word',
+      fields: {},
+      categoryIds: [],
+      media: EMPTY_MEDIA,
+      provenance: { kind: 'manual' },
+    },
   ],
-  card: [cardSchema, { ...base, entryId: otherId, exerciseVariant: '1' }],
+  card: [cardSchema, { ...base, entryId: otherId, cardType: 'word-forward', exerciseVariant: '1' }],
   reviewEvent: [
     reviewEventSchema,
     {
