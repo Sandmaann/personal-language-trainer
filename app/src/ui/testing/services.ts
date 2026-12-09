@@ -8,6 +8,7 @@ import { updateSettings } from '../../application/settings/update-settings';
 import { watchSettings } from '../../application/settings/watch-settings';
 import { plainRubyText } from '../../domain/language-extensions';
 import { DEFAULT_LANGUAGE_PAIR, LOCAL_USER_ID } from '../../domain/record';
+import { createTestLanguageModule } from '../../domain/testing/language-module';
 import type { AppServices } from '../services-context';
 
 /** The app's use cases wired to in-memory adapters, like main.tsx does with Dexie. */
@@ -29,5 +30,6 @@ export function createTestServices(
     applyAppUpdate: () => appUpdates.apply(),
     // The UI may not import modules; tests that need readings pass their own parser.
     parseRubyText: plainRubyText,
+    languageModule: createTestLanguageModule(),
   };
 }

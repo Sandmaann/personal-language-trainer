@@ -24,6 +24,13 @@ export const routes: RouteObject[] = [
                 return { Component: ComponentOverviewPage };
               },
             },
+            {
+              path: 'dev/card',
+              lazy: async () => {
+                const { CardPreviewPage } = await import('./dev/CardPreviewPage');
+                return { Component: CardPreviewPage };
+              },
+            },
           ]
         : []),
       // Unknown paths go to the start page instead of the router's untranslated error page.
