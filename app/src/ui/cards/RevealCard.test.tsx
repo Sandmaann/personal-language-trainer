@@ -16,6 +16,11 @@ const module = createTestLanguageModule();
 const wordType = at(module.entryTypes, 0);
 const wordForward = at(module.cardTypes, 0);
 const wordBackward = at(module.cardTypes, 1);
+/** Like the recognition cards of the Japanese module: no help stage, furigana on request. */
+const noHelp = {
+  ...wordForward,
+  stages: wordForward.stages.filter((stage) => stage.kind !== 'help'),
+};
 
 const word: Entry['fields'] = { term: 'ab[xy]', translation: 'one', note: 'a note' };
 
@@ -24,6 +29,7 @@ interface Options {
   fields?: Entry['fields'];
   keyBindings?: KeyBindings;
   onFlip?: (result: { helpStagesUsed: number }) => void;
+  onOutside?: () => void;
   language?: 'en' | 'de';
 }
 
@@ -32,12 +38,16 @@ function renderCard({
   fields = word,
   keyBindings = DEFAULT_KEY_BINDINGS,
   onFlip,
+  onOutside = () => undefined,
   language = 'en',
 }: Options = {}) {
   const result = render(
     <ServicesProvider services={{ ...createTestServices(), parseRubyText: parseBrackets }}>
       <I18nextProvider i18n={createI18n(language)}>
         <input aria-label="elsewhere" />
+        <button type="button" onClick={onOutside}>
+          outside
+        </button>
         <RevealCard
           cardType={cardType}
           entryType={wordType}
@@ -127,11 +137,53 @@ describe('RevealCard', () => {
 
   it('shows no extra button when the extra is empty', async () => {
     const user = userEvent.setup();
-    renderCard({ fields: { ...word, note: '' } });
+    const { card } = renderCard({ fields: { ...word, note: '' } });
 
     await user.click(screen.getByRole('button', { name: /Flip/ }));
 
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(within(card).queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('offers furigana as their own help when the visible text has readings', async () => {
+    const user = userEvent.setup();
+    const onFlip = vi.fn();
+    const { container } = renderCard({ cardType: noHelp, onFlip });
+
+    const furigana = screen.getByRole('button', { name: /Furigana/ });
+    expect(furigana).toHaveTextContent('F');
+    expect(furigana).toHaveAttribute('aria-keyshortcuts', 'F');
+    await user.click(furigana);
+
+    expect(reading(container)).not.toHaveAttribute('aria-hidden');
+    expect(screen.queryByRole('button', { name: /Furigana/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Flip/ }));
+    expect(onFlip).toHaveBeenCalledExactlyOnceWith({ helpStagesUsed: 1 });
+  });
+
+  it('shows furigana with their key', async () => {
+    const user = userEvent.setup();
+    const { container } = renderCard({ cardType: noHelp });
+
+    await user.keyboard('f');
+
+    expect(reading(container)).not.toHaveAttribute('aria-hidden');
+  });
+
+  it('offers no furigana when the text has no readings', () => {
+    renderCard({ cardType: noHelp, fields: { ...word, term: 'ab' } });
+
+    expect(screen.queryByRole('button', { name: /Furigana/ })).not.toBeInTheDocument();
+  });
+
+  it('shows all readings after flipping without counting them', async () => {
+    const user = userEvent.setup();
+    const onFlip = vi.fn();
+    const { container } = renderCard({ cardType: noHelp, onFlip });
+
+    await user.keyboard('{Enter}');
+
+    expect(reading(container)).not.toHaveAttribute('aria-hidden');
+    expect(onFlip).toHaveBeenCalledExactlyOnceWith({ helpStagesUsed: 0 });
   });
 
   it('marks target-language text and leaves source-language text unmarked', async () => {
@@ -234,28 +286,59 @@ describe('RevealCard keyboard', () => {
     expect(onFlip).not.toHaveBeenCalled();
   });
 
-  it('lets a focused button handle Enter itself, without acting twice', async () => {
+  it('takes the focus when shown', () => {
+    const { card } = renderCard();
+
+    expect(card).toHaveFocus();
+  });
+
+  it('flips with Enter even when a card button has the focus, without pressing it', async () => {
     const user = userEvent.setup();
-    const { container } = renderCard();
+    const onFlip = vi.fn();
+    const { container } = renderCard({ onFlip });
 
     screen.getByRole('button', { name: /Help/ }).focus();
     await user.keyboard('{Enter}');
 
-    // Enter clicked the focused help button instead of flipping the card.
+    expect(onFlip).toHaveBeenCalledExactlyOnceWith({ helpStagesUsed: 0 });
+    expect(container.querySelector('rt')).not.toHaveAttribute('aria-hidden');
+  });
+
+  it('reveals help with Space even when the flip button has the focus', async () => {
+    const user = userEvent.setup();
+    const onFlip = vi.fn();
+    const { container } = renderCard({ onFlip });
+
+    screen.getByRole('button', { name: /Flip/ }).focus();
+    await user.keyboard(' ');
+
+    expect(onFlip).not.toHaveBeenCalled();
     expect(reading(container)).not.toHaveAttribute('aria-hidden');
-    expect(screen.getByRole('button', { name: /Flip/ })).toBeInTheDocument();
+  });
+
+  it('leaves Enter to a focused button outside the card', async () => {
+    const user = userEvent.setup();
+    const onFlip = vi.fn();
+    const onOutside = vi.fn();
+    renderCard({ onFlip, onOutside });
+
+    screen.getByRole('button', { name: 'outside' }).focus();
+    await user.keyboard('{Enter}');
+
+    expect(onOutside).toHaveBeenCalledOnce();
+    expect(onFlip).not.toHaveBeenCalled();
   });
 
   it('uses changed key bindings', async () => {
     const user = userEvent.setup();
     const onFlip = vi.fn();
-    renderCard({ keyBindings: { ...DEFAULT_KEY_BINDINGS, flip: 'f' }, onFlip });
+    renderCard({ keyBindings: { ...DEFAULT_KEY_BINDINGS, flip: 'g' }, onFlip });
 
-    expect(screen.getByRole('button', { name: /Flip/ })).toHaveTextContent('F');
+    expect(screen.getByRole('button', { name: /Flip/ })).toHaveTextContent('G');
     await user.keyboard('{Enter}');
     expect(onFlip).not.toHaveBeenCalled();
 
-    await user.keyboard('f');
+    await user.keyboard('g');
     expect(onFlip).toHaveBeenCalledOnce();
   });
 

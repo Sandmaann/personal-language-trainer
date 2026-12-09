@@ -54,11 +54,11 @@ describe('updateSettings', () => {
   it('saves changed key bindings', async () => {
     const { settingsRepository, dependencies } = setup();
 
-    const result = await updateSettings(dependencies, { keyBindings: { flip: 'f' } });
+    const result = await updateSettings(dependencies, { keyBindings: { flip: 'g' } });
 
-    expect(result).toEqual({ uiLanguage: 'system', theme: 'system', keyBindings: { flip: 'f' } });
+    expect(result).toEqual({ uiLanguage: 'system', theme: 'system', keyBindings: { flip: 'g' } });
     expect(await settingsRepository.get(LOCAL_USER_ID)).toMatchObject({
-      keyBindings: { flip: 'f' },
+      keyBindings: { flip: 'g' },
     });
   });
 

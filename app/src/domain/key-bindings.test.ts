@@ -10,10 +10,11 @@ import {
 } from './key-bindings';
 
 describe('default key bindings', () => {
-  it('follow SPEC §12 and give extras letters', () => {
+  it('follow SPEC §12 and give furigana and extras letters', () => {
     expect(DEFAULT_KEY_BINDINGS).toEqual({
       nextStage: ' ',
       flip: 'Enter',
+      furigana: 'f',
       extra1: 'e',
       extra2: 'r',
       extra3: 't',
@@ -47,9 +48,9 @@ describe('keySchema', () => {
 
 describe('keyBindingOverridesSchema', () => {
   it('accepts a change that keeps every key unique', () => {
-    expect(keyBindingOverridesSchema.parse({ extra1: 'n', flip: 'f' })).toEqual({
+    expect(keyBindingOverridesSchema.parse({ extra1: 'n', flip: 'g' })).toEqual({
       extra1: 'n',
-      flip: 'f',
+      flip: 'g',
     });
   });
 

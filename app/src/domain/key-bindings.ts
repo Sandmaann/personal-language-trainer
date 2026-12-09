@@ -4,6 +4,7 @@ import { z } from 'zod';
 export const KEY_ACTIONS = [
   'nextStage',
   'flip',
+  'furigana',
   'extra1',
   'extra2',
   'extra3',
@@ -38,6 +39,7 @@ export type KeyBindings = Readonly<Record<KeyAction, string>>;
 export const DEFAULT_KEY_BINDINGS: KeyBindings = {
   nextStage: ' ',
   flip: 'Enter',
+  furigana: 'f',
   extra1: 'e',
   extra2: 'r',
   extra3: 't',

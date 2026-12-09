@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  canRevealFurigana,
   canRevealHelp,
   flip,
   helpStagesUsed,
@@ -8,6 +9,7 @@ import {
   nextExtraIndex,
   planReveal,
   revealExtra,
+  revealFurigana,
   revealHelp,
   revealNextExtra,
   visibleFields,
@@ -45,8 +47,8 @@ export function RevealCard({ cardType, entryType, fields, keyBindings, onFlip }:
   const label = useModuleLabel();
   const { parseRubyText } = useServices();
   const plan = useMemo(
-    () => planReveal(cardType, fields, hasRubyReading(parseRubyText)),
-    [cardType, fields, parseRubyText],
+    () => planReveal(cardType, entryType, fields, hasRubyReading(parseRubyText)),
+    [cardType, entryType, fields, parseRubyText],
   );
   const [state, setState] = useState<RevealState>(INITIAL_REVEAL_STATE);
   const cardRef = useRef<HTMLElement>(null);
@@ -68,6 +70,10 @@ export function RevealCard({ cardType, entryType, fields, keyBindings, onFlip }:
       doFlip();
       return true;
     }
+    if (action === 'furigana') {
+      setState(revealFurigana(plan, state));
+      return true;
+    }
     const extra = (EXTRA_ACTIONS as readonly KeyAction[]).indexOf(action);
     if (extra === -1) return false;
     setState(revealExtra(plan, state, extra));
@@ -75,16 +81,31 @@ export function RevealCard({ cardType, entryType, fields, keyBindings, onFlip }:
   };
 
   // An effect event sees the latest state without re-registering the listener on every change.
+  const isInsideCard = (target: EventTarget | null) =>
+    target instanceof Node && (cardRef.current?.contains(target) ?? false);
+
+  // Inside the card its keys win, also over a focused card button (buttons are for touch).
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    if (shouldIgnore(event)) return;
+    if (shouldIgnore(event, isInsideCard(event.target))) return;
     const action = actionForKey(keyBindings, event.key);
     if (action && runAction(action)) event.preventDefault();
   });
 
+  // A focused button activates on Space when the key is released; the card has handled it already.
+  const onKeyUp = useEffectEvent((event: KeyboardEvent) => {
+    if (isInsideCard(event.target) && actionForKey(keyBindings, event.key)) {
+      event.preventDefault();
+    }
+  });
+
   useEffect(() => {
+    // A new card takes the focus, so Enter flips it instead of pressing the button clicked last.
+    cardRef.current?.focus();
     document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('keyup', onKeyUp);
     return () => {
       document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('keyup', onKeyUp);
     };
   }, []);
 
@@ -132,6 +153,17 @@ export function RevealCard({ cardType, entryType, fields, keyBindings, onFlip }:
                 : t('card.help')}
               <KeyHint keyName={keyBindings.nextStage} />
             </Button>
+            {canRevealFurigana(plan, state) && (
+              <Button
+                onClick={() => {
+                  setState(revealFurigana(plan, state));
+                }}
+                aria-keyshortcuts={ariaKey(keyBindings.furigana)}
+              >
+                {t('card.furigana')}
+                <KeyHint keyName={keyBindings.furigana} />
+              </Button>
+            )}
             <Button
               variant="primary"
               onClick={doFlip}
@@ -183,8 +215,8 @@ function ExtraButtons({ plan, state, keyBindings, onReveal }: ExtraButtonsProps)
   });
 }
 
-/** Typing, shortcuts of the browser and a focused button handle their own keys. */
-function shouldIgnore(event: KeyboardEvent): boolean {
+/** Typing, browser shortcuts and a focused button outside the card keep their keys. */
+function shouldIgnore(event: KeyboardEvent, insideCard: boolean): boolean {
   if (event.defaultPrevented || event.repeat) return true;
   if (event.ctrlKey || event.altKey || event.metaKey) return true;
   const target = event.target;
@@ -192,5 +224,6 @@ function shouldIgnore(event: KeyboardEvent): boolean {
   if (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) {
     return true;
   }
-  return target.tagName === 'BUTTON' && (event.key === 'Enter' || event.key === ' ');
+  const activatesTarget = event.key === 'Enter' || event.key === ' ';
+  return !insideCard && activatesTarget && ['BUTTON', 'A'].includes(target.tagName);
 }

@@ -180,19 +180,6 @@
           ]
         },
         {
-          "kind": "help",
-          "label": {
-            "en": "Reading",
-            "de": "Lesung"
-          },
-          "fields": [
-            {
-              "field": "word",
-              "furigana": true
-            }
-          ]
-        },
-        {
           "kind": "answer",
           "fields": [
             {
@@ -294,19 +281,6 @@
             {
               "field": "sentence",
               "furigana": false
-            }
-          ]
-        },
-        {
-          "kind": "help",
-          "label": {
-            "en": "Reading",
-            "de": "Lesung"
-          },
-          "fields": [
-            {
-              "field": "sentence",
-              "furigana": true
             }
           ]
         },

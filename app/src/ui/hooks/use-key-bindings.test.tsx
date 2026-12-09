@@ -22,11 +22,11 @@ describe('useKeyBindings', () => {
 
   it('applies the saved changes and follows later changes', async () => {
     const services = createTestServices(createInMemorySettingsRepository());
-    await services.updateSettings({ keyBindings: { flip: 'f' } });
+    await services.updateSettings({ keyBindings: { flip: 'g' } });
 
     const { result } = renderHook(useKeyBindings, { wrapper: wrapperWith(services) });
     await waitFor(() => {
-      expect(result.current.flip).toBe('f');
+      expect(result.current.flip).toBe('g');
     });
 
     await services.updateSettings({ keyBindings: { extra1: 'n' } });

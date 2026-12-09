@@ -1,5 +1,5 @@
 import type { Entry } from './entry';
-import type { CardType, Stage } from './language-module';
+import type { CardType, EntryType, Stage } from './language-module';
 
 /** The stages of one card that show something for its entry, in reveal order. */
 export interface RevealPlan {
@@ -7,6 +7,8 @@ export interface RevealPlan {
   help: readonly Stage[];
   answer: Stage;
   extras: readonly Stage[];
+  /** Fields that may carry furigana and whose text has readings. */
+  readingFields: readonly string[];
 }
 
 export interface RevealState {
@@ -15,6 +17,8 @@ export interface RevealState {
   flipped: boolean;
   /** Indexes into `RevealPlan.extras`, in the order they were revealed. */
   extrasRevealed: readonly number[];
+  /** Furigana shown on request before flipping (SPEC §7); counts as one help stage. */
+  furiganaRevealed: boolean;
 }
 
 export interface VisibleField {
@@ -26,6 +30,7 @@ export const INITIAL_REVEAL_STATE: RevealState = {
   helpRevealed: 0,
   flipped: false,
   extrasRevealed: [],
+  furiganaRevealed: false,
 };
 
 /**
@@ -34,6 +39,7 @@ export const INITIAL_REVEAL_STATE: RevealState = {
  */
 export function planReveal(
   cardType: CardType,
+  entryType: EntryType,
   fields: Entry['fields'],
   hasReading: (text: string) => boolean,
 ): RevealPlan {
@@ -52,12 +58,15 @@ export function planReveal(
     }
   }
 
-  const flippedView = accumulate(visible, [answer]);
+  const readingFields = entryType.fields
+    .filter((field) => field.furigana && hasReading(fields[field.id]?.trim() ?? ''))
+    .map((field) => field.id);
+  const flippedView = withFurigana(accumulate(visible, [answer]), readingFields);
   const extras = cardType.stages.filter(
     (stage) => stage.kind === 'extra' && addsSomething(stage, flippedView, fields, hasReading),
   );
 
-  return { question, help, answer, extras };
+  return { question, help, answer, extras, readingFields };
 }
 
 export function canRevealHelp(plan: RevealPlan, state: RevealState): boolean {
@@ -66,6 +75,20 @@ export function canRevealHelp(plan: RevealPlan, state: RevealState): boolean {
 
 export function revealHelp(plan: RevealPlan, state: RevealState): RevealState {
   return canRevealHelp(plan, state) ? { ...state, helpRevealed: state.helpRevealed + 1 } : state;
+}
+
+/**
+ * True while a visible field has readings that are still hidden. After flipping or showing
+ * furigana, all readings are visible, so this is false then.
+ */
+export function canRevealFurigana(plan: RevealPlan, state: RevealState): boolean {
+  return visibleFields(plan, state).some(
+    (shown) => !shown.furigana && plan.readingFields.includes(shown.field),
+  );
+}
+
+export function revealFurigana(plan: RevealPlan, state: RevealState): RevealState {
+  return canRevealFurigana(plan, state) ? { ...state, furiganaRevealed: true } : state;
 }
 
 export function flip(state: RevealState): RevealState {
@@ -93,13 +116,13 @@ export function revealNextExtra(plan: RevealPlan, state: RevealState): RevealSta
 }
 
 export function helpStagesUsed(state: RevealState): number {
-  return state.helpRevealed;
+  return state.helpRevealed + (state.furiganaRevealed ? 1 : 0);
 }
 
 /**
  * Fields to show, each once, in the order they first appear. Furigana are on as soon as one
- * revealed stage shows them. Flipping shows all help stages too; only those revealed before
- * count as used.
+ * revealed stage shows them, after "show furigana" and after flipping. Flipping shows all help
+ * stages too; only those revealed before count as used.
  */
 export function visibleFields(plan: RevealPlan, state: RevealState): VisibleField[] {
   const stages = [
@@ -112,7 +135,16 @@ export function visibleFields(plan: RevealPlan, state: RevealState): VisibleFiel
       if (state.extrasRevealed.includes(index)) stages.push(stage);
     });
   }
-  return accumulate([], stages);
+  const visible = accumulate([], stages);
+  return state.flipped || state.furiganaRevealed
+    ? withFurigana(visible, plan.readingFields)
+    : visible;
+}
+
+function withFurigana(visible: VisibleField[], readingFields: readonly string[]): VisibleField[] {
+  return visible.map((shown) =>
+    readingFields.includes(shown.field) ? { ...shown, furigana: true } : shown,
+  );
 }
 
 function accumulate(visible: readonly VisibleField[], stages: readonly Stage[]): VisibleField[] {

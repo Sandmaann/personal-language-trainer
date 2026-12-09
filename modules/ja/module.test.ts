@@ -55,10 +55,9 @@ describe('Japanese language module', () => {
     expect(cardTypesForEntryType(module, 'kanji').map((type) => type.id)).toEqual(['kanji']);
   });
 
-  it('reveals vocabulary JP→DE as word → (furigana) → meaning → extras', () => {
+  it('reveals vocabulary JP→DE as word → meaning → extras (furigana on request)', () => {
     expect(stagesOf(cardType('vocabulary-recognition'))).toEqual([
       'question:word',
-      'help:word+',
       'answer:meaning',
       'extra:notes,example+',
     ]);
@@ -73,10 +72,9 @@ describe('Japanese language module', () => {
     ]);
   });
 
-  it('reveals sentences as sentence → (furigana) → translation → explanation', () => {
+  it('reveals sentences as sentence → translation → explanation (furigana on request)', () => {
     expect(stagesOf(cardType('sentence-recognition'))).toEqual([
       'question:sentence',
-      'help:sentence+',
       'answer:translation',
       'extra:explanation',
     ]);
@@ -142,11 +140,9 @@ describe('Japanese language module', () => {
         .map((stage) => `${type.id}:${stage.label?.en ?? ''}`),
     );
     expect(named).toEqual([
-      'vocabulary-recognition:Reading',
       'vocabulary-recognition:Notes & example',
       'vocabulary-production:Hint',
       'vocabulary-production:Notes & example',
-      'sentence-recognition:Reading',
       'sentence-recognition:Explanation',
       'kanji:Readings',
       'kanji:Example words',

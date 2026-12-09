@@ -96,6 +96,7 @@
   "card": {
     "help": "Help",
     "helpNamed": "Help: {{label}}",
+    "furigana": "Furigana",
     "flip": "Flip"
   },
   "keys": {
