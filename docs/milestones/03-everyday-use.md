@@ -72,7 +72,9 @@ Agreed in the plan:
 
 Found during the work:
 
-- (filled in during implementation)
+- #13: The form keeps entry type and categories after saving and only empties the fields, for entering several words in a row.
+- #13: Duplicate links show the main field of the existing entry with its readings. The check runs on every change; data is local, so there is no delay.
+- #13: `watchSettings` now passes every saved value through the settings schema, so new optional settings need no change there.
 
 ## To agree on in the plan
 
