@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { plainRubyText, rubyTextParser, type RubySegment } from './language-extensions';
+import {
+  hasRubyReading,
+  plainRubyText,
+  rubyTextParser,
+  type RubySegment,
+} from './language-extensions';
 
 describe('rubyTextParser', () => {
   it('uses the module parser when there is one', () => {
@@ -21,5 +26,24 @@ describe('plainRubyText', () => {
 
   it('returns the text as one segment', () => {
     expect(plainRubyText(' Wasser ')).toEqual([{ kind: 'text', text: ' Wasser ' }]);
+  });
+});
+
+describe('hasRubyReading', () => {
+  it('tells whether the parsed text has at least one reading', () => {
+    const parse = (text: string): RubySegment[] =>
+      text === 'with'
+        ? [
+            { kind: 'text', text: 'a' },
+            { kind: 'ruby', base: 'b', reading: 'r' },
+          ]
+        : [{ kind: 'text', text }];
+
+    expect(hasRubyReading(parse)('with')).toBe(true);
+    expect(hasRubyReading(parse)('without')).toBe(false);
+  });
+
+  it('finds no reading with the plain-text fallback', () => {
+    expect(hasRubyReading(plainRubyText)('anything')).toBe(false);
   });
 });

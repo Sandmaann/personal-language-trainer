@@ -22,3 +22,8 @@ export function plainRubyText(text: string): RubySegment[] {
 export function rubyTextParser(extensions: LanguageExtensions): (text: string) => RubySegment[] {
   return extensions.parseRubyText ?? plainRubyText;
 }
+
+/** Whether the text carries readings at all, e.g. to skip a furigana stage that would add nothing. */
+export function hasRubyReading(parse: (text: string) => RubySegment[]): (text: string) => boolean {
+  return (text) => parse(text).some((segment) => segment.kind === 'ruby');
+}
