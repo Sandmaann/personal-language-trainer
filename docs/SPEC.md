@@ -91,6 +91,7 @@ A personal language learning app that complements an existing course, tutoring o
 - Parser ported from [jlpt-prep](https://github.com/djlauk/jlpt-prep) (MIT, copyright notice kept) together with its tests.
 - Rendering only via React elements (`<ruby>`, `<rt>`), never via HTML strings. Invalid notation falls back to plain text, never crashes.
 - Furigana can be shown or hidden; this is the basis for reveal stages.
+- Furigana by level: a setting chooses always on, always off or by level; by level, each level of the language module is switched on or off (default on). An entry can override the rule. Hidden furigana are shown on tap; on a card this counts as a help stage.
 
 ## 8. Exercise variants
 
@@ -170,7 +171,7 @@ Shortcuts are visible in the UI; every action is also reachable by touch.
 
 - **Tests:** domain and use cases with Vitest (use cases against in-memory adapters); component tests for important building blocks; Playwright for end-to-end flows later. Acceptance criteria become automated tests where sensible.
 - **Coverage:** threshold enforced in CI for `domain` and `application` (≥ 90 %). No blanket quota for the UI.
-- **Mutation testing:** StrykerJS with the Vitest runner on `domain` and `application` from milestone 2. Run locally and incrementally in CI for changed files; mutation score target 70–80 %, reported first, enforced later. **(draft, confirm in M2)** ESLint rule against tests without assertions from milestone 1.
+- **Mutation testing:** StrykerJS with the Vitest runner on `domain` and `application` from milestone 2. Run locally and incrementally in CI for changed files; mutation score target 70–80 %, reported first, enforced later. ESLint rule against tests without assertions from milestone 1.
 - **CI (GitHub Actions):** typecheck, lint, tests and coverage on every push and pull request; secret scanning.
 - **Git:** feature branches, protected `main`, pull requests with green CI, squash merge by the maintainer only.
 - **Tooling for Claude Code (committed):** `.claude/settings.json` (allowed and denied commands, formatting hook), skills `/plan-story` and `/draft-pr`, read-only `reviewer` subagent. Git hooks (husky, lint-staged, commitlint) enforce formatting and the commit format for everyone.

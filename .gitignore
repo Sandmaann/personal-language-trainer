@@ -36,3 +36,7 @@ CLAUDE.local.md
 
 # Temporary files written by tooling tests
 .tmp/
+
+# Mutation testing (Stryker)
+reports/
+.stryker-tmp/

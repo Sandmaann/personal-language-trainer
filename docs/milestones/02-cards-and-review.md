@@ -66,14 +66,14 @@ The first learnable cards: Japanese card types from the language module, furigan
 
 Agreed in the plan:
 
-- (filled in during planning)
+- #7: Mutation score target high 80 %, low 70 %, reported only (no `break` threshold); enforcing it is a later issue. CI runs Stryker's incremental mode with the incremental file kept in the Actions cache. No TypeScript checker unless type-invalid mutants distort the results.
 
 Found during the work:
 
-- (filled in during implementation)
+- #7: First full run: mutation score 93 % (`domain` 92 %, `application` 100 %), about three minutes locally. Limiting the runner to `app/src` saved no time, so the `tooling/` tests stay in. Stryker pulls in `minimatch` with a moderate advisory (no fix yet); dev dependency only.
 
 ## To agree on in the plan
 
 - Shape of the language module JSON and how module code extensions are registered.
 - FSRS parameters (defaults vs. configurable) and desired retention.
-- Mutation score target and whether CI reports or enforces it.
+- ~~Mutation score target and whether CI reports or enforces it.~~ Decided in #7 (see Assumptions).
