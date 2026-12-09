@@ -144,7 +144,21 @@
       "strong": "You already have this entry:",
       "light": "Similar entries you already have:"
     },
-    "loadFailed": "Could not load your data. Please reload the page."
+    "loadFailed": "Could not load your data. Please reload the page.",
+    "edit": {
+      "open": "Edit",
+      "heading": "Edit entry",
+      "suspend": "Suspended",
+      "suspendHint": "A suspended entry does not come up for study. Your progress is kept.",
+      "delete": "Delete entry",
+      "confirmHeading": "Delete this entry?",
+      "confirmText": "The entry and its cards disappear. Your review history is kept.",
+      "confirmDelete": "Delete",
+      "cancel": "Cancel",
+      "saved": "Changes saved.",
+      "suspendedNote": "This entry is suspended and does not come up for study."
+    },
+    "deleted": "Entry deleted"
   },
   "learn": {
     "start": "Start learning",

@@ -296,6 +296,8 @@ function ExtraButtons({ plan, state, keyBindings, onReveal }: ExtraButtonsProps)
 function shouldIgnore(event: KeyboardEvent, insideCard: boolean): boolean {
   if (event.defaultPrevented || event.repeat) return true;
   if (event.ctrlKey || event.altKey || event.metaKey) return true;
+  // An open dialog (e.g. editing the entry) owns the keyboard; the card waits behind it.
+  if (document.querySelector('dialog[open]')) return true;
   const target = event.target;
   if (!(target instanceof HTMLElement)) return false;
   if (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) {

@@ -1,5 +1,7 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { createInMemoryCardRepository } from '../../adapters/in-memory/card-repository';
 import { createInMemoryCategoryRepository } from '../../adapters/in-memory/category-repository';
 import { createInMemoryEntryRepository } from '../../adapters/in-memory/entry-repository';
 import { EMPTY_MEDIA } from '../../domain/entry';
@@ -105,4 +107,98 @@ describe('EntryPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not load your data.');
   });
+
+  it('edits fields in a dialog and keeps the entry type and cards', async () => {
+    const { entryRepository, cardRepository, user } = await renderEditable();
+
+    await user.click(await screen.findByRole('button', { name: 'Edit' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Edit entry' });
+    expect(within(dialog).queryByRole('radio')).toBeNull();
+    const translation = within(dialog).getByRole('textbox', { name: 'Translation (required)' });
+    await user.clear(translation);
+    await user.type(translation, 'two');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Changes saved.');
+    expect(await screen.findByText('two')).toBeInTheDocument();
+    expect((await entryRepository.get(ENTRY_ID))?.fields.translation).toBe('two');
+    expect(await cardRepository.listByEntry(ENTRY_ID)).toHaveLength(1);
+  });
+
+  it('asks for a missing required field when saving', async () => {
+    const { user } = await renderEditable();
+    await user.click(await screen.findByRole('button', { name: 'Edit' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Edit entry' });
+
+    await user.clear(within(dialog).getByRole('textbox', { name: 'Translation (required)' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    expect(await within(dialog).findByText('Please fill in this field.')).toBeInTheDocument();
+  });
+
+  it('deletes only after confirmation', async () => {
+    const { entryRepository, user } = await renderEditable();
+    await user.click(await screen.findByRole('button', { name: 'Edit' }));
+
+    await user.click(await screen.findByRole('button', { name: 'Delete entry' }));
+    const confirm = screen.getByRole('dialog', { name: 'Delete this entry?' });
+    await user.click(within(confirm).getByRole('button', { name: 'Cancel' }));
+    expect((await entryRepository.get(ENTRY_ID))?.deletedAt).toBeUndefined();
+
+    await user.click(screen.getByRole('button', { name: 'Delete entry' }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Delete this entry?' })).getByRole('button', {
+        name: 'Delete',
+      }),
+    );
+
+    expect(await screen.findByRole('heading', { name: 'Entry deleted' })).toBeInTheDocument();
+    expect((await entryRepository.get(ENTRY_ID))?.deletedAt).toBeDefined();
+  });
+
+  it('suspends and resumes the entry', async () => {
+    const { entryRepository, user } = await renderEditable();
+    await user.click(await screen.findByRole('button', { name: 'Edit' }));
+
+    await user.click(await screen.findByRole('checkbox', { name: 'Suspended' }));
+
+    await waitFor(async () => {
+      expect((await entryRepository.get(ENTRY_ID))?.suspended).toBe(true);
+    });
+    expect(
+      await screen.findByText('This entry is suspended and does not come up for study.'),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('checkbox', { name: 'Suspended' }));
+    await waitFor(async () => {
+      expect((await entryRepository.get(ENTRY_ID))?.suspended).toBe(false);
+    });
+  });
 });
+
+async function renderEditable() {
+  const entryRepository = createInMemoryEntryRepository();
+  const cardRepository = createInMemoryCardRepository();
+  await entryRepository.save({
+    ...record,
+    id: ENTRY_ID,
+    entryType: 'word',
+    fields: { term: 'ab', translation: 'one' },
+    categoryIds: [],
+    media: EMPTY_MEDIA,
+    provenance: { kind: 'manual' },
+  });
+  await cardRepository.save({
+    ...record,
+    id: '00000000-0000-4000-8000-000000000501',
+    entryId: ENTRY_ID,
+    cardType: 'word-forward',
+    exerciseVariant: '1',
+  });
+  const user = userEvent.setup();
+  renderApp({
+    path: `/entries/${ENTRY_ID}`,
+    services: createTestServices({ entryRepository, cardRepository }),
+  });
+  return { entryRepository, cardRepository, user };
+}

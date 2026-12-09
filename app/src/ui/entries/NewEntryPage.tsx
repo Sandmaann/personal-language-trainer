@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { CategoryView } from '../../application/categories/list-categories';
-import type { EntryFieldError } from '../../domain/entry-fields';
 import { preselectsRecentCategories } from '../../domain/settings';
 import { useWatch } from '../hooks/use-watch';
 import { useServices } from '../services-context';
 import { useCategoryGroups } from './category-options';
 import { EntryForm, type DuplicateHint, type EntryFormValue } from './EntryForm';
+import { fieldErrors } from './field-errors';
 
 export function NewEntryPage() {
   const { t } = useTranslation();
@@ -132,11 +132,5 @@ export function NewEntryPage() {
         busy={busy}
       />
     </>
-  );
-}
-
-function fieldErrors(errors: readonly EntryFieldError[], missing: string): Record<string, string> {
-  return Object.fromEntries(
-    errors.flatMap((error) => (error.reason === 'missing-field' ? [[error.field, missing]] : [])),
   );
 }

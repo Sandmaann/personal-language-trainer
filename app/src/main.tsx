@@ -18,7 +18,10 @@ import { syncSystemCategories } from './application/categories/sync-system-categ
 import { createEntry } from './application/entries/create-entry';
 import type { EntryDependencies } from './application/entries/dependencies';
 import { findDuplicates } from './application/entries/find-duplicates';
+import { deleteEntry } from './application/entries/delete-entry';
 import { getEntry } from './application/entries/get-entry';
+import { setEntrySuspended } from './application/entries/set-entry-suspended';
+import { updateEntry } from './application/entries/update-entry';
 import { getRecentCategoryIds } from './application/entries/get-recent-category-ids';
 import type { ReviewDependencies } from './application/reviews/dependencies';
 import { rateCard } from './application/reviews/rate-card';
@@ -133,6 +136,9 @@ const services: AppServices = {
   getRecentCategoryIds: () => getRecentCategoryIds(entryDependencies),
   getEntry: (input) => getEntry(entryDependencies, input),
   listCategories: () => listCategories({ categoryRepository }),
+  updateEntry: (input) => updateEntry(entryDependencies, input),
+  deleteEntry: (input) => deleteEntry(entryDependencies, input),
+  setEntrySuspended: (input) => setEntrySuspended(entryDependencies, input),
   getSessionQueue: (input) => getSessionQueue(sessionDependencies, input),
   getStudyCard: (input) => getStudyCard(sessionDependencies, input),
   getSessionSummary: (input) => getSessionSummary(sessionDependencies, input),

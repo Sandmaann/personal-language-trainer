@@ -2,20 +2,11 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { I18nextProvider } from 'react-i18next';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { createI18n } from '../i18n/i18n';
 import { Dialog } from './Dialog';
 
-// jsdom has no modal dialogs; focus trap, Esc and backdrop are browser features, checked
-// manually on the component overview page.
-beforeAll(() => {
-  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-    this.setAttribute('open', '');
-  };
-  HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
-    this.removeAttribute('open');
-  };
-});
+// Modal dialogs come from the jsdom stand-in in tooling/vitest.setup.ts.
 
 function Example() {
   const [open, setOpen] = useState(false);
