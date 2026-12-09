@@ -55,6 +55,26 @@ describe('watchSettings', () => {
     unsubscribe();
   });
 
+  it('emits the preselection setting once it was changed', async () => {
+    const settingsRepository = createInMemorySettingsRepository();
+    await settingsRepository.save({ ...saved, preselectRecentCategories: false });
+    const values: SettingsValues[] = [];
+
+    const unsubscribe = watchSettings(
+      { settingsRepository, userId: LOCAL_USER_ID },
+      { next: (value) => values.push(value), error: () => undefined },
+    );
+
+    await vi.waitFor(() => {
+      expect(values.at(-1)).toEqual({
+        uiLanguage: 'en',
+        theme: 'light',
+        preselectRecentCategories: false,
+      });
+    });
+    unsubscribe();
+  });
+
   it('passes repository errors on', () => {
     const failure = new Error('storage unavailable');
     const settingsRepository: SettingsRepository = {

@@ -32,6 +32,11 @@
       "heading": "About this app",
       "privacy": "Privacy",
       "licenses": "Sources & licences"
+    },
+    "entries": {
+      "heading": "Entries",
+      "preselectRecentCategories": "Preselect recently used categories",
+      "preselectRecentCategoriesHint": "A new entry starts with the categories of the entry you added last."
     }
   },
   "dialog": {

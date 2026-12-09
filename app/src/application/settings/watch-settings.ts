@@ -1,4 +1,9 @@
-import { DEFAULT_SETTINGS_VALUES, type Settings, type SettingsValues } from '../../domain/settings';
+import {
+  DEFAULT_SETTINGS_VALUES,
+  settingsValuesSchema,
+  type Settings,
+  type SettingsValues,
+} from '../../domain/settings';
 import type { Observer, Unsubscribe } from '../ports/observer';
 import type { SettingsDependencies } from './dependencies';
 
@@ -18,7 +23,6 @@ export function watchSettings(
 }
 
 function toValues(settings: Settings | undefined): SettingsValues {
-  if (!settings) return DEFAULT_SETTINGS_VALUES;
-  const { uiLanguage, theme, keyBindings } = settings;
-  return keyBindings ? { uiLanguage, theme, keyBindings } : { uiLanguage, theme };
+  // Parsing keeps only the values; optional ones the learner never set stay absent.
+  return settings ? settingsValuesSchema.parse(settings) : DEFAULT_SETTINGS_VALUES;
 }

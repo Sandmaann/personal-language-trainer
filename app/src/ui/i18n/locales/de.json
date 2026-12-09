@@ -32,6 +32,11 @@
       "heading": "Über die App",
       "privacy": "Datenschutz",
       "licenses": "Quellen & Lizenzen"
+    },
+    "entries": {
+      "heading": "Einträge",
+      "preselectRecentCategories": "Zuletzt benutzte Kategorien vorauswählen",
+      "preselectRecentCategoriesHint": "Ein neuer Eintrag beginnt mit den Kategorien des zuletzt angelegten Eintrags."
     }
   },
   "dialog": {

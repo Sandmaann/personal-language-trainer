@@ -201,3 +201,26 @@ describe('SettingsPage when saving fails', () => {
     expect(document.documentElement).not.toHaveAttribute('data-theme');
   });
 });
+
+describe('SettingsPage entries', () => {
+  it('preselects recently used categories until switched off, and keeps the choice', async () => {
+    const settingsRepository = createInMemorySettingsRepository();
+    renderSettings(settingsRepository);
+
+    const checkbox = await screen.findByRole('checkbox', {
+      name: 'Preselect recently used categories',
+    });
+    await waitFor(() => {
+      expect(checkbox).toBeChecked();
+    });
+
+    act(() => {
+      checkbox.click();
+    });
+
+    await waitFor(() => {
+      expect(checkbox).not.toBeChecked();
+    });
+    expect((await settingsRepository.get('local'))?.preselectRecentCategories).toBe(false);
+  });
+});
