@@ -15,6 +15,7 @@ describe('getEntry', () => {
         entryType: 'word',
         fields: { term: 'aqua', translation: 'Wasser' },
         categoryIds: [testUuid(100)],
+        suspended: false,
       },
     });
   });
@@ -26,5 +27,18 @@ describe('getEntry', () => {
       ok: false,
       error: 'not-found',
     });
+  });
+
+  it('reports a deleted entry as not found and shows whether it is suspended', async () => {
+    const entryRepository = createInMemoryEntryRepository();
+    await entryRepository.save(testEntry(1, { deletedAt: '2026-12-11T08:00:00.000Z' }));
+    await entryRepository.save(testEntry(2, { suspended: true }));
+
+    expect(await getEntry({ entryRepository }, { entryId: testUuid(1) })).toEqual({
+      ok: false,
+      error: 'not-found',
+    });
+    const suspended = await getEntry({ entryRepository }, { entryId: testUuid(2) });
+    expect(suspended.ok && suspended.entry.suspended).toBe(true);
   });
 });

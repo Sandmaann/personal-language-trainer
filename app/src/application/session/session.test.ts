@@ -119,6 +119,15 @@ describe('getSessionQueue', () => {
     expect((await getSessionQueue(dependencies)).cardIds).toEqual([testUuid(11)]);
   });
 
+  it('leaves out cards of deleted and suspended entries', async () => {
+    const { dependencies } = await setup();
+    await dependencies.entryRepository.save(testEntry(2, { suspended: true }));
+    await dependencies.entryRepository.save(
+      testEntry(3, { deletedAt: '2026-12-10T08:00:00.000Z' }),
+    );
+    expect((await getSessionQueue(dependencies)).cardIds).toEqual([testUuid(11)]);
+  });
+
   it('leaves out cards whose entry is gone', async () => {
     const { dependencies } = await setup({ entries: [1, 3] });
     expect((await getSessionQueue(dependencies)).cardIds).toEqual([testUuid(11), testUuid(31)]);
@@ -191,6 +200,15 @@ describe('getStudyCard', () => {
         entryType: 'word',
         fields: { term: 'aqua', translation: 'Wasser' },
       },
+    });
+  });
+
+  it('reports a card of a suspended entry as not found', async () => {
+    const { dependencies } = await setup();
+    await dependencies.entryRepository.save(testEntry(1, { suspended: true }));
+    expect(await getStudyCard(dependencies, { cardId: testUuid(11) })).toEqual({
+      ok: false,
+      error: 'not-found',
     });
   });
 

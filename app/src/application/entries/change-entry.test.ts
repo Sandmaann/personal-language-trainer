@@ -1,0 +1,174 @@
+import { describe, expect, it } from 'vitest';
+import { createInMemoryCardRepository } from '../../adapters/in-memory/card-repository';
+import { createInMemoryCardStateRepository } from '../../adapters/in-memory/card-state-repository';
+import { createFixedClock } from '../../adapters/in-memory/clock';
+import { createInMemoryEntryRepository } from '../../adapters/in-memory/entry-repository';
+import { createSequentialIdGenerator } from '../../adapters/in-memory/id-generator';
+import { createInMemoryReviewLog } from '../../adapters/in-memory/review-log';
+import { plainRubyText } from '../../domain/language-extensions';
+import { DEFAULT_LANGUAGE_PAIR, LOCAL_USER_ID } from '../../domain/record';
+import { createScheduler } from '../../domain/scheduling';
+import { createTestLanguageModule } from '../../domain/testing/language-module';
+import { rateCard } from '../reviews/rate-card';
+import { testUuid } from '../testing/entries';
+import { createEntry } from './create-entry';
+import { deleteEntry } from './delete-entry';
+import type { EntryDependencies } from './dependencies';
+import { setEntrySuspended } from './set-entry-suspended';
+import { updateEntry } from './update-entry';
+
+async function setup() {
+  const clock = createFixedClock('2026-12-10T08:00:00.000Z');
+  const dependencies: EntryDependencies = {
+    entryRepository: createInMemoryEntryRepository(),
+    cardRepository: createInMemoryCardRepository(),
+    clock,
+    idGenerator: createSequentialIdGenerator(),
+    userId: LOCAL_USER_ID,
+    languagePair: DEFAULT_LANGUAGE_PAIR,
+    languageModule: createTestLanguageModule(),
+    parseRubyText: plainRubyText,
+  };
+  const created = await createEntry(dependencies, {
+    entryType: 'word',
+    fields: { term: 'aqua', translation: 'Wasser' },
+    categoryIds: [],
+  });
+  if (!created.ok) throw new Error('setup failed');
+  return { dependencies, clock, entryId: created.entryId, cardIds: created.cardIds };
+}
+
+describe('updateEntry', () => {
+  it('changes fields and categories and keeps cards, card state and the log', async () => {
+    const { dependencies, clock, entryId, cardIds } = await setup();
+    const reviews = {
+      cardRepository: dependencies.cardRepository,
+      cardStateRepository: createInMemoryCardStateRepository(),
+      reviewLog: createInMemoryReviewLog(),
+      clock,
+      idGenerator: dependencies.idGenerator,
+      scheduler: createScheduler(),
+    };
+    const [cardId = ''] = cardIds;
+    await rateCard(reviews, { cardId, answer: 'good', helpStagesUsed: 0, answerDurationMs: 1 });
+    const stateBefore = await reviews.cardStateRepository.get(cardId);
+    clock.set('2026-12-10T09:00:00.000Z');
+
+    const result = await updateEntry(dependencies, {
+      entryId,
+      fields: { term: 'aquae', translation: 'Wasser', note: 'Genitiv' },
+      categoryIds: [testUuid(100)],
+    });
+
+    expect(result).toEqual({ ok: true });
+    expect(await dependencies.entryRepository.get(entryId)).toMatchObject({
+      fields: { term: 'aquae', translation: 'Wasser', note: 'Genitiv' },
+      categoryIds: [testUuid(100)],
+      createdAt: '2026-12-10T08:00:00.000Z',
+      updatedAt: '2026-12-10T09:00:00.000Z',
+    });
+    expect((await dependencies.cardRepository.listByEntry(entryId)).map((c) => c.id)).toEqual(
+      cardIds,
+    );
+    expect(await reviews.cardStateRepository.get(cardId)).toEqual(stateBefore);
+    expect(await reviews.reviewLog.listByCard(cardId)).toHaveLength(1);
+  });
+
+  it('returns field errors and changes nothing', async () => {
+    const { dependencies, entryId } = await setup();
+    const result = await updateEntry(dependencies, {
+      entryId,
+      fields: { term: 'aqua' },
+      categoryIds: [],
+    });
+    expect(result).toEqual({
+      ok: false,
+      error: 'invalid-fields',
+      errors: [{ field: 'translation', reason: 'missing-field' }],
+    });
+    expect((await dependencies.entryRepository.get(entryId))?.fields.translation).toBe('Wasser');
+  });
+
+  it('reports an unknown or deleted entry as not found', async () => {
+    const { dependencies, entryId } = await setup();
+    const input = { fields: { term: 'x', translation: 'y' }, categoryIds: [] };
+    expect(await updateEntry(dependencies, { ...input, entryId: testUuid(99) })).toEqual({
+      ok: false,
+      error: 'not-found',
+    });
+    await deleteEntry(dependencies, { entryId });
+    expect(await updateEntry(dependencies, { ...input, entryId })).toEqual({
+      ok: false,
+      error: 'not-found',
+    });
+  });
+
+  it('rejects a field longer than the limit', async () => {
+    const { dependencies, entryId } = await setup();
+    await expect(
+      updateEntry(dependencies, {
+        entryId,
+        fields: { term: 'a'.repeat(2001), translation: 'y' },
+        categoryIds: [],
+      }),
+    ).rejects.toThrow();
+  });
+});
+
+describe('deleteEntry', () => {
+  it('marks the entry as deleted and keeps it and its cards', async () => {
+    const { dependencies, clock, entryId, cardIds } = await setup();
+    clock.set('2026-12-10T09:00:00.000Z');
+
+    expect(await deleteEntry(dependencies, { entryId })).toEqual({ ok: true });
+
+    expect(await dependencies.entryRepository.get(entryId)).toMatchObject({
+      deletedAt: '2026-12-10T09:00:00.000Z',
+      updatedAt: '2026-12-10T09:00:00.000Z',
+    });
+    expect(await dependencies.cardRepository.listByEntry(entryId)).toHaveLength(cardIds.length);
+  });
+
+  it('reports an unknown or already deleted entry as not found', async () => {
+    const { dependencies, entryId } = await setup();
+    expect(await deleteEntry(dependencies, { entryId: testUuid(99) })).toEqual({
+      ok: false,
+      error: 'not-found',
+    });
+    await deleteEntry(dependencies, { entryId });
+    expect(await deleteEntry(dependencies, { entryId })).toEqual({
+      ok: false,
+      error: 'not-found',
+    });
+  });
+});
+
+describe('setEntrySuspended', () => {
+  it('suspends and resumes an entry', async () => {
+    const { dependencies, clock, entryId } = await setup();
+    clock.set('2026-12-10T09:00:00.000Z');
+
+    expect(await setEntrySuspended(dependencies, { entryId, suspended: true })).toEqual({
+      ok: true,
+    });
+    expect(await dependencies.entryRepository.get(entryId)).toMatchObject({
+      suspended: true,
+      updatedAt: '2026-12-10T09:00:00.000Z',
+    });
+
+    await setEntrySuspended(dependencies, { entryId, suspended: false });
+    expect((await dependencies.entryRepository.get(entryId))?.suspended).toBe(false);
+  });
+
+  it('reports an unknown or deleted entry as not found', async () => {
+    const { dependencies, entryId } = await setup();
+    expect(
+      await setEntrySuspended(dependencies, { entryId: testUuid(99), suspended: true }),
+    ).toEqual({ ok: false, error: 'not-found' });
+    await deleteEntry(dependencies, { entryId });
+    expect(await setEntrySuspended(dependencies, { entryId, suspended: true })).toEqual({
+      ok: false,
+      error: 'not-found',
+    });
+  });
+});

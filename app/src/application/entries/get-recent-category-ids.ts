@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isDeletedEntry } from '../../domain/entry';
 import { uuidSchema } from '../../domain/record';
 import type { EntryDependencies } from './dependencies';
 
@@ -9,7 +10,9 @@ export type GetRecentCategoryIdsOutput = z.infer<typeof getRecentCategoryIdsOutp
 export async function getRecentCategoryIds(
   dependencies: Pick<EntryDependencies, 'entryRepository'>,
 ): Promise<GetRecentCategoryIdsOutput> {
-  const entries = await dependencies.entryRepository.list();
+  const entries = (await dependencies.entryRepository.list()).filter(
+    (entry) => !isDeletedEntry(entry),
+  );
   const latest = entries.reduce<(typeof entries)[number] | undefined>(
     (newest, entry) => (!newest || entry.createdAt > newest.createdAt ? entry : newest),
     undefined,

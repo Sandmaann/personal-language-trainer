@@ -28,4 +28,21 @@ describe('getRecentCategoryIds', () => {
       categoryIds: [testUuid(102), testUuid(103)],
     });
   });
+
+  it('ignores deleted entries', async () => {
+    const entryRepository = createInMemoryEntryRepository();
+    await entryRepository.save(
+      testEntry(1, { createdAt: '2026-12-10T08:00:00.000Z', categoryIds: [testUuid(101)] }),
+    );
+    await entryRepository.save(
+      testEntry(2, {
+        createdAt: '2026-12-11T08:00:00.000Z',
+        categoryIds: [testUuid(102)],
+        deletedAt: '2026-12-11T09:00:00.000Z',
+      }),
+    );
+    expect(await getRecentCategoryIds({ entryRepository })).toEqual({
+      categoryIds: [testUuid(101)],
+    });
+  });
 });
