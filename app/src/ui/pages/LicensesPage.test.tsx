@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { FONT_CREDITS, SOURCE_CODE_URL } from '../licenses/credits';
+import { CODE_CREDITS, FONT_CREDITS, SOURCE_CODE_URL } from '../licenses/credits';
 import { renderApp } from '../testing/render';
 
 describe('LicensesPage', () => {
@@ -38,6 +38,18 @@ describe('LicensesPage', () => {
     const licenceLinks = within(fonts).getAllByRole('link', { name: 'SIL Open Font License 1.1' });
     expect(licenceLinks.map((link) => link.getAttribute('href'))).toEqual(
       FONT_CREDITS.map((font) => `/${font.licenseFile}`),
+    );
+  });
+
+  it('credits ported code with its licence', async () => {
+    renderApp({ path: '/settings/licenses' });
+
+    const code = await screen.findByRole('region', { name: 'Ported code' });
+    expect(code).toHaveTextContent('jlpt-prep (furigana parser)');
+    expect(code).toHaveTextContent('Copyright (c) 2026 Daniel J. Lauk');
+    expect(within(code).getByRole('link', { name: 'MIT License' })).toHaveAttribute(
+      'href',
+      `/${CODE_CREDITS[0]?.licenseFile ?? ''}`,
     );
   });
 

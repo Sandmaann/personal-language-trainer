@@ -33,14 +33,14 @@ app/src/domain/         business rules, plain TypeScript
 app/src/application/    use cases and ports (repository interfaces)
 app/src/adapters/       port implementations (Dexie, in-memory, …)
 app/src/ui/             React components and hooks
-modules/<lang>/         language modules (JSON configuration, ADR 0007)
+modules/<lang>/         language modules (JSON configuration, ADR 0007; optional code extensions, ADR 0008)
 testdata/               freely licensed test data with source and licence
 tooling/                test setup, tests for the tooling, own Vite plugins (tooling/vite/)
 ```
 
 TypeScript configs:
 
-- `tsconfig.domain.json` for `app/src/domain`: ECMAScript only, without DOM lib or ambient `@types`. Browser and Node APIs (`document`, `localStorage`, `crypto`, …) do not type-check there; side effects such as IDs and time come in through ports. A canary file in `tooling/fixtures/domain-globals/` keeps the project non-empty and shows that `Date` and `Intl` stay available.
+- `tsconfig.domain.json` for `app/src/domain` and `modules/`: ECMAScript only, without DOM lib or ambient `@types`. Browser and Node APIs (`document`, `localStorage`, `crypto`, …) do not type-check there; side effects such as IDs and time come in through ports. A canary file in `tooling/fixtures/domain-globals/` keeps the project non-empty and shows that `Date` and `Intl` stay available.
 - `tsconfig.app.json` for the rest of `app/src` (browser).
 - `tsconfig.node.json` for config files and `tooling/` tests (Node).
 
@@ -54,9 +54,10 @@ Dependencies point inward only. `eslint-plugin-boundaries` enforces this in `esl
 | `application` | `application`, `domain`             |
 | `adapters`    | `adapters`, `application`, `domain` |
 | `ui`          | `ui`, `application`, `domain`       |
+| `modules`     | `modules`, `domain`                 |
 | `main.tsx`    | all layers and `modules`            |
 
-Also: no React or React-bound packages (`react*`) in `domain` and `application`, and `dexie` only in `adapters`. Imports that resolve to no layer are rejected too, and so are imports from new files directly under `app/src/` other than `main.tsx`. `modules/` is its own element type: only `main.tsx` may import a module.
+Also: no React or React-bound packages (`react*`) in `domain`, `application` and `modules`, and `dexie` only in `adapters`. Imports that resolve to no layer are rejected too, and so are imports from new files directly under `app/src/` other than `main.tsx`. `modules/` is its own element type: only `main.tsx` may import a module, and module code follows the domain rules.
 
 Exception for tests: test files in `application` and `ui` may import `app/src/adapters/in-memory/**`, so use cases and hooks can be tested against in-memory adapters. Production code may not. `tooling/domain-environment.test.ts` checks the domain type environment. `tooling/eslint-rules.test.ts` covers the rule with fixture files in `tooling/fixtures/`. When you change the rule, update the tests.
 
@@ -70,6 +71,8 @@ Decisions: [ADR 0007](adr/0007-language-modules-as-validated-json.md).
 - Labels are `{ en, de }`; `en` is required as the fallback. `modules/ja/module.test.ts` checks the Japanese module, including German labels for everything.
 - System categories have fixed UUIDs. `syncSystemCategories` creates missing ones at every start and leaves existing ones unchanged.
 - `createEntry` validates fields against the entry type (`validateEntryFields`) and saves the entry with one card per card type (`createCardsForEntry`).
+- Code extensions (ADR 0008): `modules/<lang>/index.ts` exports `{ config, extensions }`; `extensions` implements `LanguageExtensions` from `domain/language-extensions.ts`. Every member is optional with a neutral fallback (`rubyTextParser` falls back to plain text), so a module without special rules is JSON only. `main.tsx` passes extensions to the UI through `AppServices` (e.g. `parseRubyText`).
+- Furigana: `modules/ja/furigana.ts` (ported from jlpt-prep, MIT, notice in the header) turns `漢字[かんじ]` into ruby segments; malformed notation stays text. Its tests are the ported ones.
 - Domain and use-case tests use the invented module from `domain/testing/language-module.ts`, not `ja`. `tooling/language-neutral-core.test.ts` fails on kana or kanji in non-test code of `domain` and `application`.
 
 ### Local data
@@ -104,7 +107,8 @@ Decisions: [ADR 0004](adr/0004-design-tokens-and-bundled-fonts.md).
 - Themes: light in `:root`, dark in `:root[data-theme='dark']` and again in the `prefers-color-scheme` block (keep both identical). `ThemeSync` sets `data-theme` from the `theme` setting and removes it for `system`.
 - `ui/styles/fonts.css` is the only place that imports and names fonts (`--font-ui`, `--font-ja`, `--font-display`). To swap a font, change its import and variable, and replace its licence file in `app/public/licenses/` (the test compares it with the package).
 - `ui/styles/global.css`: base styles, `:lang(ja)` uses `--font-ja`, one `:focus-visible` ring.
-- Base components in `ui/components/`: `Button`, `TextField`, `Dialog`, `List`/`ListItem`, `RadioGroup`. They render and emit events only.
+- Base components in `ui/components/`: `Button`, `TextField`, `Dialog`, `List`/`ListItem`, `RadioGroup`, `FuriganaText`. They render and emit events only.
+- `FuriganaText` (`text`, `showFurigana`) renders ruby from the parser in `AppServices`. Hidden readings stay in the layout (`visibility: hidden`, `aria-hidden`). Test services use the plain-text fallback; component tests pass their own parser, because the UI may not import modules.
 - `/dev/components` shows all of them; the route exists only in the dev server. Use it to check focus, keyboard, both themes and the phone layout. Its demo texts are exempt from the UI text rule.
 - Vitest does not load CSS. The token and font checks read the files as text (`tooling/design-tokens.test.ts`, `tooling/fonts.test.ts`). jsdom has no `showModal()`; the dialog test stubs it.
 - CSS Module classes are typed `string | undefined`; join them (`[a, b].join(' ')`) or use `?? ''` where a prop needs a string.
@@ -128,7 +132,7 @@ Decisions: [ADR 0006](adr/0006-content-security-policy-and-licence-notices.md).
 - The Content Security Policy lives in `csp.config.ts` and is added as a `<meta>` tag to production builds only. Everything must come from the app's own origin: no inline scripts or styles, no `eval`, no `data:` URLs. Check changes with `npm run build && npm run preview` and the browser console; the dev server runs without the policy.
 - `tooling/privacy.test.ts` fails on URLs to other hosts in app code, styles and `index.html` (only the source code link in `ui/licenses/credits.ts` is allowed), on runtime dependencies missing from its approved list, and on known tracking packages in the lockfile. Before approving a new dependency, check that it makes no requests.
 - The build writes `licenses/third-party.txt` (licences of the bundled npm packages) and `licenses/AGPL-3.0.txt`. Code the plugin cannot see in the bundle (Workbox modules in the service worker, the `virtual:pwa-register` client) is listed in `EXTRA_LICENSED_PACKAGES` in `vite.config.ts`. The modulepreload polyfill is off, so no Vite runtime code ships.
-- Fonts are credited in `ui/licenses/credits.ts`; `tooling/licenses.test.ts` keeps the list in step with the OFL files in `app/public/licenses/`. Bundled data (from M4) gets its attribution there too.
+- Fonts and ported code are credited in `ui/licenses/credits.ts` (`FONT_CREDITS`, `CODE_CREDITS`); `tooling/licenses.test.ts` keeps both lists in step with the licence files in `app/public/licenses/`. Ported files keep the original copyright notice in their header. Bundled data (from M4) gets its attribution there too.
 
 ## Testing
 

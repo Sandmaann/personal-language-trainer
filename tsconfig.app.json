@@ -19,6 +19,6 @@
     "skipLibCheck": true,
     "resolveJsonModule": true
   },
-  "include": ["app/src", "modules", "tooling/vitest.setup.ts"],
+  "include": ["app/src", "tooling/vitest.setup.ts"],
   "exclude": ["app/src/domain"]
 }

@@ -58,7 +58,7 @@ npm run preview        # serve the production build locally
 ## Architecture rules
 
 - **Layers, dependencies point inward only:** `ui → application → domain`. Adapters implement ports defined in `application`.
-- **Domain** is plain TypeScript: no React, no Dexie, no browser APIs. All business rules live here (cards, scheduling, learning rhythm, furigana, validation).
+- **Domain** is plain TypeScript: no React, no Dexie, no browser APIs. All business rules live here (cards, scheduling, learning rhythm, validation); language-specific rules such as the furigana parser live in `modules/<lang>/` (ADR 0008).
 - **Use cases** are the app's API: serialisable input and output defined with zod, no React types and no functions inside. They receive their dependencies as arguments.
 - **Dependency injection by hand:** wire adapters into use cases in one place (`main.tsx`, composition root) and pass them to React via context. No DI container.
 - **Data access:** one small repository interface per aggregate (entries, cards, review log, categories, settings), with only the methods actually needed. Two implementations: Dexie and in-memory (tests). No generic repository, no mapping layers without need.

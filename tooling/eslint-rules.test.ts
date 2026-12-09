@@ -109,6 +109,15 @@ describe('layer boundaries', () => {
     ],
     ['ui', 'a language module', 'app/src/ui/probe.ts', '../../../modules/xx/module.json'],
     [
+      'a language module',
+      'application',
+      'modules/xx/probe.ts',
+      '../../app/src/application/use-case',
+    ],
+    ['a language module', 'ui', 'modules/xx/probe.ts', '../../app/src/ui/view'],
+    ['a language module', 'adapters', 'modules/xx/probe.ts', '../../app/src/adapters/repository'],
+    ['a language module', 'react', 'modules/xx/probe.ts', 'react'],
+    [
       'application',
       'in-memory adapters',
       'app/src/application/probe.ts',
@@ -174,6 +183,9 @@ describe('layer boundaries', () => {
     ['main.tsx', 'adapters', 'app/src/main.tsx', './adapters/repository'],
     ['main.tsx', 'ui', 'app/src/main.tsx', './ui/view'],
     ['main.tsx', 'a language module', 'app/src/main.tsx', '../../modules/xx/module.json'],
+    ['a language module', 'domain', 'modules/xx/probe.ts', '../../app/src/domain/model'],
+    ['a language module', 'its own files', 'modules/xx/probe.ts', './module.json'],
+    ['a module test', 'domain', 'modules/xx/probe.test.ts', '../../app/src/domain/model'],
   ])('allows %s importing %s', async (_from, _to, filePath, source) => {
     expect(await lint(filePath, `import '${source}';\n`)).toEqual([]);
   });

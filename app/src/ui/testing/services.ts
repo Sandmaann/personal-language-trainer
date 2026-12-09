@@ -6,6 +6,7 @@ import type { AppUpdates } from '../../application/ports/app-updates';
 import type { SettingsRepository } from '../../application/ports/settings-repository';
 import { updateSettings } from '../../application/settings/update-settings';
 import { watchSettings } from '../../application/settings/watch-settings';
+import { plainRubyText } from '../../domain/language-extensions';
 import { DEFAULT_LANGUAGE_PAIR, LOCAL_USER_ID } from '../../domain/record';
 import type { AppServices } from '../services-context';
 
@@ -26,5 +27,7 @@ export function createTestServices(
     updateSettings: (input) => updateSettings(dependencies, input),
     watchAppUpdate: (observer) => appUpdates.watch(observer),
     applyAppUpdate: () => appUpdates.apply(),
+    // The UI may not import modules; tests that need readings pass their own parser.
+    parseRubyText: plainRubyText,
   };
 }

@@ -72,16 +72,19 @@ Agreed in the plan:
 - #8: Fields: vocabulary word*, meaning*, hint, notes, example; sentence sentence*, translation*, explanation; kanji character*, meaning*, on readings, kun readings, example words (* required).
 - #8: System categories: levels N5–N1 and 12 parts of speech; stored with English names, synced at app start (missing ones created, existing ones unchanged).
 - #8: Entry and cards are saved one after another, without a shared transaction. Empty help stages are skipped in #10. Module code extensions are decided in #9.
+- #9: The furigana parser (ported from jlpt-prep, MIT) lives in `modules/ja/` as the first module code extension (ADR 0008; extensions are optional with a neutral fallback, so a module without special rules is JSON only); the core only knows neutral ruby segments. The UI gets the parser through `AppServices`.
+- #9: Hidden furigana keep their space (`<rt>` invisible and `aria-hidden`), so the text does not jump when a help stage reveals them. Only `parseFurigana` and `isKanji` are ported; `stripFurigana` and `furiganaReading` follow with #13.
 
 Found during the work:
 
 - #7: First full run: mutation score 93 % (`domain` 92 %, `application` 100 %), about three minutes locally. Limiting the runner to `app/src` saved no time, so the `tooling/` tests stay in. Stryker pulls in `minimatch` with a moderate advisory (no fix yet); dev dependency only.
 - #8: `modules/` is part of `tsconfig.app.json` (with `resolveJsonModule`), so the module test type-checks against the domain schema. Linting forbids non-null assertions; tests use the `at()` helper in `domain/testing/`.
 - #8: The module schema also requires the question and answer stage to show a required field, so no card can have an empty front or back. `main.tsx` checks that the module's language matches the target language.
+- #9: `modules/` moved from `tsconfig.app.json` to `tsconfig.domain.json`; the layer rule now also covers module code (imports only `modules` and `domain`, no React or Dexie). `/dev/components` shows `FuriganaText` with a show/hide toggle.
 - #8 (open for later): system category UUIDs are shared across language pairs, so a second source language (e.g. en→ja) needs its own handling in `syncSystemCategories`. `createEntry` does not yet check that category IDs exist, and fields have no size limit; both are needed once imports or AI write entries.
 
 ## To agree on in the plan
 
-- ~~Shape of the language module JSON~~ decided in #8 (ADR 0007); how module code extensions are registered is decided in #9.
+- ~~Shape of the language module JSON~~ decided in #8 (ADR 0007); ~~how module code extensions are registered~~ decided in #9 (ADR 0008).
 - FSRS parameters (defaults vs. configurable) and desired retention.
 - ~~Mutation score target and whether CI reports or enforces it.~~ Decided in #7 (see Assumptions).
