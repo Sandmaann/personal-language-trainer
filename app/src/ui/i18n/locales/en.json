@@ -117,5 +117,26 @@
     "escape": "Esc",
     "backspace": "Backspace",
     "tab": "Tab"
+  },
+  "entries": {
+    "add": "Add entry",
+    "newHeading": "New entry",
+    "type": "Type",
+    "required": "{{label}} (required)",
+    "furiganaHint": "Readings in brackets after the kanji, e.g. 食[た]べる",
+    "preview": "Preview",
+    "categories": "Categories",
+    "missing": "Please fill in this field.",
+    "save": "Save",
+    "saveAnyway": "Save anyway",
+    "saved": "Saved.",
+    "showSaved": "Show entry",
+    "saveFailed": "Could not save the entry. Please try again.",
+    "notFound": "Entry not found",
+    "entry": "Entry",
+    "duplicate": {
+      "strong": "You already have this entry:",
+      "light": "Similar entries you already have:"
+    }
   }
 }

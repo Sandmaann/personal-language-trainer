@@ -1,0 +1,81 @@
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link, useParams } from 'react-router';
+import type { CategoryView } from '../../application/categories/list-categories';
+import type { GetEntryOutput } from '../../application/entries/get-entry';
+import { FuriganaText } from '../components/FuriganaText';
+import { useModuleLabel } from '../module-label';
+import { useServices } from '../services-context';
+import { useCategoryGroups } from './category-options';
+import styles from './EntryPage.module.css';
+
+/** Read view of one entry; the target of duplicate links. Editing follows in #14. */
+export function EntryPage() {
+  const { t } = useTranslation();
+  const label = useModuleLabel();
+  const { entryId = '' } = useParams();
+  const services = useServices();
+  const { languageModule } = services;
+  const [result, setResult] = useState<GetEntryOutput | undefined>(undefined);
+  const [categories, setCategories] = useState<CategoryView[]>([]);
+  const groups = useCategoryGroups(categories, languageModule);
+
+  useEffect(() => {
+    let active = true;
+    void Promise.all([services.getEntry({ entryId }), services.listCategories()]).then(
+      ([entry, list]) => {
+        if (!active) return;
+        setResult(entry);
+        setCategories(list.categories);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [services, entryId]);
+
+  if (!result) return null;
+  if (!result.ok) {
+    return (
+      <>
+        <h1>{t('entries.notFound')}</h1>
+        <Link to="/entries/new">{t('entries.add')}</Link>
+      </>
+    );
+  }
+
+  const { entry } = result;
+  const entryType = languageModule.entryTypes.find((type) => type.id === entry.entryType);
+  const assigned = groups.flatMap((group) =>
+    group.options
+      .filter((option) => entry.categoryIds.includes(option.id))
+      .map((option) => (group.label ? `${group.label}: ${option.label}` : option.label)),
+  );
+
+  return (
+    <>
+      <h1>{entryType ? label(entryType.label) : t('entries.entry')}</h1>
+      <dl className={styles.fields}>
+        {entryType?.fields.map((field) => {
+          const text = entry.fields[field.id] ?? '';
+          if (text.trim() === '') return null;
+          return (
+            <div key={field.id} className={styles.field}>
+              <dt>{label(field.label)}</dt>
+              <dd>
+                {field.language === 'target' ? <FuriganaText text={text} showFurigana /> : text}
+              </dd>
+            </div>
+          );
+        })}
+        {assigned.length > 0 && (
+          <div className={styles.field}>
+            <dt>{t('entries.categories')}</dt>
+            <dd>{assigned.join(', ')}</dd>
+          </div>
+        )}
+      </dl>
+      <Link to="/entries/new">{t('entries.add')}</Link>
+    </>
+  );
+}

@@ -1,43 +1,88 @@
 import { createInMemoryAppUpdates } from '../../adapters/in-memory/app-updates';
+import { createInMemoryCardRepository } from '../../adapters/in-memory/card-repository';
+import { createInMemoryCategoryRepository } from '../../adapters/in-memory/category-repository';
 import { createFixedClock } from '../../adapters/in-memory/clock';
+import { createInMemoryEntryRepository } from '../../adapters/in-memory/entry-repository';
 import { createSequentialIdGenerator } from '../../adapters/in-memory/id-generator';
 import { createInMemorySettingsRepository } from '../../adapters/in-memory/settings-repository';
+import { listCategories } from '../../application/categories/list-categories';
+import { createEntry } from '../../application/entries/create-entry';
+import type { EntryDependencies } from '../../application/entries/dependencies';
+import { findDuplicates } from '../../application/entries/find-duplicates';
+import { getEntry } from '../../application/entries/get-entry';
+import { getRecentCategoryIds } from '../../application/entries/get-recent-category-ids';
 import type { AppUpdates } from '../../application/ports/app-updates';
+import type { CardRepository } from '../../application/ports/card-repository';
+import type { CategoryRepository } from '../../application/ports/category-repository';
+import type { EntryRepository } from '../../application/ports/entry-repository';
 import type { SettingsRepository } from '../../application/ports/settings-repository';
+import { previewNextDue } from '../../application/reviews/preview-next-due';
 import { updateSettings } from '../../application/settings/update-settings';
 import { watchSettings } from '../../application/settings/watch-settings';
-import { plainRubyText } from '../../domain/language-extensions';
-import { previewNextDue } from '../../application/reviews/preview-next-due';
-import type { Scheduler } from '../../domain/scheduling';
+import { plainRubyText, type RubySegment } from '../../domain/language-extensions';
+import type { LanguageModule } from '../../domain/language-module';
 import { DEFAULT_LANGUAGE_PAIR, LOCAL_USER_ID } from '../../domain/record';
-import { createScheduler } from '../../domain/scheduling';
+import { createScheduler, type Scheduler } from '../../domain/scheduling';
 import { createTestLanguageModule } from '../../domain/testing/language-module';
 import type { AppServices } from '../services-context';
 
 // One real scheduler for all component tests; creating it is pure and takes milliseconds.
 const testScheduler = createScheduler();
 
+export interface TestServicesOptions {
+  settingsRepository?: SettingsRepository;
+  appUpdates?: AppUpdates;
+  scheduler?: Promise<Scheduler>;
+  entryRepository?: EntryRepository;
+  cardRepository?: CardRepository;
+  categoryRepository?: CategoryRepository;
+  languageModule?: LanguageModule;
+  /** The UI may not import modules; tests that need readings pass their own parser. */
+  parseRubyText?: (text: string) => RubySegment[];
+}
+
 /** The app's use cases wired to in-memory adapters, like main.tsx does with Dexie. */
-export function createTestServices(
-  settingsRepository: SettingsRepository = createInMemorySettingsRepository(),
-  appUpdates: AppUpdates = createInMemoryAppUpdates(),
-  scheduler: Promise<Scheduler> = testScheduler,
-): AppServices {
-  const dependencies = {
+export function createTestServices({
+  settingsRepository = createInMemorySettingsRepository(),
+  appUpdates = createInMemoryAppUpdates(),
+  scheduler = testScheduler,
+  entryRepository = createInMemoryEntryRepository(),
+  cardRepository = createInMemoryCardRepository(),
+  categoryRepository = createInMemoryCategoryRepository(),
+  languageModule = createTestLanguageModule(),
+  parseRubyText = plainRubyText,
+}: TestServicesOptions = {}): AppServices {
+  const clock = createFixedClock();
+  const idGenerator = createSequentialIdGenerator();
+  const settingsDependencies = {
     settingsRepository,
-    clock: createFixedClock(),
-    idGenerator: createSequentialIdGenerator(),
+    clock,
+    idGenerator,
     userId: LOCAL_USER_ID,
     languagePair: DEFAULT_LANGUAGE_PAIR,
   };
+  const entryDependencies: EntryDependencies = {
+    entryRepository,
+    cardRepository,
+    clock,
+    idGenerator,
+    userId: LOCAL_USER_ID,
+    languagePair: DEFAULT_LANGUAGE_PAIR,
+    languageModule,
+    parseRubyText,
+  };
   return {
-    watchSettings: (observer) => watchSettings(dependencies, observer),
-    updateSettings: (input) => updateSettings(dependencies, input),
+    watchSettings: (observer) => watchSettings(settingsDependencies, observer),
+    updateSettings: (input) => updateSettings(settingsDependencies, input),
     watchAppUpdate: (observer) => appUpdates.watch(observer),
     applyAppUpdate: () => appUpdates.apply(),
-    // The UI may not import modules; tests that need readings pass their own parser.
-    parseRubyText: plainRubyText,
-    languageModule: createTestLanguageModule(),
-    previewNextDue: (input) => previewNextDue({ clock: dependencies.clock, scheduler }, input),
+    parseRubyText,
+    languageModule,
+    previewNextDue: (input) => previewNextDue({ clock, scheduler }, input),
+    createEntry: (input) => createEntry(entryDependencies, input),
+    findDuplicates: (input) => findDuplicates(entryDependencies, input),
+    getRecentCategoryIds: () => getRecentCategoryIds(entryDependencies),
+    getEntry: (input) => getEntry(entryDependencies, input),
+    listCategories: () => listCategories({ categoryRepository }),
   };
 }

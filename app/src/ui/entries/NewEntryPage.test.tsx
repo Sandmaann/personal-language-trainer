@@ -1,0 +1,206 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { createInMemoryCardRepository } from '../../adapters/in-memory/card-repository';
+import { createInMemoryCategoryRepository } from '../../adapters/in-memory/category-repository';
+import { createInMemoryEntryRepository } from '../../adapters/in-memory/entry-repository';
+import { createInMemorySettingsRepository } from '../../adapters/in-memory/settings-repository';
+import type { Category } from '../../domain/category';
+import { EMPTY_MEDIA, type Entry } from '../../domain/entry';
+import { DEFAULT_LANGUAGE_PAIR, LOCAL_USER_ID } from '../../domain/record';
+import { renderApp } from '../testing/render';
+import { parseBrackets } from '../testing/ruby';
+import { createTestServices } from '../testing/services';
+
+const LEVEL_A1 = '8c1d6a0e-3f52-4b7a-9e21-5d4c3b2a1f01';
+const BASICS = '8c1d6a0e-3f52-4b7a-9e21-5d4c3b2a1f02';
+const OWN = '8c1d6a0e-3f52-4b7a-9e21-5d4c3b2a1f03';
+
+const record = {
+  userId: LOCAL_USER_ID,
+  languagePair: DEFAULT_LANGUAGE_PAIR,
+  createdAt: '2026-12-01T08:00:00.000Z',
+  updatedAt: '2026-12-01T08:00:00.000Z',
+};
+
+function category(
+  id: string,
+  name: string,
+  group: string | null,
+  kind: Category['kind'],
+): Category {
+  return { ...record, id, name, group, kind, parentId: null };
+}
+
+function entry(id: string, fields: Record<string, string>, categoryIds: string[] = []): Entry {
+  return {
+    ...record,
+    id,
+    entryType: 'word',
+    fields,
+    categoryIds,
+    media: EMPTY_MEDIA,
+    provenance: { kind: 'manual' },
+  };
+}
+
+async function setup({ entries = [] as Entry[], preselect = true } = {}) {
+  const entryRepository = createInMemoryEntryRepository();
+  const cardRepository = createInMemoryCardRepository();
+  const categoryRepository = createInMemoryCategoryRepository();
+  const settingsRepository = createInMemorySettingsRepository();
+  for (const item of entries) await entryRepository.save(item);
+  await categoryRepository.save(category(LEVEL_A1, 'A1', 'Level', 'system'));
+  await categoryRepository.save(category(BASICS, 'Basics', null, 'system'));
+  await categoryRepository.save(category(OWN, 'Doctor', 'Topic', 'own'));
+  if (!preselect) {
+    await settingsRepository.save({
+      ...record,
+      id: '00000000-0000-4000-8000-000000000999',
+      uiLanguage: 'en',
+      theme: 'system',
+      preselectRecentCategories: false,
+    });
+  }
+  const user = userEvent.setup();
+  renderApp({
+    path: '/entries/new',
+    services: createTestServices({
+      entryRepository,
+      cardRepository,
+      categoryRepository,
+      settingsRepository,
+      parseRubyText: parseBrackets,
+    }),
+  });
+  await screen.findByRole('heading', { name: 'New entry' });
+  return { user, entryRepository, cardRepository };
+}
+
+describe('NewEntryPage', () => {
+  it('shows the fields of the chosen entry type from the module', async () => {
+    const { user } = await setup();
+
+    expect(screen.getByRole('textbox', { name: 'Term (required)' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Translation (required)' })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Note' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('radio', { name: 'Symbol' }));
+
+    expect(screen.getByRole('textbox', { name: 'Glyph (required)' })).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: /Term/ })).toBeNull();
+  });
+
+  it('marks target-language fields with their language', async () => {
+    await setup();
+    expect(screen.getByRole('textbox', { name: 'Term (required)' })).toHaveAttribute('lang', 'xx');
+    expect(screen.getByRole('textbox', { name: 'Translation (required)' })).not.toHaveAttribute(
+      'lang',
+    );
+  });
+
+  it('previews furigana while typing', async () => {
+    const { user } = await setup();
+
+    await user.type(screen.getByRole('textbox', { name: 'Term (required)' }), 'ab[[xy]');
+
+    const preview = screen.getByLabelText('Preview');
+    expect(within(preview).getByText('xy').tagName).toBe('RT');
+  });
+
+  it('saves the entry with its cards and starts the next one with the same type', async () => {
+    const { user, entryRepository, cardRepository } = await setup();
+
+    await user.type(screen.getByRole('textbox', { name: 'Term (required)' }), 'aqua');
+    await user.type(screen.getByRole('textbox', { name: 'Translation (required)' }), 'Wasser');
+    await user.click(screen.getByRole('checkbox', { name: 'A1' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Saved.');
+    const [saved] = await entryRepository.list();
+    expect(saved).toMatchObject({
+      entryType: 'word',
+      fields: { term: 'aqua', translation: 'Wasser' },
+      categoryIds: [LEVEL_A1],
+    });
+    expect(await cardRepository.listByEntry(saved?.id ?? '')).toHaveLength(2);
+    expect(screen.getByRole('textbox', { name: 'Term (required)' })).toHaveValue('');
+    expect(screen.getByRole('link', { name: 'Show entry' })).toHaveAttribute(
+      'href',
+      `/entries/${saved?.id ?? ''}`,
+    );
+  });
+
+  it('asks for missing required fields', async () => {
+    const { user, entryRepository } = await setup();
+
+    await user.type(screen.getByRole('textbox', { name: 'Term (required)' }), 'aqua');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByText('Please fill in this field.')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Translation (required)' })).toBeInvalid();
+    expect(await entryRepository.list()).toEqual([]);
+  });
+
+  it('groups categories, system categories with module labels first', async () => {
+    await setup();
+    const group = screen.getByRole('group', { name: 'Categories' });
+    const labels = within(group)
+      .getAllByRole('checkbox')
+      .map((box) => box.closest('label')?.textContent);
+    expect(labels).toEqual(['A1', 'Basics', 'Doctor']);
+    expect(within(group).getByText('Level')).toBeInTheDocument();
+    expect(within(group).getByText('Topic')).toBeInTheDocument();
+  });
+
+  it('preselects the categories of the last created entry', async () => {
+    await setup({ entries: [entry('00000000-0000-4000-8000-000000000901', { term: 'x' }, [OWN])] });
+    await waitFor(() => {
+      expect(screen.getByRole('checkbox', { name: 'Doctor' })).toBeChecked();
+    });
+    expect(screen.getByRole('checkbox', { name: 'A1' })).not.toBeChecked();
+  });
+
+  it('does not preselect when switched off', async () => {
+    await setup({
+      entries: [entry('00000000-0000-4000-8000-000000000901', { term: 'x' }, [OWN])],
+      preselect: false,
+    });
+    await screen.findByRole('checkbox', { name: 'Doctor' });
+    expect(screen.getByRole('checkbox', { name: 'Doctor' })).not.toBeChecked();
+  });
+
+  it('warns strongly about the same entry, links it and asks to save anyway', async () => {
+    const existingId = '00000000-0000-4000-8000-000000000901';
+    const { user, entryRepository } = await setup({
+      entries: [entry(existingId, { term: 'ab[xy]', translation: 'one' })],
+    });
+
+    await user.type(screen.getByRole('textbox', { name: 'Term (required)' }), 'ab[[xy]');
+
+    const warning = await screen.findByRole('alert');
+    expect(warning).toHaveTextContent('You already have this entry:');
+    expect(within(warning).getByRole('link')).toHaveAttribute('href', `/entries/${existingId}`);
+
+    await user.type(screen.getByRole('textbox', { name: 'Translation (required)' }), 'two');
+    await user.click(screen.getByRole('button', { name: 'Save anyway' }));
+
+    await waitFor(async () => {
+      expect(await entryRepository.list()).toHaveLength(2);
+    });
+  });
+
+  it('hints lightly at a similar entry without blocking', async () => {
+    const existingId = '00000000-0000-4000-8000-000000000901';
+    const { user } = await setup({
+      entries: [entry(existingId, { term: 'cd', translation: 'water' })],
+    });
+
+    await user.type(screen.getByRole('textbox', { name: 'Translation (required)' }), 'Water');
+
+    const hint = await screen.findByText('Similar entries you already have:');
+    expect(hint.closest('[role="status"]')).not.toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
+  });
+});

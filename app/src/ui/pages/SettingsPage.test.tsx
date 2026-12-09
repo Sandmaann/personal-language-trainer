@@ -11,7 +11,7 @@ import { createTestServices } from '../testing/services';
 function renderSettings(settingsRepository: SettingsRepository) {
   return renderApp({
     path: '/settings',
-    services: createTestServices(settingsRepository),
+    services: createTestServices({ settingsRepository }),
     wrap: (app: ReactNode) => (
       <>
         <ThemeSync />

@@ -3,13 +3,21 @@ import './adapters/system/zod-config';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AppDatabase } from './adapters/dexie/database';
+import { createDexieCardRepository } from './adapters/dexie/card-repository';
 import { createDexieCategoryRepository } from './adapters/dexie/category-repository';
+import { createDexieEntryRepository } from './adapters/dexie/entry-repository';
 import { createDexieSettingsRepository } from './adapters/dexie/settings-repository';
 import { createSystemClock } from './adapters/system/clock';
 import { createCryptoIdGenerator } from './adapters/system/id-generator';
 import { createServiceWorkerUpdates } from './adapters/pwa/service-worker-updates';
 import { registerSW } from 'virtual:pwa-register';
+import { listCategories } from './application/categories/list-categories';
 import { syncSystemCategories } from './application/categories/sync-system-categories';
+import { createEntry } from './application/entries/create-entry';
+import type { EntryDependencies } from './application/entries/dependencies';
+import { findDuplicates } from './application/entries/find-duplicates';
+import { getEntry } from './application/entries/get-entry';
+import { getRecentCategoryIds } from './application/entries/get-recent-category-ids';
 import type { SettingsDependencies } from './application/settings/dependencies';
 import { updateSettings } from './application/settings/update-settings';
 import { watchSettings } from './application/settings/watch-settings';
@@ -56,10 +64,22 @@ const settingsDependencies: SettingsDependencies = {
   languagePair: DEFAULT_LANGUAGE_PAIR,
 };
 const appUpdates = createServiceWorkerUpdates(registerSW);
+const categoryRepository = createDexieCategoryRepository(db);
+const parseRubyText = rubyTextParser(selectedModule?.extensions ?? {});
+const entryDependencies: EntryDependencies = {
+  entryRepository: createDexieEntryRepository(db),
+  cardRepository: createDexieCardRepository(db),
+  clock,
+  idGenerator: createCryptoIdGenerator(),
+  userId: LOCAL_USER_ID,
+  languagePair: DEFAULT_LANGUAGE_PAIR,
+  languageModule,
+  parseRubyText,
+};
 
 // Nothing renders categories yet, so the app starts without waiting for the sync.
 syncSystemCategories({
-  categoryRepository: createDexieCategoryRepository(db),
+  categoryRepository,
   clock,
   userId: LOCAL_USER_ID,
   languagePair: DEFAULT_LANGUAGE_PAIR,
@@ -79,9 +99,14 @@ const services: AppServices = {
   updateSettings: (input) => updateSettings(settingsDependencies, input),
   watchAppUpdate: (observer) => appUpdates.watch(observer),
   applyAppUpdate: () => appUpdates.apply(),
-  parseRubyText: rubyTextParser(selectedModule?.extensions ?? {}),
+  parseRubyText,
   languageModule,
   previewNextDue: (input) => previewNextDue({ clock, scheduler }, input),
+  createEntry: (input) => createEntry(entryDependencies, input),
+  findDuplicates: (input) => findDuplicates(entryDependencies, input),
+  getRecentCategoryIds: () => getRecentCategoryIds(entryDependencies),
+  getEntry: (input) => getEntry(entryDependencies, input),
+  listCategories: () => listCategories({ categoryRepository }),
 };
 
 // Start in the browser language; LanguageSync switches once the saved setting is loaded.

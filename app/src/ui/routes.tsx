@@ -1,5 +1,7 @@
 import { Navigate, type RouteObject } from 'react-router';
 import { Layout } from './Layout';
+import { EntryPage } from './entries/EntryPage';
+import { NewEntryPage } from './entries/NewEntryPage';
 import { HomePage } from './pages/HomePage';
 import { LicensesPage } from './pages/LicensesPage';
 import { PrivacyPage } from './pages/PrivacyPage';
@@ -11,6 +13,8 @@ export const routes: RouteObject[] = [
     element: <Layout />,
     children: [
       { index: true, element: <HomePage /> },
+      { path: 'entries/new', element: <NewEntryPage /> },
+      { path: 'entries/:entryId', element: <EntryPage /> },
       { path: 'settings', element: <SettingsPage /> },
       { path: 'settings/privacy', element: <PrivacyPage /> },
       { path: 'settings/licenses', element: <LicensesPage /> },
