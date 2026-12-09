@@ -10,7 +10,7 @@ export const uuidSchema = z.uuid();
 export type Uuid = z.infer<typeof uuidSchema>;
 
 /** BCP 47 language tag such as `de` or `ja`. */
-const languageTagSchema = z.string().regex(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/);
+export const languageTagSchema = z.string().regex(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/);
 
 export const languagePairSchema = z.object({
   source: languageTagSchema,

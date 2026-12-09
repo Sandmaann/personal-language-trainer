@@ -1,0 +1,153 @@
+import { z } from 'zod';
+import { exerciseVariantSchema } from './card';
+import { languageTagSchema, uuidSchema } from './record';
+
+/**
+ * IDs of entry types, card types and fields. They are stored in entries and cards, so they
+ * must never be renamed once released (ADR 0007).
+ */
+export const moduleIdSchema = z.string().regex(/^[a-z][a-z0-9-]*$/);
+export type ModuleId = z.infer<typeof moduleIdSchema>;
+
+/** Display name per UI language; English is the fallback and therefore required. */
+export const moduleLabelSchema = z.object({
+  en: z.string().min(1),
+  de: z.string().min(1).optional(),
+});
+export type ModuleLabel = z.infer<typeof moduleLabelSchema>;
+
+export const fieldDefinitionSchema = z.object({
+  id: moduleIdSchema,
+  label: moduleLabelSchema,
+  required: z.boolean(),
+  /** The field may contain furigana notation (SPEC §7). */
+  furigana: z.boolean(),
+});
+export type FieldDefinition = z.infer<typeof fieldDefinitionSchema>;
+
+export const entryTypeSchema = z.object({
+  id: moduleIdSchema,
+  label: moduleLabelSchema,
+  fields: z.array(fieldDefinitionSchema).min(1),
+});
+export type EntryType = z.infer<typeof entryTypeSchema>;
+
+export const STAGE_KINDS = ['question', 'help', 'answer', 'extra'] as const;
+
+export const stageSchema = z.object({
+  kind: z.enum(STAGE_KINDS),
+  fields: z
+    .array(
+      z.object({
+        field: moduleIdSchema,
+        /** Show the field's furigana in this stage. */
+        furigana: z.boolean(),
+      }),
+    )
+    .min(1),
+});
+export type Stage = z.infer<typeof stageSchema>;
+
+export const cardTypeSchema = z.object({
+  id: moduleIdSchema,
+  entryType: moduleIdSchema,
+  label: moduleLabelSchema,
+  exerciseVariant: exerciseVariantSchema,
+  stages: z.array(stageSchema).min(2),
+});
+export type CardType = z.infer<typeof cardTypeSchema>;
+
+export const systemCategorySchema = z.object({
+  /** Fixed, so imports and later module versions refer to the same category. */
+  id: uuidSchema,
+  group: moduleLabelSchema.nullable(),
+  name: moduleLabelSchema,
+});
+export type SystemCategory = z.infer<typeof systemCategorySchema>;
+
+/** Stage order of every card type: question, help*, answer, extra*. */
+const STAGE_ORDER = /^qh*ae*$/;
+const STAGE_LETTER = { question: 'q', help: 'h', answer: 'a', extra: 'e' } as const;
+
+export const languageModuleSchema = z
+  .object({
+    formatVersion: z.literal(1),
+    language: languageTagSchema,
+    entryTypes: z.array(entryTypeSchema).min(1),
+    cardTypes: z.array(cardTypeSchema).min(1),
+    systemCategories: z.array(systemCategorySchema),
+  })
+  .superRefine((module, context) => {
+    const issue = (message: string, path: (string | number)[]) => {
+      context.addIssue({ code: 'custom', message, path });
+    };
+
+    reportDuplicates(
+      module.entryTypes.map((type) => type.id),
+      ['entryTypes'],
+      issue,
+    );
+    reportDuplicates(
+      module.cardTypes.map((type) => type.id),
+      ['cardTypes'],
+      issue,
+    );
+    reportDuplicates(
+      module.systemCategories.map((category) => category.id),
+      ['systemCategories'],
+      issue,
+    );
+    module.entryTypes.forEach((type, index) => {
+      reportDuplicates(
+        type.fields.map((field) => field.id),
+        ['entryTypes', index, 'fields'],
+        issue,
+      );
+    });
+
+    module.cardTypes.forEach((cardType, cardIndex) => {
+      const path = ['cardTypes', cardIndex];
+      const entryType = module.entryTypes.find((type) => type.id === cardType.entryType);
+      if (!entryType) {
+        issue(`Unknown entry type "${cardType.entryType}"`, [...path, 'entryType']);
+        return;
+      }
+      const order = cardType.stages.map((stage) => STAGE_LETTER[stage.kind]).join('');
+      if (!STAGE_ORDER.test(order)) {
+        issue('Stages must be question, help*, answer, extra*', [...path, 'stages']);
+      }
+      cardType.stages.forEach((stage, stageIndex) => {
+        stage.fields.forEach((shown, fieldIndex) => {
+          const fieldPath = [...path, 'stages', stageIndex, 'fields', fieldIndex];
+          const field = entryType.fields.find((candidate) => candidate.id === shown.field);
+          if (!field) {
+            issue(`Unknown field "${shown.field}" in entry type "${entryType.id}"`, fieldPath);
+          } else if (shown.furigana && !field.furigana) {
+            issue(`Field "${shown.field}" has no furigana`, fieldPath);
+          }
+        });
+      });
+    });
+  });
+export type LanguageModule = z.infer<typeof languageModuleSchema>;
+
+function reportDuplicates(
+  ids: readonly string[],
+  path: (string | number)[],
+  issue: (message: string, path: (string | number)[]) => void,
+): void {
+  const seen = new Set<string>();
+  for (const id of ids) {
+    if (seen.has(id)) issue(`Duplicate id "${id}"`, path);
+    seen.add(id);
+  }
+}
+
+export function findEntryType(module: LanguageModule, id: string): EntryType | undefined {
+  return module.entryTypes.find((type) => type.id === id);
+}
+
+/** Card types created for every entry of the given type, in module order. */
+export function cardTypesForEntryType(module: LanguageModule, entryTypeId: string): CardType[] {
+  return module.cardTypes.filter((type) => type.entryType === entryTypeId);
+}
