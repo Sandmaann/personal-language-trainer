@@ -66,7 +66,7 @@ The first learnable cards: Japanese card types from the language module, furigan
 
 Agreed in the plan:
 
-- (filled in during planning)
+- #7: Mutation score target high 80 %, low 70 %, reported only (no `break` threshold); enforcing it is a later issue. CI runs Stryker's incremental mode with the incremental file kept in the Actions cache. No TypeScript checker unless type-invalid mutants distort the results.
 
 Found during the work:
 
