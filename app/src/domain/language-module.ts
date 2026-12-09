@@ -111,6 +111,13 @@ export const languageModuleSchema = z
         issue('Stages must be question, help*, answer, extra*', [...path, 'stages']);
       }
       cardType.stages.forEach((stage, stageIndex) => {
+        // Otherwise a card could show an empty question or answer.
+        const showsRequiredField = stage.fields.some(
+          (shown) => entryType.fields.find((field) => field.id === shown.field)?.required,
+        );
+        if ((stage.kind === 'question' || stage.kind === 'answer') && !showsRequiredField) {
+          issue(`The ${stage.kind} must show a required field`, [...path, 'stages', stageIndex]);
+        }
         stage.fields.forEach((shown, fieldIndex) => {
           const fieldPath = [...path, 'stages', stageIndex, 'fields', fieldIndex];
           const field = entryType.fields.find((candidate) => candidate.id === shown.field);
