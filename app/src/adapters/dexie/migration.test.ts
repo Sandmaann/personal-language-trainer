@@ -42,6 +42,25 @@ describe('schema migration', () => {
     v2.close();
   });
 
+  it('upgrades version 2 to 3 with an index on event time, keeping all events', async () => {
+    const name = 'migration-v2-to-v3-event-time';
+    const v2 = createTestDatabase(name, SCHEMA_VERSIONS.slice(0, 2));
+    const early = makeRatingEvent(1, { occurredAt: '2026-12-08T03:00:00.000Z' });
+    const late = makeRatingEvent(2, { occurredAt: '2026-12-08T09:00:00.000Z' });
+    await v2.reviewEvents.bulkAdd([late, early]);
+    v2.close();
+
+    const v3 = createTestDatabase(name, SCHEMA_VERSIONS.slice(0, 3));
+    await v3.open();
+
+    expect(v3.verno).toBe(3);
+    expect(
+      await v3.reviewEvents.where('occurredAt').aboveOrEqual('2026-12-08T04:00:00.000Z').toArray(),
+    ).toEqual([late]);
+    expect(await v3.reviewEvents.count()).toBe(2);
+    v3.close();
+  });
+
   it('upgrades the latest version to the next without losing data', async () => {
     const name = 'migration-latest-to-next';
     const current = createTestDatabase(name, SCHEMA_VERSIONS);

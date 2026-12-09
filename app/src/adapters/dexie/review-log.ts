@@ -13,6 +13,8 @@ export function createDexieReviewLog(db: AppDatabase): ReviewLog {
       await db.reviewEvents.add(event);
     },
     listByCard: byCard,
+    listSince: (since) =>
+      db.reviewEvents.where('occurredAt').aboveOrEqual(since).sortBy('occurredAt'),
     watchByCard: (cardId, observer) => watchQuery(() => byCard(cardId), observer),
   };
 }

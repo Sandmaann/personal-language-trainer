@@ -33,6 +33,15 @@ export function describeCardStateRepositoryContract(
       expect((await repository.get(uuid(2)))?.reps).toBe(5);
     });
 
+    it('lists all states', async () => {
+      const repository = await create();
+      expect(await repository.list()).toEqual([]);
+      await repository.save(makeCardState(1));
+      await repository.save(makeCardState(2, { reps: 5 }));
+      const listed = (await repository.list()).toSorted((a, b) => a.cardId.localeCompare(b.cardId));
+      expect(listed).toEqual([makeCardState(1), makeCardState(2, { reps: 5 })]);
+    });
+
     it('does not share objects with the caller', async () => {
       const repository = await create();
       const state = makeCardState(1);

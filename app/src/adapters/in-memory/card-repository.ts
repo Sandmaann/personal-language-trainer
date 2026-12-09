@@ -10,6 +10,7 @@ export function createInMemoryCardRepository(): CardRepository {
       return Promise.resolve();
     },
     get: (id) => Promise.resolve(store.get(id)),
+    list: () => Promise.resolve(store.all()),
     listByEntry: (entryId) =>
       Promise.resolve(store.all().filter((card) => card.entryId === entryId)),
     watchAll: (observer) => store.watch(store.all, observer),

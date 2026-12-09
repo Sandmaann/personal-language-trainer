@@ -20,6 +20,13 @@ export function createInMemoryReviewLog(): ReviewLog {
       return Promise.resolve();
     },
     listByCard: (cardId) => Promise.resolve(byCard(cardId)),
+    listSince: (since) =>
+      Promise.resolve(
+        store
+          .all()
+          .filter((event) => event.occurredAt >= since)
+          .sort((a, b) => a.occurredAt.localeCompare(b.occurredAt)),
+      ),
     watchByCard: (cardId, observer) => store.watch(() => byCard(cardId), observer),
   };
 }

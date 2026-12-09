@@ -26,6 +26,14 @@ export function describeCardRepositoryContract(
       expect((await repository.get(uuid(1)))?.exerciseVariant).toBe('3a');
     });
 
+    it('lists all cards', async () => {
+      const repository = await create();
+      expect(await repository.list()).toEqual([]);
+      await repository.save(makeCard(1));
+      await repository.save(makeCard(2));
+      expect(byId(await repository.list())).toEqual([makeCard(1), makeCard(2)]);
+    });
+
     it('lists the cards of an entry', async () => {
       const repository = await create();
       const entryA = uuid(100);

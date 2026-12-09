@@ -10,6 +10,13 @@ export function createDexieCardStateRepository(db: AppDatabase): CardStateReposi
       const parsed = cardStateSchema.safeParse(stored);
       return parsed.success ? parsed.data : undefined;
     },
+    list: async () => {
+      const stored = await db.cardStates.toArray();
+      return stored.flatMap((row) => {
+        const parsed = cardStateSchema.safeParse(row);
+        return parsed.success ? [parsed.data] : [];
+      });
+    },
     save: async (state) => {
       await db.cardStates.put(state);
     },

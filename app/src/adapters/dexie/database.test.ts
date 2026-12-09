@@ -19,12 +19,12 @@ describe('AppDatabase', () => {
       profiles: { primaryKey: 'id', indexes: [] },
       entries: { primaryKey: 'id', indexes: ['*categoryIds'] },
       cards: { primaryKey: 'id', indexes: ['entryId'] },
-      reviewEvents: { primaryKey: 'id', indexes: ['cardId'] },
+      reviewEvents: { primaryKey: 'id', indexes: ['cardId', 'occurredAt'] },
       categories: { primaryKey: 'id', indexes: [] },
       settings: { primaryKey: 'userId', indexes: [] },
       cardStates: { primaryKey: 'cardId', indexes: ['due'] },
     });
-    expect(db.verno).toBe(2);
+    expect(db.verno).toBe(3);
     db.close();
   });
 });
