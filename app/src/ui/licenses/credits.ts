@@ -38,6 +38,29 @@ export const FONT_CREDITS: FontCredit[] = [
   },
 ];
 
+export type CodeUsage = 'furigana';
+
+export interface CodeCredit {
+  name: string;
+  usage: CodeUsage;
+  /** Copyright line as in the licence file. */
+  copyright: string;
+  license: string;
+  /** Licence text shipped with the app, relative to the base URL. */
+  licenseFile: string;
+}
+
+/** Code ported from other projects into this repository (ADR 0008). */
+export const CODE_CREDITS: CodeCredit[] = [
+  {
+    name: 'jlpt-prep',
+    usage: 'furigana',
+    copyright: 'Copyright (c) 2026 Daniel J. Lauk',
+    license: 'MIT License',
+    licenseFile: 'licenses/jlpt-prep-MIT.txt',
+  },
+];
+
 /** Generated at build time by tooling/vite/third-party-licenses.ts. */
 export const APP_LICENSE_FILE = 'licenses/AGPL-3.0.txt';
 export const THIRD_PARTY_LICENSES_FILE = 'licenses/third-party.txt';

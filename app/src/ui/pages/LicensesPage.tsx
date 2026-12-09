@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { List, ListItem } from '../components/List';
 import {
   APP_LICENSE_FILE,
+  CODE_CREDITS,
   FONT_CREDITS,
   SOURCE_CODE_URL,
   THIRD_PARTY_LICENSES_FILE,
@@ -44,6 +45,21 @@ export function LicensesPage() {
               {font.copyright}
               <br />
               <a href={shipped(font.licenseFile)}>{font.license}</a>
+            </ListItem>
+          ))}
+        </List>
+      </section>
+
+      <section aria-labelledby="licenses-code">
+        <h2 id="licenses-code">{t('licenses.code.heading')}</h2>
+        <p>{t('licenses.code.text')}</p>
+        <List>
+          {CODE_CREDITS.map((credit) => (
+            <ListItem key={credit.name}>
+              <strong>{credit.name}</strong> ({t(`licenses.code.usage.${credit.usage}`)})<br />
+              {credit.copyright}
+              <br />
+              <a href={shipped(credit.licenseFile)}>{credit.license}</a>
             </ListItem>
           ))}
         </List>

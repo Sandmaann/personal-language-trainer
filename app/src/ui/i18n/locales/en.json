@@ -80,6 +80,13 @@
         "mark": "app mark"
       }
     },
+    "code": {
+      "heading": "Ported code",
+      "text": "Parts of the code come from other open-source projects.",
+      "usage": {
+        "furigana": "furigana parser"
+      }
+    },
     "libraries": {
       "heading": "Libraries",
       "text": "The app is built with open-source libraries such as React, Dexie, i18next and zod.",

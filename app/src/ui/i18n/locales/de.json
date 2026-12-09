@@ -80,6 +80,13 @@
         "mark": "App-Zeichen"
       }
     },
+    "code": {
+      "heading": "Übernommener Code",
+      "text": "Teile des Codes stammen aus anderen Open-Source-Projekten.",
+      "usage": {
+        "furigana": "Furigana-Parser"
+      }
+    },
     "libraries": {
       "heading": "Bibliotheken",
       "text": "Die App nutzt Open-Source-Bibliotheken wie React, Dexie, i18next und zod.",
