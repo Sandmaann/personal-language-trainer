@@ -14,7 +14,7 @@ const textAttributes =
   '/^(aria-(label|description|roledescription|valuetext|placeholder)|title|alt|placeholder|label)$/';
 
 export default defineConfig([
-  globalIgnores(['dist', 'coverage', 'tooling/fixtures', '.tmp']),
+  globalIgnores(['dist', 'coverage', 'tooling/fixtures', '.tmp', 'reports', '.stryker-tmp']),
   {
     files: ['**/*.{js,mjs,ts,tsx}'],
     extends: [js.configs.recommended, tseslint.configs.strictTypeChecked],
