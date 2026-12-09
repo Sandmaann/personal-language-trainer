@@ -46,17 +46,17 @@ describe('Japanese language module', () => {
 
   it('creates two cards for vocabulary and one each for sentences and kanji', () => {
     expect(cardTypesForEntryType(module, 'vocabulary').map((type) => type.id)).toEqual([
-      'vocabulary-ja-de',
-      'vocabulary-de-ja',
+      'vocabulary-recognition',
+      'vocabulary-production',
     ]);
     expect(cardTypesForEntryType(module, 'sentence').map((type) => type.id)).toEqual([
-      'sentence-ja-de',
+      'sentence-recognition',
     ]);
     expect(cardTypesForEntryType(module, 'kanji').map((type) => type.id)).toEqual(['kanji']);
   });
 
   it('reveals vocabulary JP→DE as word → (furigana) → meaning → extras', () => {
-    expect(stagesOf(cardType('vocabulary-ja-de'))).toEqual([
+    expect(stagesOf(cardType('vocabulary-recognition'))).toEqual([
       'question:word',
       'help:word+',
       'answer:meaning',
@@ -65,7 +65,7 @@ describe('Japanese language module', () => {
   });
 
   it('reveals vocabulary DE→JP as meaning → (hint) → word with furigana → extras', () => {
-    expect(stagesOf(cardType('vocabulary-de-ja'))).toEqual([
+    expect(stagesOf(cardType('vocabulary-production'))).toEqual([
       'question:meaning',
       'help:hint',
       'answer:word+',
@@ -74,7 +74,7 @@ describe('Japanese language module', () => {
   });
 
   it('reveals sentences as sentence → (furigana) → translation → explanation', () => {
-    expect(stagesOf(cardType('sentence-ja-de'))).toEqual([
+    expect(stagesOf(cardType('sentence-recognition'))).toEqual([
       'question:sentence',
       'help:sentence+',
       'answer:translation',

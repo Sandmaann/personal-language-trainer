@@ -149,7 +149,7 @@
   ],
   "cardTypes": [
     {
-      "id": "vocabulary-ja-de",
+      "id": "vocabulary-recognition",
       "entryType": "vocabulary",
       "label": {
         "en": "Vocabulary JP→DE",
@@ -200,7 +200,7 @@
       ]
     },
     {
-      "id": "vocabulary-de-ja",
+      "id": "vocabulary-production",
       "entryType": "vocabulary",
       "label": {
         "en": "Vocabulary DE→JP",
@@ -251,7 +251,7 @@
       ]
     },
     {
-      "id": "sentence-ja-de",
+      "id": "sentence-recognition",
       "entryType": "sentence",
       "label": {
         "en": "Sentence JP→DE",
