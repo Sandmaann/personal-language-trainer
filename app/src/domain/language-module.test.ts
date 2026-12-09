@@ -77,13 +77,16 @@ describe('languageModuleSchema', () => {
     expect(
       issuesOf(
         withChange((module) => {
-          at(at(module.cardTypes, 2).stages, 1).fields = [{ field: 'term', furigana: false }];
+          at(at(module.cardTypes, 2).stages, 1).fields = [
+            { field: 'glyph', furigana: false },
+            { field: 'term', furigana: false },
+          ];
         }),
       ),
     ).toEqual([
       {
         message: 'Unknown field "term" in entry type "symbol"',
-        path: ['cardTypes', 2, 'stages', 1, 'fields', 0],
+        path: ['cardTypes', 2, 'stages', 1, 'fields', 1],
       },
     ]);
   });
@@ -101,6 +104,36 @@ describe('languageModuleSchema', () => {
         path: ['cardTypes', 0, 'stages', 2, 'fields', 0],
       },
     ]);
+  });
+
+  it.each([
+    ['question', 0],
+    ['answer', 2],
+  ] as const)('rejects a %s that shows only optional fields', (kind, stageIndex) => {
+    expect(
+      issuesOf(
+        withChange((module) => {
+          at(at(module.cardTypes, 0).stages, stageIndex).fields = [
+            { field: 'note', furigana: false },
+          ];
+        }),
+      ),
+    ).toEqual([
+      {
+        message: `The ${kind} must show a required field`,
+        path: ['cardTypes', 0, 'stages', stageIndex],
+      },
+    ]);
+  });
+
+  it('accepts help and extra stages with only optional fields', () => {
+    expect(
+      issuesOf(
+        withChange((module) => {
+          at(at(module.cardTypes, 0).stages, 1).fields = [{ field: 'note', furigana: false }];
+        }),
+      ),
+    ).toEqual([]);
   });
 
   it.each([
