@@ -33,6 +33,21 @@
   overflow-wrap: anywhere;
 }
 
+.rating {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: center;
+}
+
+.note {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-s);
+  text-align: center;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -40,6 +55,7 @@
   justify-content: center;
 }
 
+.rating kbd,
 .actions kbd {
   font: inherit;
   font-size: var(--font-size-s);

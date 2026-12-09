@@ -97,7 +97,14 @@
     "help": "Hilfe",
     "helpNamed": "Hilfe: {{label}}",
     "furigana": "Furigana",
-    "flip": "Umdrehen"
+    "flip": "Umdrehen",
+    "rate": "Wie gut wusstest du es?",
+    "again": "Nochmal",
+    "hard": "Schwer",
+    "good": "Gut",
+    "easy": "Leicht",
+    "dontKnow": "Weiß nicht",
+    "helpLimit": "Nach einer Hilfe: höchstens Schwer"
   },
   "keys": {
     "space": "Leertaste",
