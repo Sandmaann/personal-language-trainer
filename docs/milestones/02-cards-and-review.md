@@ -75,6 +75,8 @@ Agreed in the plan:
 Found during the work:
 
 - #8: `modules/` is part of `tsconfig.app.json` (with `resolveJsonModule`), so the module test type-checks against the domain schema. Linting forbids non-null assertions; tests use the `at()` helper in `domain/testing/`.
+- #8: The module schema also requires the question and answer stage to show a required field, so no card can have an empty front or back. `main.tsx` checks that the module's language matches the target language.
+- #8 (open for later): system category UUIDs are shared across language pairs, so a second source language (e.g. en→ja) needs its own handling in `syncSystemCategories`. `createEntry` does not yet check that category IDs exist, and fields have no size limit; both are needed once imports or AI write entries.
 
 ## To agree on in the plan
 

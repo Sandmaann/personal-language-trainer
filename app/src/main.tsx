@@ -36,6 +36,11 @@ const clock = createSystemClock();
 // Language modules by target language (ADR 0007). An invalid module is a programming error.
 const LANGUAGE_MODULES: Readonly<Record<string, unknown>> = { ja: japaneseModule };
 const languageModule = languageModuleSchema.parse(LANGUAGE_MODULES[DEFAULT_LANGUAGE_PAIR.target]);
+if (languageModule.language !== DEFAULT_LANGUAGE_PAIR.target) {
+  throw new Error(
+    `Language module for "${DEFAULT_LANGUAGE_PAIR.target}" is "${languageModule.language}"`,
+  );
+}
 
 const settingsDependencies: SettingsDependencies = {
   settingsRepository: createDexieSettingsRepository(db),

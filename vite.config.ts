@@ -42,7 +42,7 @@ export default defineConfig({
     modulePreload: { polyfill: false },
   },
   test: {
-    // Vite serves from app/, but tests also live in tooling/.
+    // Vite serves from app/, but tests also live in tooling/ and modules/.
     root: repositoryRoot,
     environment: 'jsdom',
     setupFiles: ['tooling/vitest.setup.ts'],
