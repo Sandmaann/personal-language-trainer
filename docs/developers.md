@@ -32,7 +32,7 @@ app/src/domain/         business rules, plain TypeScript
 app/src/application/    use cases and ports (repository interfaces)
 app/src/adapters/       port implementations (Dexie, in-memory, …)
 app/src/ui/             React components and hooks
-modules/<lang>/         language modules (configuration)
+modules/<lang>/         language modules (JSON configuration, ADR 0007)
 testdata/               freely licensed test data with source and licence
 tooling/                test setup, tests for the tooling, own Vite plugins (tooling/vite/)
 ```
@@ -53,11 +53,23 @@ Dependencies point inward only. `eslint-plugin-boundaries` enforces this in `esl
 | `application` | `application`, `domain`             |
 | `adapters`    | `adapters`, `application`, `domain` |
 | `ui`          | `ui`, `application`, `domain`       |
-| `main.tsx`    | all layers                          |
+| `main.tsx`    | all layers and `modules`            |
 
-Also: no React or React-bound packages (`react*`) in `domain` and `application`, and `dexie` only in `adapters`. Imports that resolve to no layer are rejected too, and so are imports from new files directly under `app/src/` other than `main.tsx`. Code under `modules/` therefore needs its own element type and policy before the app imports it.
+Also: no React or React-bound packages (`react*`) in `domain` and `application`, and `dexie` only in `adapters`. Imports that resolve to no layer are rejected too, and so are imports from new files directly under `app/src/` other than `main.tsx`. `modules/` is its own element type: only `main.tsx` may import a module.
 
 Exception for tests: test files in `application` and `ui` may import `app/src/adapters/in-memory/**`, so use cases and hooks can be tested against in-memory adapters. Production code may not. `tooling/domain-environment.test.ts` checks the domain type environment. `tooling/eslint-rules.test.ts` covers the rule with fixture files in `tooling/fixtures/`. When you change the rule, update the tests.
+
+### Language modules
+
+Decisions: [ADR 0007](adr/0007-language-modules-as-validated-json.md).
+
+- `modules/<lang>/module.json` defines entry types (fields), card types (stages) and system categories. The schema is `languageModuleSchema` in `domain/language-module.ts`; besides the shape it checks that stages show only fields of their entry type, follow question → help* → answer → extra*, and that IDs are unique.
+- `main.tsx` picks the module for the target language from `LANGUAGE_MODULES`, validates it at start and passes it to the use cases. A new language: add its JSON and one entry there.
+- Entry type, card type and field IDs are stored in entries and cards. Never rename or remove a released ID without a data migration; labels and stages can change freely.
+- Labels are `{ en, de }`; `en` is required as the fallback. `modules/ja/module.test.ts` checks the Japanese module, including German labels for everything.
+- System categories have fixed UUIDs. `syncSystemCategories` creates missing ones at every start and leaves existing ones unchanged.
+- `createEntry` validates fields against the entry type (`validateEntryFields`) and saves the entry with one card per card type (`createCardsForEntry`).
+- Domain and use-case tests use the invented module from `domain/testing/language-module.ts`, not `ja`. `tooling/language-neutral-core.test.ts` fails on kana or kanji in non-test code of `domain` and `application`.
 
 ### Local data
 
