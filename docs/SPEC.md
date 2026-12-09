@@ -91,6 +91,7 @@ A personal language learning app that complements an existing course, tutoring o
 - Parser ported from [jlpt-prep](https://github.com/djlauk/jlpt-prep) (MIT, copyright notice kept) together with its tests.
 - Rendering only via React elements (`<ruby>`, `<rt>`), never via HTML strings. Invalid notation falls back to plain text, never crashes.
 - Furigana can be shown or hidden; this is the basis for reveal stages.
+- Furigana by level: a setting chooses always on, always off or by level; by level, each level of the language module is switched on or off (default on). An entry can override the rule. Hidden furigana are shown on tap; on a card this counts as a help stage.
 
 ## 8. Exercise variants
 
