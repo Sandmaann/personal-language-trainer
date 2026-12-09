@@ -8,8 +8,11 @@ import type { SessionDependencies } from './dependencies';
 
 export const getSessionQueueInputSchema = z
   .object({
-    /** Start of the running session; missing starts a new one now. */
-    since: timestampSchema.optional(),
+    /**
+     * Start of the running session, e.g. from the URL. Missing or invalid starts a new session
+     * now; a start before today's study day is moved to the day's start.
+     */
+    since: z.string().max(64).optional(),
   })
   .strict();
 export type GetSessionQueueInput = z.input<typeof getSessionQueueInputSchema>;
@@ -52,5 +55,14 @@ export async function getSessionQueue(
     studyDay,
     newCardsPerDay: newCardsPerDay(settings ?? DEFAULT_SETTINGS_VALUES),
   });
-  return getSessionQueueOutputSchema.parse({ since: since ?? now, cardIds });
+  return getSessionQueueOutputSchema.parse({
+    since: sessionStart(since, now, studyDay.start),
+    cardIds,
+  });
+}
+
+function sessionStart(since: string | undefined, now: string, dayStart: string): string {
+  const valid = timestampSchema.safeParse(since);
+  if (!valid.success) return now;
+  return valid.data < dayStart ? dayStart : valid.data;
 }

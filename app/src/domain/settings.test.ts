@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_SETTINGS_VALUES,
   newCardsPerDay,
+  parseNewCardsPerDay,
   preselectsRecentCategories,
   settingsValuesSchema,
 } from './settings';
@@ -42,5 +43,20 @@ describe('newCardsPerDay', () => {
   it('is 10 until the learner changes it', () => {
     expect(newCardsPerDay(DEFAULT_SETTINGS_VALUES)).toBe(10);
     expect(newCardsPerDay({ ...DEFAULT_SETTINGS_VALUES, newCardsPerDay: 0 })).toBe(0);
+  });
+});
+
+describe('parseNewCardsPerDay', () => {
+  it.each([
+    ['0', 0],
+    ['25', 25],
+    [' 100 ', 100],
+    ['101', undefined],
+    ['-1', undefined],
+    ['2.5', undefined],
+    ['', undefined],
+    ['1e2', undefined],
+  ])('reads %j as %s', (text, expected) => {
+    expect(parseNewCardsPerDay(text)).toBe(expected);
   });
 });

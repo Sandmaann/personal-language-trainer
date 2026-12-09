@@ -88,6 +88,22 @@ describe('getSessionQueue', () => {
     expect((await getSessionQueue(dependencies, { since })).since).toBe(since);
   });
 
+  it.each(['nonsense', '2026-13-45T99:00:00Z', ''])(
+    'starts a new session for the invalid start %j',
+    async (since) => {
+      const { dependencies } = await setup();
+      expect((await getSessionQueue(dependencies, { since })).since).toBe(NOW);
+    },
+  );
+
+  it('moves a start from an earlier study day to the start of today', async () => {
+    const { dependencies } = await setup();
+    // 04:00 CET on 10 Dec = 03:00 UTC.
+    expect((await getSessionQueue(dependencies, { since: '2026-12-08T09:00:00.000Z' })).since).toBe(
+      '2026-12-10T03:00:00.000Z',
+    );
+  });
+
   it('respects the new-card setting', async () => {
     const { dependencies } = await setup();
     await dependencies.settingsRepository.save({

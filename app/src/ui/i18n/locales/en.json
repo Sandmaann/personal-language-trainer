@@ -160,6 +160,8 @@
     "nothingHeading": "Nothing to study right now",
     "nothingText": "New cards and reviews will be here as soon as they are due.",
     "loadFailed": "Could not load your cards. Please reload the page.",
-    "schedulerUnavailable": "Ratings cannot be saved right now. Please reload the app."
+    "schedulerUnavailable": "Ratings cannot be saved right now. Please reload the app.",
+    "endedHeading": "Session ended",
+    "endedText": "Your cards are waiting for you whenever you want."
   }
 }

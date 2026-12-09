@@ -160,6 +160,8 @@
     "nothingHeading": "Gerade gibt es nichts zu lernen",
     "nothingText": "Neue Karten und Wiederholungen erscheinen hier, sobald sie fällig sind.",
     "loadFailed": "Deine Karten konnten nicht geladen werden. Bitte lade die Seite neu.",
-    "schedulerUnavailable": "Bewertungen können gerade nicht gespeichert werden. Bitte lade die App neu."
+    "schedulerUnavailable": "Bewertungen können gerade nicht gespeichert werden. Bitte lade die App neu.",
+    "endedHeading": "Sitzung beendet",
+    "endedText": "Deine Karten warten auf dich, wann immer du willst."
   }
 }

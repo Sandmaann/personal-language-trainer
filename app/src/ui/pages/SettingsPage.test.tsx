@@ -259,6 +259,6 @@ describe('SettingsPage learning', () => {
 
     expect(field).toBeInvalid();
     expect(screen.getByText('Please enter a whole number from 0 to 100.')).toBeInTheDocument();
-    expect((await settingsRepository.get('local'))?.newCardsPerDay).not.toBe(101);
+    expect((await settingsRepository.get('local'))?.newCardsPerDay).toBe(10);
   });
 });

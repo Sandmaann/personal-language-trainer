@@ -4,11 +4,8 @@ import type { RatingEvent } from './review-event';
 import type { CardState } from './scheduling';
 import type { StudyDay } from './study-day';
 
-export const DEFAULT_NEW_CARDS_PER_DAY = 10;
-export const MAX_NEW_CARDS_PER_DAY = 100;
-
 export interface SessionQueueInput {
-  /** Cards that may be studied (entries not deleted or suspended). */
+  /** Cards that may be studied; the caller leaves out cards of missing entries. */
   cards: readonly Card[];
   /** Cached states; a card without state is new. */
   states: readonly CardState[];

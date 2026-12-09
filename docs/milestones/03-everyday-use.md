@@ -77,7 +77,7 @@ Found during the work:
 - #13: `watchSettings` now passes every saved value through the settings schema, so new optional settings need no change there.
 - #13: The duplicate check loads all entries on every change. Fine for hand-made data; after a large list import (M4) it may need a short delay or an index.
 - #13: Category checkboxes have no `lang`; own categories in Japanese would lack it. To handle with #16 (creating categories).
-- #12: Reading all cards for every queue rebuild is a known cost (maintainer: keep an eye on it); revisit after large imports (M4).
+- #12: Reading all cards, states and entries for every queue rebuild is a known cost (maintainer: keep an eye on it); revisit after large imports (M4).
 - #12: A card whose cached state was lost counts as new in the queue until it is rated again; `rateCard` then rebuilds its state from the log.
 - #12: A card rated Good during its first learning step is due again in about 10 minutes (FSRS learning steps), so it comes back at the end of the session.
 - #12: The multiple-choice criterion stays open until M5.

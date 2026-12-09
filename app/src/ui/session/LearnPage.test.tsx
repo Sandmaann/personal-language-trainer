@@ -110,4 +110,60 @@ describe('LearnPage', () => {
     await setup([], { cardRepository });
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not load your cards.');
   });
+
+  it('ends without ratings with a friendly note instead of "nothing to study"', async () => {
+    const { user } = await setup(['alpha']);
+    await screen.findByText('alpha');
+
+    await user.click(screen.getByRole('button', { name: 'End session' }));
+
+    expect(await screen.findByRole('heading', { name: 'Session ended' })).toBeInTheDocument();
+    expect(screen.queryByText('Nothing to study right now')).toBeNull();
+  });
+
+  it('stays on the summary when a rating finishes after ending', async () => {
+    let finishRating: () => void = () => undefined;
+    const services = createTestServices({
+      entryRepository: createInMemoryEntryRepository(),
+      cardRepository: createInMemoryCardRepository(),
+    });
+    for (const term of ['alpha', 'beta']) {
+      await services.createEntry({
+        entryType: 'word',
+        fields: { term, translation: `${term} (de)` },
+        categoryIds: [],
+      });
+    }
+    const rate = services.rateCard;
+    services.rateCard = async (input) => {
+      await new Promise<void>((resolve) => {
+        finishRating = resolve;
+      });
+      return rate(input);
+    };
+    const user = userEvent.setup();
+    renderApp({ path: '/learn', services });
+    await screen.findByText('alpha');
+    await user.keyboard('{Enter}');
+    await user.keyboard('3');
+
+    await user.click(screen.getByRole('button', { name: 'End session' }));
+    await screen.findByRole('heading', { name: 'Session ended' });
+    finishRating();
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.getByRole('heading', { name: 'Session ended' })).toBeInTheDocument();
+    expect(screen.queryByText('beta')).toBeNull();
+  });
+
+  it('starts a new session when the start in the URL is invalid', async () => {
+    const services = createTestServices();
+    await services.createEntry({
+      entryType: 'word',
+      fields: { term: 'alpha', translation: 'a' },
+      categoryIds: [],
+    });
+    renderApp({ path: '/learn?since=nonsense', services });
+    expect(await screen.findByText('alpha')).toBeInTheDocument();
+  });
 });

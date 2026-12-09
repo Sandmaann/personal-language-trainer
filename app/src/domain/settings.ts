@@ -1,7 +1,11 @@
 import { z } from 'zod';
 import { keyBindingOverridesSchema } from './key-bindings';
 import { baseRecordSchema } from './record';
-import { DEFAULT_NEW_CARDS_PER_DAY, MAX_NEW_CARDS_PER_DAY } from './session-queue';
+
+export const DEFAULT_NEW_CARDS_PER_DAY = 10;
+export const MAX_NEW_CARDS_PER_DAY = 100;
+
+const newCardsPerDaySchema = z.number().int().min(0).max(MAX_NEW_CARDS_PER_DAY);
 
 export const settingsValuesSchema = z.object({
   uiLanguage: z.enum(['system', 'de', 'en']),
@@ -11,7 +15,7 @@ export const settingsValuesSchema = z.object({
   /** Entry form preselects the categories of the last created entry; missing means on. */
   preselectRecentCategories: z.boolean().optional(),
   /** New cards per study day; missing means the default (ADR 0010). */
-  newCardsPerDay: z.number().int().min(0).max(MAX_NEW_CARDS_PER_DAY).optional(),
+  newCardsPerDay: newCardsPerDaySchema.optional(),
 });
 export type SettingsValues = z.infer<typeof settingsValuesSchema>;
 
@@ -19,6 +23,13 @@ export const DEFAULT_SETTINGS_VALUES: SettingsValues = { uiLanguage: 'system', t
 
 export function newCardsPerDay(values: SettingsValues): number {
   return values.newCardsPerDay ?? DEFAULT_NEW_CARDS_PER_DAY;
+}
+
+/** A typed number of new cards per day, or undefined if it is not a whole number in range. */
+export function parseNewCardsPerDay(text: string): number | undefined {
+  if (!/^\d+$/u.test(text.trim())) return undefined;
+  const parsed = newCardsPerDaySchema.safeParse(Number(text));
+  return parsed.success ? parsed.data : undefined;
 }
 
 export function preselectsRecentCategories(values: SettingsValues): boolean {

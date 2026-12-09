@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MAX_NEW_CARDS_PER_DAY } from '../../domain/session-queue';
-import { newCardsPerDay } from '../../domain/settings';
+import { MAX_NEW_CARDS_PER_DAY, newCardsPerDay, parseNewCardsPerDay } from '../../domain/settings';
 import { TextField } from '../components/TextField';
 import { useWatch } from '../hooks/use-watch';
 import { useServices } from '../services-context';
@@ -18,8 +17,7 @@ export function NewCardsSetting() {
   // Until the learner types, the field shows the saved number.
   const shown = text ?? (saved === undefined ? undefined : String(saved));
   const value = shown ?? '';
-  const parsed = /^\d+$/u.test(value) ? Number(value) : Number.NaN;
-  const valid = parsed >= 0 && parsed <= MAX_NEW_CARDS_PER_DAY;
+  const valid = parseNewCardsPerDay(value) !== undefined;
 
   return (
     <section aria-labelledby="settings-learning">
@@ -41,8 +39,8 @@ export function NewCardsSetting() {
         onChange={(event) => {
           const next = event.target.value;
           setText(next);
-          const number = /^\d+$/u.test(next) ? Number(next) : Number.NaN;
-          if (!(number >= 0 && number <= MAX_NEW_CARDS_PER_DAY)) return;
+          const number = parseNewCardsPerDay(next);
+          if (number === undefined) return;
           updateSettings({ newCardsPerDay: number }).then(
             () => {
               setSaveFailed(false);

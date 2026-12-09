@@ -13,7 +13,8 @@ import styles from './LearnPage.module.css';
 type View =
   | { kind: 'loading' }
   | { kind: 'card'; card: StudyCard; left: number }
-  | { kind: 'summary'; summary: GetSessionSummaryOutput }
+  /** `ended`: the learner stopped; `empty`: nothing was left to study. */
+  | { kind: 'summary'; summary: GetSessionSummaryOutput; reason: 'ended' | 'empty' }
   | { kind: 'failed' };
 
 /**
@@ -27,20 +28,22 @@ export function LearnPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   // The session start stays fixed once known; a ref keeps it out of the effect's dependencies.
   const since = useRef(searchParams.get('since') ?? undefined);
+  // Router setters change identity with the URL; a ref keeps the effect from running again.
+  const setParams = useRef(setSearchParams);
+  // After "End session", a load that is still running must not bring the next card back.
+  const ended = useRef(false);
   const [view, setView] = useState<View>({ kind: 'loading' });
   const [rated, setRated] = useState(0);
   const [schedulerUnavailable, setSchedulerUnavailable] = useState(false);
 
-  const show = useCallback(
-    (loaded: Loaded) => {
-      if (since.current === undefined) {
-        since.current = loaded.since;
-        setSearchParams({ since: loaded.since }, { replace: true });
-      }
-      setView(loaded.view);
-    },
-    [setSearchParams],
-  );
+  const show = useCallback((loaded: Loaded) => {
+    if (ended.current) return;
+    if (since.current !== loaded.since) {
+      since.current = loaded.since;
+      setParams.current({ since: loaded.since }, { replace: true });
+    }
+    setView(loaded.view);
+  }, []);
   const fail = () => {
     setView({ kind: 'failed' });
   };
@@ -78,8 +81,9 @@ export function LearnPage() {
   const end = () => {
     const start = since.current;
     if (start === undefined) return;
+    ended.current = true;
     services.getSessionSummary({ since: start }).then((summary) => {
-      setView({ kind: 'summary', summary });
+      setView({ kind: 'summary', summary, reason: 'ended' });
     }, fail);
   };
 
@@ -101,7 +105,7 @@ export function LearnPage() {
           onEnd={end}
         />
       )}
-      {view.kind === 'summary' && <Summary summary={view.summary} />}
+      {view.kind === 'summary' && <Summary summary={view.summary} reason={view.reason} />}
     </>
   );
 }
@@ -120,7 +124,7 @@ async function loadNext(
   const [cardId] = queue.cardIds;
   if (cardId === undefined) {
     const summary = await services.getSessionSummary({ since: queue.since });
-    return { since: queue.since, view: { kind: 'summary', summary } };
+    return { since: queue.since, view: { kind: 'summary', summary, reason: 'empty' } };
   }
   const result = await services.getStudyCard({ cardId });
   return {
@@ -169,8 +173,25 @@ function StudyView({ card, left, rated, keyBindings, disabled, onRate, onEnd }: 
   );
 }
 
-function Summary({ summary }: { summary: GetSessionSummaryOutput }) {
+function Summary({
+  summary,
+  reason,
+}: {
+  summary: GetSessionSummaryOutput;
+  reason: 'ended' | 'empty';
+}) {
   const { t } = useTranslation();
+  if (summary.ratings === 0 && reason === 'ended') {
+    return (
+      <section aria-labelledby="learn-summary">
+        <h2 id="learn-summary">{t('learn.endedHeading')}</h2>
+        <p>{t('learn.endedText')}</p>
+        <p>
+          <Link to="/">{t('learn.home')}</Link>
+        </p>
+      </section>
+    );
+  }
   if (summary.ratings === 0) {
     return (
       <section aria-labelledby="learn-summary">
