@@ -13,6 +13,7 @@ import { syncSystemCategories } from './application/categories/sync-system-categ
 import type { SettingsDependencies } from './application/settings/dependencies';
 import { updateSettings } from './application/settings/update-settings';
 import { watchSettings } from './application/settings/watch-settings';
+import type { LanguageExtensions } from './domain/language-extensions';
 import { languageModuleSchema } from './domain/language-module';
 import { DEFAULT_LANGUAGE_PAIR, LOCAL_USER_ID } from './domain/record';
 import { resolveUiLanguage } from './domain/ui-language';
@@ -27,15 +28,18 @@ import { ThemeSync } from './ui/theme/ThemeSync';
 import './ui/styles/tokens.css';
 import './ui/styles/fonts.css';
 import './ui/styles/global.css';
-import japaneseModule from '../../modules/ja/module.json';
+import { japaneseModule } from '../../modules/ja';
 
 // Composition root: the only place that knows the concrete adapters.
 const db = new AppDatabase();
 const clock = createSystemClock();
 
-// Language modules by target language (ADR 0007). An invalid module is a programming error.
-const LANGUAGE_MODULES: Readonly<Record<string, unknown>> = { ja: japaneseModule };
-const languageModule = languageModuleSchema.parse(LANGUAGE_MODULES[DEFAULT_LANGUAGE_PAIR.target]);
+// Language modules by target language (ADR 0007, 0008). An invalid module is a programming error.
+const LANGUAGE_MODULES: Readonly<
+  Record<string, { config: unknown; extensions: LanguageExtensions } | undefined>
+> = { ja: japaneseModule };
+const selectedModule = LANGUAGE_MODULES[DEFAULT_LANGUAGE_PAIR.target];
+const languageModule = languageModuleSchema.parse(selectedModule?.config);
 if (languageModule.language !== DEFAULT_LANGUAGE_PAIR.target) {
   throw new Error(
     `Language module for "${DEFAULT_LANGUAGE_PAIR.target}" is "${languageModule.language}"`,
