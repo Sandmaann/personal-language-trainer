@@ -71,6 +71,8 @@ Agreed in the plan:
 - #8: Fields: vocabulary word*, meaning*, hint, notes, example; sentence sentence*, translation*, explanation; kanji character*, meaning*, on readings, kun readings, example words (* required).
 - #8: System categories: levels N5–N1 and 12 parts of speech; stored with English names, synced at app start (missing ones created, existing ones unchanged).
 - #8: Entry and cards are saved one after another, without a shared transaction. Empty help stages are skipped in #10. Module code extensions are decided in #9.
+- #9: The furigana parser (ported from jlpt-prep, MIT) lives in `modules/ja/` as the first module code extension (ADR 0008; extensions are optional with a neutral fallback, so a module without special rules is JSON only); the core only knows neutral ruby segments. The UI gets the parser through `AppServices`.
+- #9: Hidden furigana keep their space (`<rt>` invisible and `aria-hidden`), so the text does not jump when a help stage reveals them. Only `parseFurigana` and `isKanji` are ported; `stripFurigana` and `furiganaReading` follow with #13.
 
 Found during the work:
 

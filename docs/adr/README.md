@@ -16,3 +16,4 @@ Short records of significant decisions: architecture, data model, libraries, and
 | [0005](0005-service-worker-caching-and-updates.md)          | Service worker, caching and updates         | Accepted |
 | [0006](0006-content-security-policy-and-licence-notices.md) | Content Security Policy and licence notices | Accepted |
 | [0007](0007-language-modules-as-validated-json.md)          | Language modules as validated JSON          | Accepted |
+| [0008](0008-code-extensions-for-language-modules.md)        | Code extensions for language modules        | Accepted |
