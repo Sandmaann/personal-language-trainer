@@ -119,10 +119,45 @@ describe('Japanese language module', () => {
     expect(module.systemCategories).toHaveLength(17);
   });
 
+  it('marks Japanese fields as target language and the rest as source language', () => {
+    expect(
+      module.entryTypes.flatMap((type) =>
+        type.fields.filter((field) => field.language === 'target').map((field) => field.id),
+      ),
+    ).toEqual([
+      'word',
+      'example',
+      'sentence',
+      'character',
+      'on-readings',
+      'kun-readings',
+      'example-words',
+    ]);
+  });
+
+  it('names the button of every help and extra stage', () => {
+    const named = module.cardTypes.flatMap((type) =>
+      type.stages
+        .filter((stage) => stage.kind === 'help' || stage.kind === 'extra')
+        .map((stage) => `${type.id}:${stage.label?.en ?? ''}`),
+    );
+    expect(named).toEqual([
+      'vocabulary-recognition:Reading',
+      'vocabulary-recognition:Notes & example',
+      'vocabulary-production:Hint',
+      'vocabulary-production:Notes & example',
+      'sentence-recognition:Reading',
+      'sentence-recognition:Explanation',
+      'kanji:Readings',
+      'kanji:Example words',
+    ]);
+  });
+
   it('labels everything in German and English', () => {
     const labels = [
       ...module.entryTypes.flatMap((type) => [type.label, ...type.fields.map((f) => f.label)]),
       ...module.cardTypes.map((type) => type.label),
+      ...module.cardTypes.flatMap((type) => type.stages.flatMap((stage) => stage.label ?? [])),
       ...module.systemCategories.flatMap((category) =>
         category.group ? [category.group, category.name] : [category.name],
       ),

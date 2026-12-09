@@ -74,6 +74,11 @@ Agreed in the plan:
 - #8: Entry and cards are saved one after another, without a shared transaction. Empty help stages are skipped in #10. Module code extensions are decided in #9.
 - #9: The furigana parser (ported from jlpt-prep, MIT) lives in `modules/ja/` as the first module code extension (ADR 0008; extensions are optional with a neutral fallback, so a module without special rules is JSON only); the core only knows neutral ruby segments. The UI gets the parser through `AppServices`.
 - #9: Hidden furigana keep their space (`<rt>` invisible and `aria-hidden`), so the text does not jump when a help stage reveals them. Only `parseFurigana` and `isKanji` are ported; `stripFurigana` and `furiganaReading` follow with #13.
+- #10: Reveal logic is a pure state machine in `domain/card-reveal.ts`. Visible fields accumulate (each field once; furigana on as soon as a revealed stage shows them). Stages that add nothing (empty fields, furigana for text without readings) are skipped; whether text has readings comes in as a function (`parseRubyText`), so the domain stays language-neutral.
+- #10: After flipping, answer is shown; each extra stage has its own optional button and key (default `E`, `R`, `T`; Space reveals the next extra). Extras do not count as help. Digits stay reserved for rating.
+- #10: Module schema additions (ADR 0007, no migration): optional stage `label` (required for extras, used as button text) and field `language: 'target' | 'source'` (furigana only on target fields).
+- #10: Key bindings are central in `domain/key-bindings.ts` (named actions, defaults from SPEC §12, validated: no duplicates). Settings get optional `keyBindings` overrides merged with the defaults; components read bindings from the services. A settings page to change them is a separate story in M3.
+- #10: Cards are shown on a dev-only page `/dev/card` with a small self-made sample set in `testdata/`. Rating, answer duration and the log follow with #11.
 
 Found during the work:
 

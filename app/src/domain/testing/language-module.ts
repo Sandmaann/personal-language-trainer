@@ -13,15 +13,35 @@ export function createTestLanguageModule(): LanguageModule {
         id: 'word',
         label: { en: 'Word', de: 'Wort' },
         fields: [
-          { id: 'term', label: { en: 'Term' }, required: true, furigana: true },
-          { id: 'translation', label: { en: 'Translation' }, required: true, furigana: false },
-          { id: 'note', label: { en: 'Note' }, required: false, furigana: false },
+          { id: 'term', label: { en: 'Term' }, required: true, language: 'target', furigana: true },
+          {
+            id: 'translation',
+            label: { en: 'Translation' },
+            required: true,
+            language: 'source',
+            furigana: false,
+          },
+          {
+            id: 'note',
+            label: { en: 'Note' },
+            required: false,
+            language: 'source',
+            furigana: false,
+          },
         ],
       },
       {
         id: 'symbol',
         label: { en: 'Symbol' },
-        fields: [{ id: 'glyph', label: { en: 'Glyph' }, required: true, furigana: false }],
+        fields: [
+          {
+            id: 'glyph',
+            label: { en: 'Glyph' },
+            required: true,
+            language: 'target',
+            furigana: false,
+          },
+        ],
       },
     ],
     cardTypes: [
@@ -32,9 +52,13 @@ export function createTestLanguageModule(): LanguageModule {
         exerciseVariant: '1',
         stages: [
           { kind: 'question', fields: [{ field: 'term', furigana: false }] },
-          { kind: 'help', fields: [{ field: 'term', furigana: true }] },
+          {
+            kind: 'help',
+            label: { en: 'Reading' },
+            fields: [{ field: 'term', furigana: true }],
+          },
           { kind: 'answer', fields: [{ field: 'translation', furigana: false }] },
-          { kind: 'extra', fields: [{ field: 'note', furigana: false }] },
+          { kind: 'extra', label: { en: 'Note' }, fields: [{ field: 'note', furigana: false }] },
         ],
       },
       {
