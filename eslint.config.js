@@ -75,6 +75,8 @@ export default defineConfig([
         { type: 'application', pattern: 'app/src/application' },
         { type: 'adapters', pattern: 'app/src/adapters' },
         { type: 'ui', pattern: 'app/src/ui' },
+        // Language modules (ADR 0007): configuration the composition root loads and validates.
+        { type: 'modules', pattern: 'modules' },
       ],
     },
     rules: {
@@ -110,7 +112,9 @@ export default defineConfig([
             },
             {
               from: { file: { categories: 'entry' } },
-              allow: { to: { element: { types: ['domain', 'application', 'adapters', 'ui'] } } },
+              allow: {
+                to: { element: { types: ['domain', 'application', 'adapters', 'ui', 'modules'] } },
+              },
             },
             {
               from: { element: { types: ['domain', 'application'] } },

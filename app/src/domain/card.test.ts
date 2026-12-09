@@ -25,6 +25,7 @@ describe('cardSchema', () => {
     createdAt: '2026-12-08T10:00:00.000Z',
     updatedAt: '2026-12-08T10:00:00.000Z',
     entryId: '5d1e2c3b-4a59-4f6e-8d7c-1b2a3c4d5e6f',
+    cardType: 'vocabulary-forward',
     exerciseVariant: EXERCISE_VARIANT.multipleChoice,
   };
 
@@ -34,6 +35,11 @@ describe('cardSchema', () => {
 
   it('rejects a card without exercise variant', () => {
     expect(cardSchema.safeParse(omit(card, 'exerciseVariant')).success).toBe(false);
+  });
+
+  it('rejects a card without a valid card type', () => {
+    expect(cardSchema.safeParse(omit(card, 'cardType')).success).toBe(false);
+    expect(cardSchema.safeParse({ ...card, cardType: 'vocabulary forward' }).success).toBe(false);
   });
 
   it('rejects a card without entry', () => {

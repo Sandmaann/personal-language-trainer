@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { moduleIdSchema } from './module-id';
 import { baseRecordSchema, timestampSchema, uuidSchema } from './record';
 
 /** Reference to a stored media file. Media stays empty in the MVP (SPEC §6). */
@@ -32,7 +33,9 @@ export const provenanceSchema = z.discriminatedUnion('kind', [
 export type Provenance = z.infer<typeof provenanceSchema>;
 
 export const entrySchema = baseRecordSchema.extend({
-  /** Content fields; the language module defines which fields exist. */
+  /** Entry type of the language module; it defines which fields exist. */
+  entryType: moduleIdSchema,
+  /** Content fields, keyed by field ID of the entry type. */
   fields: z.record(z.string(), z.string()),
   categoryIds: z.array(uuidSchema),
   media: entryMediaSchema,

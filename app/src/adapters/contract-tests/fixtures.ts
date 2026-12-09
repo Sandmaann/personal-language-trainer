@@ -23,6 +23,7 @@ function base(id: number): BaseRecord {
 export function makeEntry(id: number, overrides: Partial<Entry> = {}): Entry {
   return {
     ...base(id),
+    entryType: 'vocabulary',
     fields: { front: '水[みず]', back: 'Wasser' },
     categoryIds: [],
     media: EMPTY_MEDIA,
@@ -32,7 +33,13 @@ export function makeEntry(id: number, overrides: Partial<Entry> = {}): Entry {
 }
 
 export function makeCard(id: number, overrides: Partial<Card> = {}): Card {
-  return { ...base(id), entryId: uuid(1000), exerciseVariant: '1', ...overrides };
+  return {
+    ...base(id),
+    entryId: uuid(1000),
+    cardType: 'vocabulary-forward',
+    exerciseVariant: '1',
+    ...overrides,
+  };
 }
 
 export function makeCategory(id: number, overrides: Partial<Category> = {}): Category {

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { moduleIdSchema } from './module-id';
 import { baseRecordSchema, uuidSchema } from './record';
 
 /**
@@ -15,6 +16,8 @@ export const EXERCISE_VARIANT = {
 
 export const cardSchema = baseRecordSchema.extend({
   entryId: uuidSchema,
+  /** Card type of the language module; it defines the stages. Cards copy no entry fields. */
+  cardType: moduleIdSchema,
   exerciseVariant: exerciseVariantSchema,
 });
 export type Card = z.infer<typeof cardSchema>;
