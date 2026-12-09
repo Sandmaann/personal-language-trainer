@@ -26,3 +26,34 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build
+
+  # Reports the mutation score only (SPEC §13); not a required check.
+  mutation:
+    name: mutation
+    # Push only: on a pull request the same commit already ran on push.
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Earlier results let Stryker test only mutants in changed source or test files.
+      # A new branch starts from main's results; caches from main are readable on every branch.
+      - uses: actions/cache@v6
+        with:
+          path: reports/stryker-incremental.json
+          key: stryker-${{ github.ref_name }}-${{ github.sha }}
+          restore-keys: |
+            stryker-${{ github.ref_name }}-
+            stryker-main-
+      - run: npm run test:mutation -- --incremental
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mutation-report
+          path: reports/mutation/
+          if-no-files-found: ignore
