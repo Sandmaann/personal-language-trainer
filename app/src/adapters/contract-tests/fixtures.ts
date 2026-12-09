@@ -3,6 +3,7 @@ import type { Category } from '../../domain/category';
 import { EMPTY_MEDIA, type Entry } from '../../domain/entry';
 import { DEFAULT_LANGUAGE_PAIR, LOCAL_USER_ID, type BaseRecord } from '../../domain/record';
 import { REVIEW_EVENT_SCHEMA_VERSION, type ReviewEvent } from '../../domain/review-event';
+import type { CardState } from '../../domain/scheduling';
 import { DEFAULT_SETTINGS_VALUES, type Settings } from '../../domain/settings';
 
 /** Deterministic UUID for test data: `uuid(1)` = `00000000-0000-4000-8000-000000000001`. */
@@ -58,6 +59,8 @@ export function makeRatingEvent(
     eventSchemaVersion: REVIEW_EVENT_SCHEMA_VERSION,
     rating: 'good',
     dontKnow: false,
+    helpStagesUsed: 0,
+    answerDurationMs: 4000,
     ...overrides,
   };
 }
@@ -83,4 +86,22 @@ export function makeSettings(id: number, overrides: Partial<Settings> = {}): Set
 
 export function byId<T extends { id: string }>(records: T[]): T[] {
   return [...records].sort((a, b) => a.id.localeCompare(b.id));
+}
+
+export function makeCardState(cardId: number, overrides: Partial<CardState> = {}): CardState {
+  return {
+    cardId: uuid(cardId),
+    due: '2026-12-12T10:00:00.000Z',
+    lastReview: '2026-12-08T10:00:00.000Z',
+    phase: 'review',
+    reps: 1,
+    lapses: 0,
+    stability: 3.9,
+    stabilityFast: 3.1,
+    difficulty: 3.5,
+    scheduledDays: 4,
+    learningStep: 0,
+    scheduleStatus: 'review',
+    ...overrides,
+  };
 }

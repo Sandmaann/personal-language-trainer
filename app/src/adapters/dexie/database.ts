@@ -4,6 +4,7 @@ import type { Category } from '../../domain/category';
 import type { Entry } from '../../domain/entry';
 import type { Profile } from '../../domain/profile';
 import type { ReviewEvent } from '../../domain/review-event';
+import type { CardState } from '../../domain/scheduling';
 import type { Settings } from '../../domain/settings';
 
 /**
@@ -32,6 +33,11 @@ export const SCHEMA_VERSIONS: readonly SchemaVersion[] = [
       settings: 'userId',
     },
   },
+  {
+    version: 2,
+    // Rebuildable cache of card state (ADR 0009); `due` for the study session.
+    stores: { cardStates: 'cardId, due' },
+  },
 ];
 
 export const DATABASE_NAME = 'personal-language-trainer';
@@ -43,6 +49,7 @@ export class AppDatabase extends Dexie {
   declare readonly reviewEvents: Table<ReviewEvent, string>;
   declare readonly categories: Table<Category, string>;
   declare readonly settings: Table<Settings, string>;
+  declare readonly cardStates: Table<CardState, string>;
 
   constructor(
     name: string = DATABASE_NAME,

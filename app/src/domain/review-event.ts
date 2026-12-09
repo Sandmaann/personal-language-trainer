@@ -11,6 +11,9 @@ const eventBaseSchema = baseRecordSchema.extend({
 });
 
 export const ratingSchema = z.enum(['again', 'hard', 'good', 'easy']);
+
+/** Longer answers are capped: the learner most likely left the card open (SPEC §9). */
+export const MAX_ANSWER_DURATION_MS = 60 * 60 * 1000;
 export type Rating = z.infer<typeof ratingSchema>;
 
 export const ratingEventSchema = eventBaseSchema.extend({
@@ -18,6 +21,10 @@ export const ratingEventSchema = eventBaseSchema.extend({
   rating: ratingSchema,
   /** "Don't know" counts as Again but is stored separately (SPEC §9). */
   dontKnow: z.boolean(),
+  /** Help stages revealed before flipping; any help limits the rating to Hard. */
+  helpStagesUsed: z.number().int().nonnegative(),
+  /** From showing the card to rating it. */
+  answerDurationMs: z.number().int().nonnegative().max(MAX_ANSWER_DURATION_MS),
   /** Option the learner picked in a multiple-choice exercise. */
   chosenOptionId: z.string().min(1).optional(),
 });

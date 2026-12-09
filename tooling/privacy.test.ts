@@ -61,6 +61,8 @@ const APPROVED_RUNTIME_DEPENDENCIES = [
   'react-dom',
   'react-i18next',
   'react-router',
+  // Scheduling (SPEC §9); checked: no network calls, only URLs in comments and messages.
+  'ts-fsrs',
   'workbox-window',
   'zod',
 ];

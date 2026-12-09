@@ -16,6 +16,8 @@ import { watchSettings } from './application/settings/watch-settings';
 import { rubyTextParser, type LanguageExtensions } from './domain/language-extensions';
 import { languageModuleSchema } from './domain/language-module';
 import { DEFAULT_LANGUAGE_PAIR, LOCAL_USER_ID } from './domain/record';
+import { createScheduler } from './domain/scheduling';
+import { previewNextDue } from './application/reviews/preview-next-due';
 import { resolveUiLanguage } from './domain/ui-language';
 import { I18nextProvider } from 'react-i18next';
 import { createBrowserRouter } from 'react-router';
@@ -66,6 +68,12 @@ syncSystemCategories({
   console.error('Syncing system categories failed', error);
 });
 
+// Loads in the background; only rating waits for it and reports a failure as an error value (ADR 0009).
+const scheduler = createScheduler();
+scheduler.catch((error: unknown) => {
+  console.error('Loading the scheduler failed', error);
+});
+
 const services: AppServices = {
   watchSettings: (observer) => watchSettings(settingsDependencies, observer),
   updateSettings: (input) => updateSettings(settingsDependencies, input),
@@ -73,6 +81,7 @@ const services: AppServices = {
   applyAppUpdate: () => appUpdates.apply(),
   parseRubyText: rubyTextParser(selectedModule?.extensions ?? {}),
   languageModule,
+  previewNextDue: (input) => previewNextDue({ clock, scheduler }, input),
 };
 
 // Start in the browser language; LanguageSync switches once the saved setting is loaded.

@@ -10,7 +10,7 @@ import { createI18n } from '../i18n/i18n';
 import { ServicesProvider } from '../services-context';
 import { parseBrackets } from '../testing/ruby';
 import { createTestServices } from '../testing/services';
-import { RevealCard } from './RevealCard';
+import { RevealCard, type RatingResult } from './RevealCard';
 
 const module = createTestLanguageModule();
 const wordType = at(module.entryTypes, 0);
@@ -29,6 +29,7 @@ interface Options {
   fields?: Entry['fields'];
   keyBindings?: KeyBindings;
   onFlip?: (result: { helpStagesUsed: number }) => void;
+  onRate?: (result: RatingResult) => void;
   onOutside?: () => void;
   language?: 'en' | 'de';
 }
@@ -38,6 +39,7 @@ function renderCard({
   fields = word,
   keyBindings = DEFAULT_KEY_BINDINGS,
   onFlip,
+  onRate,
   onOutside = () => undefined,
   language = 'en',
 }: Options = {}) {
@@ -54,6 +56,7 @@ function renderCard({
           fields={fields}
           keyBindings={keyBindings}
           {...(onFlip ? { onFlip } : {})}
+          {...(onRate ? { onRate } : {})}
         />
       </I18nextProvider>
     </ServicesProvider>,
@@ -350,5 +353,147 @@ describe('RevealCard keyboard', () => {
     fireEvent.keyDown(document.body, { key: 'Enter' });
 
     expect(onFlip).not.toHaveBeenCalled();
+  });
+});
+
+describe('RevealCard rating', () => {
+  const ratingButton = (name: RegExp) =>
+    within(screen.getByRole('group', { name: 'How well did you know it?' })).getByRole('button', {
+      name,
+    });
+
+  it('shows no rating before flipping', () => {
+    renderCard({ onRate: vi.fn() });
+    expect(screen.queryByRole('group', { name: 'How well did you know it?' })).toBeNull();
+  });
+
+  it('shows no rating without a rating handler', async () => {
+    const user = userEvent.setup();
+    renderCard();
+    await user.keyboard('{Enter}');
+    expect(screen.queryByRole('group', { name: 'How well did you know it?' })).toBeNull();
+  });
+
+  it('offers Again, Hard, Good, Easy and "don\'t know" with their keys after flipping', async () => {
+    const user = userEvent.setup();
+    renderCard({ onRate: vi.fn() });
+    await user.keyboard('{Enter}');
+
+    for (const [name, key] of [
+      [/Again/, '1'],
+      [/Hard/, '2'],
+      [/Good/, '3'],
+      [/Easy/, '4'],
+      [/Don't know/, '0'],
+    ] as const) {
+      const button = ratingButton(name);
+      expect(button).toBeEnabled();
+      expect(button).toHaveAttribute('aria-keyshortcuts', key);
+      expect(button).toHaveTextContent(key);
+    }
+    expect(screen.queryByText('After help: at most Hard')).toBeNull();
+  });
+
+  it('rates by touch with the help stages used and the answer duration', async () => {
+    const user = userEvent.setup();
+    const onRate = vi.fn();
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1_000);
+    renderCard({ onRate });
+    await user.keyboard('{Enter}');
+    now.mockReturnValue(5_250);
+
+    await user.click(ratingButton(/Good/));
+
+    expect(onRate).toHaveBeenCalledExactlyOnceWith({
+      answer: 'good',
+      helpStagesUsed: 0,
+      answerDurationMs: 4_250,
+    });
+    now.mockRestore();
+  });
+
+  it.each([
+    ['1', 'again'],
+    ['2', 'hard'],
+    ['3', 'good'],
+    ['4', 'easy'],
+    ['0', 'dont-know'],
+  ])('rates with key %s as %s', async (key, answer) => {
+    const user = userEvent.setup();
+    const onRate = vi.fn();
+    renderCard({ onRate });
+    await user.keyboard('{Enter}');
+
+    await user.keyboard(key);
+
+    expect(onRate).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ answer }));
+  });
+
+  it('ignores rating keys before flipping', async () => {
+    const user = userEvent.setup();
+    const onRate = vi.fn();
+    renderCard({ onRate });
+    await user.keyboard('3');
+    expect(onRate).not.toHaveBeenCalled();
+  });
+
+  it('allows at most Hard after help, by touch and by key', async () => {
+    const user = userEvent.setup();
+    const onRate = vi.fn();
+    renderCard({ onRate });
+    await user.keyboard(' ');
+    await user.keyboard('{Enter}');
+
+    expect(ratingButton(/Good/)).toBeDisabled();
+    expect(ratingButton(/Easy/)).toBeDisabled();
+    expect(ratingButton(/Hard/)).toBeEnabled();
+    expect(ratingButton(/Don't know/)).toBeEnabled();
+    expect(screen.getByText('After help: at most Hard')).toBeInTheDocument();
+
+    await user.keyboard('3');
+    await user.keyboard('4');
+    expect(onRate).not.toHaveBeenCalled();
+
+    await user.keyboard('2');
+    expect(onRate).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ answer: 'hard', helpStagesUsed: 1 }),
+    );
+  });
+
+  it('counts furigana as help for the rating', async () => {
+    const user = userEvent.setup();
+    renderCard({ cardType: noHelp, onRate: vi.fn() });
+    await user.keyboard('f');
+    await user.keyboard('{Enter}');
+    expect(ratingButton(/Good/)).toBeDisabled();
+  });
+
+  it('rates only once', async () => {
+    const user = userEvent.setup();
+    const onRate = vi.fn();
+    renderCard({ onRate });
+    await user.keyboard('{Enter}');
+
+    await user.keyboard('1');
+    await user.keyboard('3');
+
+    expect(onRate).toHaveBeenCalledOnce();
+    expect(ratingButton(/Good/)).toBeDisabled();
+  });
+
+  it('keeps the extras available next to the rating', async () => {
+    const user = userEvent.setup();
+    renderCard({ onRate: vi.fn() });
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('button', { name: /Note/ })).toBeInTheDocument();
+  });
+
+  it('shows the rating in the UI language', async () => {
+    const user = userEvent.setup();
+    renderCard({ onRate: vi.fn(), language: 'de' });
+    await user.keyboard('{Enter}');
+    const group = screen.getByRole('group', { name: 'Wie gut wusstest du es?' });
+    expect(within(group).getByRole('button', { name: /Nochmal/ })).toBeInTheDocument();
+    expect(within(group).getByRole('button', { name: /Weiß nicht/ })).toBeInTheDocument();
   });
 });

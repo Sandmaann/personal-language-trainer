@@ -79,6 +79,10 @@ Agreed in the plan:
 - #10: Module schema additions (ADR 0007, no migration): optional stage `label` (required for extras, used as button text) and field `language: 'target' | 'source'` (furigana only on target fields).
 - #10: Key bindings are central in `domain/key-bindings.ts` (named actions, defaults from SPEC §12, validated: no duplicates). Settings get optional `keyBindings` overrides merged with the defaults; components get them as a prop from `useKeyBindings()`. A settings page to change them is #58 (M3).
 - #10: Cards are shown on a dev-only page `/dev/card` with a small self-made sample set in `testdata/`. Rating, answer duration and the log follow with #11.
+- #11: ts-fsrs 6 with its defaults (model FSRS-7, desired retention 0.9, deterministic fuzz), configured in one place in `domain/scheduling.ts`; settings for it come later. The scheduler is created in the background at start (ADR 0009); only rating waits for it, and a failure is the error value `scheduler-unavailable` with a clear message. Loading ts-fsrs lazily with the learning views is an option for M3 (#43).
+- #11: Card state is a rebuildable cache in its own Dexie table `cardStates` (key `cardId`, index `due`; schema version 2), not fields on the card. `rateCard` appends the event first, then saves the state; a missing state, or one that does not match the log, is rebuilt from it. Refresh events do not affect scheduling.
+- #11: "Help used → at most Hard" is a domain rule (`allowedRatings`), enforced by the use case as an error value and by the UI. Rating events gain `helpStagesUsed` and `answerDurationMs` (measured by the UI from showing the card to rating, capped at one hour); event schema version stays 1 because nothing wrote events yet. "Don't know" only after flipping, stored as `again` with `dontKnow: true`.
+- #11: The dev page shows the computed next due date without storing anything.
 
 Found during the work:
 
@@ -90,6 +94,9 @@ Found during the work:
 - #10 (after the user's first test): furigana are a help of their own with a button and key `F` instead of a help stage; showing them counts as one help stage. The furigana-only help stages of vocabulary JP→DE and sentence JP→DE were removed; `furigana: true` on a stage now means "visible in this stage anyway". Flipping shows all readings for free. Inside the card its keys win over a focused card button, and a new card takes the focus, so Enter flips after "Next card". Kanji cards show the character without a reading on purpose; readings are the extra "Readings".
 - #10 (decided by the user): every card type has a free, optional hint as its help stage, so the learner decides per entry what helps (e.g. a kanji reading or a mnemonic). Vocabulary has one hint per direction (`hint-recognition`, `hint-production`; replaces `hint` from #8, no data existed yet); sentence and kanji have `hint`. Hints are marked as target-language text (`lang="ja"`, no furigana), because they often hold readings (SPEC §12); German words in a hint are then marked Japanese too, which the user accepted. Notes and explanations stay source-language text.
 - #8 (open for later): system category UUIDs are shared across language pairs, so a second source language (e.g. en→ja) needs its own handling in `syncSystemCategories`. `createEntry` does not yet check that category IDs exist, and fields have no size limit; both are needed once imports or AI write entries.
+- #11: ts-fsrs 6 creates its scheduler asynchronously and returns `Date` fields, so `domain/scheduling.ts` maps to a plain `CardState`; ts-fsrs is on the approved runtime dependency list after a check for network calls. Creating it takes about 25 ms on a desktop.
+- #11: The production bundle is about 627 kB minified (194 kB gzip) with ts-fsrs; loading ts-fsrs only with the learning views is an option for #43 (M3).
+- #11: Nothing in the app rates for real yet; `rateCard` is wired once the study session exists (M3). A user-facing message for `scheduler-unavailable` comes with it.
 
 ## To agree on in the plan
 

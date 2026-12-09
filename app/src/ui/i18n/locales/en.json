@@ -97,7 +97,14 @@
     "help": "Help",
     "helpNamed": "Help: {{label}}",
     "furigana": "Furigana",
-    "flip": "Flip"
+    "flip": "Flip",
+    "rate": "How well did you know it?",
+    "again": "Again",
+    "hard": "Hard",
+    "good": "Good",
+    "easy": "Easy",
+    "dontKnow": "Don't know",
+    "helpLimit": "After help: at most Hard"
   },
   "keys": {
     "space": "Space",
