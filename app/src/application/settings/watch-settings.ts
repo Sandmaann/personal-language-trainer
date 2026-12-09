@@ -1,7 +1,6 @@
 import {
   DEFAULT_SETTINGS_VALUES,
   settingsValuesSchema,
-  type Settings,
   type SettingsValues,
 } from '../../domain/settings';
 import type { Observer, Unsubscribe } from '../ports/observer';
@@ -16,13 +15,15 @@ export function watchSettings(
 ): Unsubscribe {
   return settingsRepository.watch(userId, {
     next: (settings) => {
-      observer.next(toValues(settings));
+      if (!settings) {
+        observer.next(DEFAULT_SETTINGS_VALUES);
+        return;
+      }
+      // Parsing keeps only the values; optional ones the learner never set stay absent.
+      const values = settingsValuesSchema.safeParse(settings);
+      if (values.success) observer.next(values.data);
+      else observer.error(values.error);
     },
     error: observer.error,
   });
-}
-
-function toValues(settings: Settings | undefined): SettingsValues {
-  // Parsing keeps only the values; optional ones the learner never set stay absent.
-  return settings ? settingsValuesSchema.parse(settings) : DEFAULT_SETTINGS_VALUES;
 }

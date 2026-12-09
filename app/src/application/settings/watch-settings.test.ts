@@ -75,6 +75,22 @@ describe('watchSettings', () => {
     unsubscribe();
   });
 
+  it('reports saved values that do not match the schema as an error', async () => {
+    const settingsRepository = createInMemorySettingsRepository();
+    await settingsRepository.save({ ...saved, theme: 'blue' } as unknown as typeof saved);
+    const errors: unknown[] = [];
+
+    const unsubscribe = watchSettings(
+      { settingsRepository, userId: LOCAL_USER_ID },
+      { next: () => undefined, error: (error) => errors.push(error) },
+    );
+
+    await vi.waitFor(() => {
+      expect(errors).toHaveLength(1);
+    });
+    unsubscribe();
+  });
+
   it('passes repository errors on', () => {
     const failure = new Error('storage unavailable');
     const settingsRepository: SettingsRepository = {

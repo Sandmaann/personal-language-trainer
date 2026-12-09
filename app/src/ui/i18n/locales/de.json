@@ -137,6 +137,7 @@
     "duplicate": {
       "strong": "Diesen Eintrag hast du schon:",
       "light": "Ähnliche Einträge, die du schon hast:"
-    }
+    },
+    "loadFailed": "Deine Daten konnten nicht geladen werden. Bitte lade die Seite neu."
   }
 }

@@ -75,6 +75,8 @@ Found during the work:
 - #13: The form keeps entry type and categories after saving and only empties the fields, for entering several words in a row.
 - #13: Duplicate links show the main field of the existing entry with its readings. The check runs on every change; data is local, so there is no delay.
 - #13: `watchSettings` now passes every saved value through the settings schema, so new optional settings need no change there.
+- #13: The duplicate check loads all entries on every change. Fine for hand-made data; after a large list import (M4) it may need a short delay or an index.
+- #13: Category checkboxes have no `lang`; own categories in Japanese would lack it. To handle with #16 (creating categories).
 
 ## To agree on in the plan
 

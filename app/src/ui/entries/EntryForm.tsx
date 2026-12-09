@@ -111,9 +111,9 @@ export function EntryForm({
               }}
             />
             {field.furigana && text.trim() !== '' && (
-              <p className={styles.preview} aria-label={t('entries.preview')}>
+              <div className={styles.preview} role="group" aria-label={t('entries.preview')}>
                 <FuriganaText text={text} showFurigana />
-              </p>
+              </div>
             )}
           </div>
         );

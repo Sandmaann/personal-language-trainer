@@ -76,4 +76,33 @@ describe('EntryPage', () => {
       );
     },
   );
+
+  it('shows brackets as text in a field without furigana', async () => {
+    const entryRepository = createInMemoryEntryRepository();
+    await entryRepository.save({
+      ...record,
+      id: ENTRY_ID,
+      entryType: 'symbol',
+      fields: { glyph: 'x[y]' },
+      categoryIds: [],
+      media: EMPTY_MEDIA,
+      provenance: { kind: 'manual' },
+    });
+    renderApp({
+      path: `/entries/${ENTRY_ID}`,
+      services: createTestServices({ entryRepository, parseRubyText: parseBrackets }),
+    });
+
+    const glyph = await screen.findByText('x[y]');
+    expect(glyph).toHaveAttribute('lang', 'ja');
+    expect(document.querySelector('rt')).toBeNull();
+  });
+
+  it('says when the data cannot be loaded', async () => {
+    const entryRepository = createInMemoryEntryRepository();
+    entryRepository.get = () => Promise.reject(new Error('storage unavailable'));
+    renderApp({ path: `/entries/${ENTRY_ID}`, services: createTestServices({ entryRepository }) });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not load your data.');
+  });
 });

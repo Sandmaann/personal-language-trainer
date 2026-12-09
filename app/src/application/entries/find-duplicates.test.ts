@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createInMemoryEntryRepository } from '../../adapters/in-memory/entry-repository';
+import { MAX_FIELD_LENGTH } from '../../domain/entry';
 import type { RubySegment } from '../../domain/language-extensions';
 import { createTestLanguageModule } from '../../domain/testing/language-module';
 import { testEntry, testUuid } from '../testing/entries';
@@ -29,7 +30,9 @@ describe('findDuplicates', () => {
       entryType: 'word',
       fields: { term: 'ab[xy]', translation: 'two' },
     });
-    expect(result).toEqual({ matches: [{ entryId: testUuid(1), level: 'strong' }] });
+    expect(result).toEqual({
+      matches: [{ entryId: testUuid(1), level: 'strong', text: 'ab[xy]' }],
+    });
   });
 
   it('reports a light match for the same written form with another reading', async () => {
@@ -37,7 +40,9 @@ describe('findDuplicates', () => {
       entryType: 'word',
       fields: { term: 'ab[zz]', translation: 'two' },
     });
-    expect(result).toEqual({ matches: [{ entryId: testUuid(1), level: 'light' }] });
+    expect(result).toEqual({
+      matches: [{ entryId: testUuid(1), level: 'light', text: 'ab[xy]' }],
+    });
   });
 
   it('leaves out the entry being edited', async () => {
@@ -55,6 +60,15 @@ describe('findDuplicates', () => {
       fields: { term: 'ab[xy]' },
     });
     expect(result).toEqual({ matches: [] });
+  });
+
+  it('rejects a field longer than the limit', async () => {
+    await expect(
+      findDuplicates(await setup(), {
+        entryType: 'word',
+        fields: { term: 'a'.repeat(MAX_FIELD_LENGTH + 1) },
+      }),
+    ).rejects.toThrow();
   });
 
   it('throws on malformed input', async () => {

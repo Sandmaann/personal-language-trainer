@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { findDuplicateEntries } from '../../domain/duplicate-entries';
+import { duplicateKeyFields, findDuplicateEntries } from '../../domain/duplicate-entries';
+import { MAX_FIELD_LENGTH } from '../../domain/entry';
 import { findEntryType } from '../../domain/language-module';
 import { uuidSchema } from '../../domain/record';
 import type { EntryDependencies } from './dependencies';
@@ -7,7 +8,7 @@ import type { EntryDependencies } from './dependencies';
 export const findDuplicatesInputSchema = z
   .object({
     entryType: z.string(),
-    fields: z.record(z.string(), z.string()),
+    fields: z.record(z.string(), z.string().max(MAX_FIELD_LENGTH)),
     /** The entry being edited, so it does not match itself. */
     excludeEntryId: uuidSchema.optional(),
   })
@@ -15,7 +16,14 @@ export const findDuplicatesInputSchema = z
 export type FindDuplicatesInput = z.input<typeof findDuplicatesInputSchema>;
 
 export const findDuplicatesOutputSchema = z.object({
-  matches: z.array(z.object({ entryId: uuidSchema, level: z.enum(['strong', 'light']) })),
+  matches: z.array(
+    z.object({
+      entryId: uuidSchema,
+      level: z.enum(['strong', 'light']),
+      /** Main field of the existing entry, so the learner recognises it. */
+      text: z.string(),
+    }),
+  ),
 });
 export type FindDuplicatesOutput = z.infer<typeof findDuplicatesOutputSchema>;
 
@@ -35,5 +43,12 @@ export async function findDuplicates(
     { fields, ...(excludeEntryId && { excludeEntryId }) },
     entries,
   );
-  return findDuplicatesOutputSchema.parse({ matches });
+  const main = duplicateKeyFields(type).main;
+  const byId = new Map(entries.map((entry) => [entry.id, entry]));
+  return findDuplicatesOutputSchema.parse({
+    matches: matches.map((match) => ({
+      ...match,
+      text: (main && byId.get(match.entryId)?.fields[main]) ?? '',
+    })),
+  });
 }

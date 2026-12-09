@@ -203,4 +203,39 @@ describe('NewEntryPage', () => {
     expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
   });
+
+  it('keeps categories the learner picked before the preselection arrived', async () => {
+    const entryRepository = createInMemoryEntryRepository();
+    await entryRepository.save(entry('00000000-0000-4000-8000-000000000901', { term: 'x' }, [OWN]));
+    const categoryRepository = createInMemoryCategoryRepository();
+    await categoryRepository.save(category(LEVEL_A1, 'A1', 'Level', 'system'));
+    await categoryRepository.save(category(OWN, 'Doctor', 'Topic', 'own'));
+    let release: () => void = () => undefined;
+    const services = createTestServices({ entryRepository, categoryRepository });
+    const recent = services.getRecentCategoryIds;
+    services.getRecentCategoryIds = async () => {
+      await new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      return recent();
+    };
+    const user = userEvent.setup();
+    renderApp({ path: '/entries/new', services });
+
+    await user.click(await screen.findByRole('checkbox', { name: 'A1' }));
+    release();
+
+    await waitFor(() => {
+      expect(screen.getByRole('checkbox', { name: 'A1' })).toBeChecked();
+    });
+    expect(screen.getByRole('checkbox', { name: 'Doctor' })).not.toBeChecked();
+  });
+
+  it('says when the data cannot be loaded', async () => {
+    const categoryRepository = createInMemoryCategoryRepository();
+    categoryRepository.list = () => Promise.reject(new Error('storage unavailable'));
+    renderApp({ path: '/entries/new', services: createTestServices({ categoryRepository }) });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not load your data.');
+  });
 });

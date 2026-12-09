@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router';
 import type { CategoryView } from '../../application/categories/list-categories';
 import type { GetEntryOutput } from '../../application/entries/get-entry';
 import { FuriganaText } from '../components/FuriganaText';
+import { JapaneseText } from '../JapaneseText';
 import { useModuleLabel } from '../module-label';
 import { useServices } from '../services-context';
 import { useCategoryGroups } from './category-options';
@@ -17,16 +18,20 @@ export function EntryPage() {
   const services = useServices();
   const { languageModule } = services;
   const [result, setResult] = useState<GetEntryOutput | undefined>(undefined);
+  const [failed, setFailed] = useState(false);
   const [categories, setCategories] = useState<CategoryView[]>([]);
   const groups = useCategoryGroups(categories, languageModule);
 
   useEffect(() => {
     let active = true;
-    void Promise.all([services.getEntry({ entryId }), services.listCategories()]).then(
+    Promise.all([services.getEntry({ entryId }), services.listCategories()]).then(
       ([entry, list]) => {
         if (!active) return;
         setResult(entry);
         setCategories(list.categories);
+      },
+      () => {
+        if (active) setFailed(true);
       },
     );
     return () => {
@@ -34,6 +39,7 @@ export function EntryPage() {
     };
   }, [services, entryId]);
 
+  if (failed) return <p role="alert">{t('entries.loadFailed')}</p>;
   if (!result) return null;
   if (!result.ok) {
     return (
@@ -63,7 +69,13 @@ export function EntryPage() {
             <div key={field.id} className={styles.field}>
               <dt>{label(field.label)}</dt>
               <dd>
-                {field.language === 'target' ? <FuriganaText text={text} showFurigana /> : text}
+                {field.furigana ? (
+                  <FuriganaText text={text} showFurigana />
+                ) : field.language === 'target' ? (
+                  <JapaneseText>{text}</JapaneseText>
+                ) : (
+                  text
+                )}
               </dd>
             </div>
           );
