@@ -206,7 +206,8 @@ function ExtraButtons({ plan, state, keyBindings, onReveal }: ExtraButtonsProps)
         }}
         aria-keyshortcuts={keys.map(ariaKey).join(' ') || undefined}
       >
-        {stage.label ? label(stage.label) : index + 1}
+        {/* The schema requires a label on every extra. */}
+        {label(stage.label ?? { en: '' })}
         {keys.map((key) => (
           <KeyHint key={key} keyName={key} />
         ))}

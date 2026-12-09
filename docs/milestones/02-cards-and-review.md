@@ -69,7 +69,7 @@ Agreed in the plan:
 - #7: Mutation score target high 80 %, low 70 %, reported only (no `break` threshold); enforcing it is a later issue. CI runs Stryker's incremental mode with the incremental file kept in the Actions cache. No TypeScript checker unless type-invalid mutants distort the results.
 - #8: The language module is JSON validated by a zod schema in `domain` (ADR 0007): entry types with fields, card types with stages (question → help* → answer → extra*), system categories with fixed UUIDs. Labels as `{ en, de }` in the module, English as fallback.
 - #8: Entries store `entryType`, cards `cardType` (module IDs). Cards copy no fields; stages live only in the module. No migration, because no entries or cards can exist yet.
-- #8: Fields: vocabulary word*, meaning*, hint, notes, example; sentence sentence*, translation*, explanation; kanji character*, meaning*, on readings, kun readings, example words (* required).
+- #8: Fields: vocabulary word*, meaning*, hint, notes, example; sentence sentence*, translation*, explanation; kanji character*, meaning*, on readings, kun readings, example words (* required). (hints changed in #10, see below)
 - #8: System categories: levels N5–N1 and 12 parts of speech; stored with English names, synced at app start (missing ones created, existing ones unchanged).
 - #8: Entry and cards are saved one after another, without a shared transaction. Empty help stages are skipped in #10. Module code extensions are decided in #9.
 - #9: The furigana parser (ported from jlpt-prep, MIT) lives in `modules/ja/` as the first module code extension (ADR 0008; extensions are optional with a neutral fallback, so a module without special rules is JSON only); the core only knows neutral ruby segments. The UI gets the parser through `AppServices`.
@@ -77,7 +77,7 @@ Agreed in the plan:
 - #10: Reveal logic is a pure state machine in `domain/card-reveal.ts`. Visible fields accumulate (each field once; furigana on as soon as a revealed stage shows them). Stages that add nothing (empty fields, furigana for text without readings) are skipped; whether text has readings comes in as a function (`parseRubyText`), so the domain stays language-neutral.
 - #10: After flipping, answer is shown; each extra stage has its own optional button and key (default `E`, `R`, `T`; Space reveals the next extra). Extras do not count as help. Digits stay reserved for rating.
 - #10: Module schema additions (ADR 0007, no migration): optional stage `label` (required for extras, used as button text) and field `language: 'target' | 'source'` (furigana only on target fields).
-- #10: Key bindings are central in `domain/key-bindings.ts` (named actions, defaults from SPEC §12, validated: no duplicates). Settings get optional `keyBindings` overrides merged with the defaults; components read bindings from the services. A settings page to change them is a separate story in M3.
+- #10: Key bindings are central in `domain/key-bindings.ts` (named actions, defaults from SPEC §12, validated: no duplicates). Settings get optional `keyBindings` overrides merged with the defaults; components get them as a prop from `useKeyBindings()`. A settings page to change them is #58 (M3).
 - #10: Cards are shown on a dev-only page `/dev/card` with a small self-made sample set in `testdata/`. Rating, answer duration and the log follow with #11.
 
 Found during the work:
