@@ -51,13 +51,26 @@ describe('updateSettings', () => {
     });
   });
 
-  it.each([{ theme: 'blue' }, { uiLanguage: 'ja' }, { fontSize: 'large' }])(
-    'rejects invalid input %j and saves nothing',
-    async (input) => {
-      const { settingsRepository, dependencies } = setup();
+  it('saves changed key bindings', async () => {
+    const { settingsRepository, dependencies } = setup();
 
-      await expect(updateSettings(dependencies, input as UpdateSettingsInput)).rejects.toThrow();
-      expect(await settingsRepository.get(LOCAL_USER_ID)).toBeUndefined();
-    },
-  );
+    const result = await updateSettings(dependencies, { keyBindings: { flip: 'f' } });
+
+    expect(result).toEqual({ uiLanguage: 'system', theme: 'system', keyBindings: { flip: 'f' } });
+    expect(await settingsRepository.get(LOCAL_USER_ID)).toMatchObject({
+      keyBindings: { flip: 'f' },
+    });
+  });
+
+  it.each([
+    { theme: 'blue' },
+    { uiLanguage: 'ja' },
+    { fontSize: 'large' },
+    { keyBindings: { flip: '1' } },
+  ])('rejects invalid input %j and saves nothing', async (input) => {
+    const { settingsRepository, dependencies } = setup();
+
+    await expect(updateSettings(dependencies, input as UpdateSettingsInput)).rejects.toThrow();
+    expect(await settingsRepository.get(LOCAL_USER_ID)).toBeUndefined();
+  });
 });

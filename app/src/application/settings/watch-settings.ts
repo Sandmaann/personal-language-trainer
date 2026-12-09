@@ -19,5 +19,6 @@ export function watchSettings(
 
 function toValues(settings: Settings | undefined): SettingsValues {
   if (!settings) return DEFAULT_SETTINGS_VALUES;
-  return { uiLanguage: settings.uiLanguage, theme: settings.theme };
+  const { uiLanguage, theme, keyBindings } = settings;
+  return keyBindings ? { uiLanguage, theme, keyBindings } : { uiLanguage, theme };
 }
