@@ -34,7 +34,7 @@ app/src/application/    use cases and ports (repository interfaces)
 app/src/adapters/       port implementations (Dexie, in-memory, …)
 app/src/ui/             React components and hooks
 modules/<lang>/         language modules (JSON configuration, ADR 0007; optional code extensions, ADR 0008)
-testdata/               freely licensed test data with source and licence
+testdata/               freely licensed or self-written test data with source and licence
 tooling/                test setup, tests for the tooling, own Vite plugins (tooling/vite/)
 ```
 
@@ -56,6 +56,7 @@ Dependencies point inward only. `eslint-plugin-boundaries` enforces this in `esl
 | `ui`          | `ui`, `application`, `domain`       |
 | `modules`     | `modules`, `domain`                 |
 | `main.tsx`    | all layers and `modules`            |
+| `ui/dev/`     | as `ui`, plus `testdata`            |
 
 Also: no React or React-bound packages (`react*`) in `domain`, `application` and `modules`, and `dexie` only in `adapters`. Imports that resolve to no layer are rejected too, and so are imports from new files directly under `app/src/` other than `main.tsx`. `modules/` is its own element type: only `main.tsx` may import a module, and module code follows the domain rules.
 
@@ -68,12 +69,21 @@ Decisions: [ADR 0007](adr/0007-language-modules-as-validated-json.md).
 - `modules/<lang>/module.json` defines entry types (fields), card types (stages) and system categories. The schema is `languageModuleSchema` in `domain/language-module.ts`; besides the shape it checks that stages show only fields of their entry type, follow question → help* → answer → extra*, and that IDs are unique.
 - `main.tsx` picks the module for the target language from `LANGUAGE_MODULES`, validates it at start and passes it to the use cases. A new language: add its JSON and one entry there.
 - Entry type, card type and field IDs are stored in entries and cards. Never rename or remove a released ID without a data migration; labels and stages can change freely.
-- Labels are `{ en, de }`; `en` is required as the fallback. `modules/ja/module.test.ts` checks the Japanese module, including German labels for everything.
+- Fields declare `language: 'target' | 'source'`; the UI marks target text with `lang`, and furigana are only allowed on target fields. Help and extra stages may have a `label` (required for extras, which get one button each).
+- Labels are `{ en, de }`; `en` is required as the fallback (`useModuleLabel` in the UI). `modules/ja/module.test.ts` checks the Japanese module, including German labels for everything.
 - System categories have fixed UUIDs. `syncSystemCategories` creates missing ones at every start and leaves existing ones unchanged.
 - `createEntry` validates fields against the entry type (`validateEntryFields`) and saves the entry with one card per card type (`createCardsForEntry`).
+- `main.tsx` also passes the validated module to the UI as plain data (`AppServices.languageModule`).
 - Code extensions (ADR 0008): `modules/<lang>/index.ts` exports `{ config, extensions }`; `extensions` implements `LanguageExtensions` from `domain/language-extensions.ts`. Every member is optional with a neutral fallback (`rubyTextParser` falls back to plain text), so a module without special rules is JSON only. `main.tsx` passes extensions to the UI through `AppServices` (e.g. `parseRubyText`).
 - Furigana: `modules/ja/furigana.ts` (ported from jlpt-prep, MIT, notice in the header) turns `漢字[かんじ]` into ruby segments; malformed notation stays text. Its tests are the ported ones.
 - Domain and use-case tests use the invented module from `domain/testing/language-module.ts`, not `ja`. `tooling/language-neutral-core.test.ts` fails on kana or kanji in non-test code of `domain` and `application`.
+
+### Card reveal and key bindings
+
+- `domain/card-reveal.ts` is a pure state machine for a free flashcard (SPEC §8): `planReveal` drops help and extra stages that would add nothing (empty fields, furigana for text without readings, via `hasRubyReading`), then `revealHelp`, `flip`, `revealExtra` and `revealNextExtra` move through it. `visibleFields` lists each field once, with furigana on as soon as a revealed stage shows them. Flipping shows all help stages; `helpStagesUsed` counts only those revealed before.
+- `ui/cards/RevealCard` renders it: buttons with key hints, one button per extra after flipping, `onFlip({ helpStagesUsed })` for the rating. It listens on `document`; a focused button handles its own Enter and Space, inputs and Ctrl/Alt/Meta are left alone.
+- Keys live in one place: `domain/key-bindings.ts` (named actions, defaults from SPEC §12, `E`/`R`/`T` for extras). Settings store only changed keys (`keyBindings`); a merge that uses a key twice is rejected. Components get the bindings as a prop from `useKeyBindings()`. A page to change them: #58.
+- `/dev/card` (dev server only) shows every card of `testdata/ja-sample-entries.json`.
 
 ### Local data
 

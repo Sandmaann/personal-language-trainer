@@ -86,6 +86,7 @@ Found during the work:
 - #8: `modules/` is part of `tsconfig.app.json` (with `resolveJsonModule`), so the module test type-checks against the domain schema. Linting forbids non-null assertions; tests use the `at()` helper in `domain/testing/`.
 - #8: The module schema also requires the question and answer stage to show a required field, so no card can have an empty front or back. `main.tsx` checks that the module's language matches the target language.
 - #9: `modules/` moved from `tsconfig.app.json` to `tsconfig.domain.json`; the layer rule now also covers module code (imports only `modules` and `domain`, no React or Dexie). `/dev/components` shows `FuriganaText` with a show/hide toggle.
+- #10: The UI gets the language module as plain data through `AppServices.languageModule`, since UI code may not import modules. Only `ui/dev/` may import `testdata/` (lint rule). Flipping shows the help stages not yet revealed as well; only those revealed before count as used. Key bindings already include the rating actions (`1`–`4`, `0`) for #11.
 - #8 (open for later): system category UUIDs are shared across language pairs, so a second source language (e.g. en→ja) needs its own handling in `syncSystemCategories`. `createEntry` does not yet check that category IDs exist, and fields have no size limit; both are needed once imports or AI write entries.
 
 ## To agree on in the plan
