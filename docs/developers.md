@@ -32,7 +32,7 @@ app/src/domain/         business rules, plain TypeScript
 app/src/application/    use cases and ports (repository interfaces)
 app/src/adapters/       port implementations (Dexie, in-memory, …)
 app/src/ui/             React components and hooks
-modules/<lang>/         language modules (JSON configuration, ADR 0007)
+modules/<lang>/         language modules (JSON configuration, ADR 0007; optional code extensions, ADR 0008)
 testdata/               freely licensed test data with source and licence
 tooling/                test setup, tests for the tooling, own Vite plugins (tooling/vite/)
 ```

@@ -83,6 +83,6 @@ Found during the work:
 
 ## To agree on in the plan
 
-- ~~Shape of the language module JSON~~ decided in #8 (ADR 0007); how module code extensions are registered is decided in #9.
+- ~~Shape of the language module JSON~~ decided in #8 (ADR 0007); ~~how module code extensions are registered~~ decided in #9 (ADR 0008).
 - FSRS parameters (defaults vs. configurable) and desired retention.
 - Mutation score target and whether CI reports or enforces it.

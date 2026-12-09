@@ -7,7 +7,10 @@ import type {
 import type { RubySegment } from '../domain/language-extensions';
 import type { SettingsValues } from '../domain/settings';
 
-/** Use cases with their dependencies already bound by the composition root (main.tsx). */
+/**
+ * Use cases with their dependencies already bound by the composition root (main.tsx), plus pure
+ * language functions from the module.
+ */
 export interface AppServices {
   watchSettings: (observer: Observer<SettingsValues>) => Unsubscribe;
   updateSettings: (input: UpdateSettingsInput) => Promise<UpdateSettingsOutput>;
