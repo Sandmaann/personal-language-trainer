@@ -12,6 +12,7 @@ const entry = {
   languagePair: DEFAULT_LANGUAGE_PAIR,
   createdAt: '2026-12-08T10:00:00.000Z',
   updatedAt: '2026-12-08T10:00:00.000Z',
+  entryType: 'vocabulary',
   fields: { front: '食[た]べる', back: 'essen' },
   categoryIds: [categoryA, categoryB],
   media: EMPTY_MEDIA,
@@ -22,6 +23,11 @@ describe('entrySchema', () => {
   it('accepts any number of categories', () => {
     expect(entrySchema.safeParse(entry).success).toBe(true);
     expect(entrySchema.safeParse({ ...entry, categoryIds: [] }).success).toBe(true);
+  });
+
+  it('rejects an entry without a valid entry type', () => {
+    expect(entrySchema.safeParse(omit(entry, 'entryType')).success).toBe(false);
+    expect(entrySchema.safeParse({ ...entry, entryType: 'Vocabulary' }).success).toBe(false);
   });
 
   it('rejects a category id that is not a UUID', () => {

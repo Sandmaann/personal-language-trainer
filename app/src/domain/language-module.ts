@@ -1,13 +1,7 @@
 import { z } from 'zod';
 import { exerciseVariantSchema } from './card';
+import { moduleIdSchema } from './module-id';
 import { languageTagSchema, uuidSchema } from './record';
-
-/**
- * IDs of entry types, card types and fields. They are stored in entries and cards, so they
- * must never be renamed once released (ADR 0007).
- */
-export const moduleIdSchema = z.string().regex(/^[a-z][a-z0-9-]*$/);
-export type ModuleId = z.infer<typeof moduleIdSchema>;
 
 /** Display name per UI language; English is the fallback and therefore required. */
 export const moduleLabelSchema = z.object({
