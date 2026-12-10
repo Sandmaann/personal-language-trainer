@@ -25,6 +25,28 @@ export function describeReviewLogContract(create: () => ReviewLog | Promise<Revi
       expect(await log.listByCard(uuid(202))).toEqual([]);
     });
 
+    it('lists the events since a time, oldest first, including that time', async () => {
+      const log = await create();
+      const before = makeRatingEvent(1, {
+        cardId: uuid(200),
+        occurredAt: '2026-12-08T03:59:59.999Z',
+      });
+      const atStart = makeRatingEvent(2, {
+        cardId: uuid(201),
+        occurredAt: '2026-12-08T04:00:00.000Z',
+      });
+      const later = makeRefreshEvent(3, {
+        cardId: uuid(200),
+        occurredAt: '2026-12-08T09:00:00.000Z',
+      });
+      await log.append(later);
+      await log.append(before);
+      await log.append(atStart);
+
+      expect(await log.listSince('2026-12-08T04:00:00.000Z')).toEqual([atStart, later]);
+      expect(await log.listSince('2026-12-09T00:00:00.000Z')).toEqual([]);
+    });
+
     it('stores rating and refresh events with their details', async () => {
       const log = await create();
       const card = uuid(200);

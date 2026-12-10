@@ -77,6 +77,12 @@ Found during the work:
 - #13: `watchSettings` now passes every saved value through the settings schema, so new optional settings need no change there.
 - #13: The duplicate check loads all entries on every change. Fine for hand-made data; after a large list import (M4) it may need a short delay or an index.
 - #13: Category checkboxes have no `lang`; own categories in Japanese would lack it. To handle with #16 (creating categories).
+- #12: Reading all cards, states and entries for every queue rebuild is a known cost (maintainer: keep an eye on it); revisit after large imports (M4).
+- #12: A card whose cached state was lost counts as new in the queue until it is rated again; `rateCard` then rebuilds its state from the log.
+- #12: With the FSRS defaults a new card rated Again is due again after 1 minute and Hard later the same day, so both come back at the end of the session; Good and Easy move it to review in days (checked: Good → 4 days, Easy → about 7 weeks).
+- #12: The multiple-choice criterion stays open until M5.
+- #12 (maintainer feedback after a first session): "Known at first try" counted Hard as known, which looked wrong after answers of 1 and 2; Hard stays counted by default but is now a setting. The summary gained first answers, help share, time and new/reviewed/repeated cards, each can be hidden. "N cards left" was misleading because learning cards with a short step kept coming first; the session now shows counters per stack, keeps learning cards until they are due (20 min learn ahead) and says when the next one comes (ADR 0010 updated).
+- #12: The learning counter includes cards waiting for later today, so the waiting view does not say "0 learning". In the summary a card counts as new only if all its ratings fall in this session; a card first rated in an earlier session the same day counts as reviewed, and a card whose cached state was lost counts as new. Session time runs from the session start to the last rating, waiting included.
 
 ## To agree on in the plan
 

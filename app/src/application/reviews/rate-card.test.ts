@@ -327,6 +327,7 @@ describe('rateCard', () => {
     clock.set('2026-12-14T08:00:00.000Z');
     const failOnce: CardStateRepository = {
       get: states.get,
+      list: states.list,
       save: () => Promise.reject(new Error('quota exceeded')),
     };
     await expect(
@@ -347,6 +348,7 @@ describe('rateCard', () => {
   it('keeps the event when saving the card state fails, so a rebuild can repair it', async () => {
     const failingStates: CardStateRepository = {
       get: () => Promise.resolve(undefined),
+      list: () => Promise.resolve([]),
       save: () => Promise.reject(new Error('quota exceeded')),
     };
     const dependencies = await setup({ cardStateRepository: failingStates });

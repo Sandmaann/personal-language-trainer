@@ -6,6 +6,7 @@ export interface CardRepository {
   /** Inserts or replaces the card with the same id. */
   save: (card: Card) => Promise<void>;
   get: (id: Uuid) => Promise<Card | undefined>;
+  list: () => Promise<Card[]>;
   listByEntry: (entryId: Uuid) => Promise<Card[]>;
   watchAll: (observer: Observer<Card[]>) => Unsubscribe;
 }

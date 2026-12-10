@@ -8,6 +8,7 @@ export function createDexieCardRepository(db: AppDatabase): CardRepository {
       await db.cards.put(card);
     },
     get: (id) => db.cards.get(id),
+    list: () => db.cards.toArray(),
     listByEntry: (entryId) => db.cards.where('entryId').equals(entryId).toArray(),
     watchAll: (observer) => watchQuery(() => db.cards.toArray(), observer),
   };

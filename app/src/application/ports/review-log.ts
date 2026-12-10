@@ -1,4 +1,4 @@
-import type { Uuid } from '../../domain/record';
+import type { Timestamp, Uuid } from '../../domain/record';
 import type { ReviewEvent } from '../../domain/review-event';
 import type { Observer, Unsubscribe } from './observer';
 
@@ -11,5 +11,7 @@ export interface ReviewLog {
   append: (event: ReviewEvent) => Promise<void>;
   /** Events of one card, oldest `occurredAt` first. */
   listByCard: (cardId: Uuid) => Promise<ReviewEvent[]>;
+  /** Events that occurred at or after `since`, oldest first (study day, session summary). */
+  listSince: (since: Timestamp) => Promise<ReviewEvent[]>;
   watchByCard: (cardId: Uuid, observer: Observer<ReviewEvent[]>) => Unsubscribe;
 }

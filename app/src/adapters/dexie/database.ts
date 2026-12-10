@@ -38,6 +38,11 @@ export const SCHEMA_VERSIONS: readonly SchemaVersion[] = [
     // Rebuildable cache of card state (ADR 0009); `due` for the study session.
     stores: { cardStates: 'cardId, due' },
   },
+  {
+    version: 3,
+    // Study day and session summary read the events since a time (ADR 0010).
+    stores: { reviewEvents: 'id, cardId, occurredAt' },
+  },
 ];
 
 export const DATABASE_NAME = 'personal-language-trainer';

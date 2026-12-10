@@ -54,6 +54,9 @@ const TEXT_PAIRS = [
   ['--color-accent', '--color-surface'],
   ['--color-on-accent', '--color-accent'],
   ['--color-error', '--color-bg'],
+  ['--color-stack-new', '--color-bg'],
+  ['--color-stack-learning', '--color-bg'],
+  ['--color-stack-review', '--color-bg'],
   ['--color-error', '--color-surface'],
 ] as const;
 
