@@ -17,7 +17,7 @@ Prepare a draft pull request for issue #$issue from the current branch. Never me
 7. Push the branch (`git safepush -u origin <branch>`).
 8. Create the draft pull request with `git later gh pr create --draft --title "<title>" --body-file - <<'EOF' … EOF` (keep `--draft` as the first flag after `gh pr create`):
    - Body: fill `.github/pull_request_template.md`: Summary, `Closes #$issue`, Acceptance criteria (copied from the issue, one unticked checkbox each, with the covering test from step 5), Changes, How to test (concrete steps for phone and desktop).
-   - "Decisions" is the user's to write in their own words. Write no text there; at most add an HTML comment as a reminder that points to the relevant assumptions or ADRs. Leave "Screenshots" for the user with a short prompt on what to add.
+   - "Decisions": fill it with the decisions made in this story, one bullet each: what was decided and why, with links to ADRs or SPEC sections where they exist. Include decisions the user made during planning and review. Leave "Screenshots" for the user with a short prompt on what to add.
    - Leave the checklist unticked. Keep the "Generated with Claude Code" line. No session links.
    - Keep it short and factual; no generic phrases.
 9. Report: link to the pull request (if push and pull request were queued, say so instead; the pull request appears once they have run), what the user should test, which checklist items need the user's own verification (offline, phone, keyboard, light/dark).
