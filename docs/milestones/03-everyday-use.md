@@ -14,6 +14,7 @@ The app is usable every day: start a session with due and new cards, create and 
 - S9.1 Manage and assign categories
 - S6.1 Start page: today and this week
 - S3.10 Undo the last rating
+- S3.9 Configure keyboard shortcuts
 
 ## Scope
 
@@ -70,6 +71,7 @@ Agreed in the plan:
 - #12: The session keeps only its start time; the queue is rebuilt from the data after every rating. Summary from log events since the start: number of ratings and share of first answers per card that were not Again or "don't know". After a rating the next card follows right away.
 - #12: Mixing in multiple choice stays open until M5.
 - #14: Deleted entries get `deletedAt`, suspended entries `suspended` (per entry); log and card state stay. Editing, suspending and deleting happen in a reusable `EditEntryDialog`; in the session the same card shows the new content after saving. Card keys pause while a dialog is open.
+- #58: Keyboard shortcuts on the subpage `/settings/keyboard`; all actions changeable, including furigana and undo. A key already in use offers "Swap keys" or "Cancel"; nothing is saved before the choice. Esc (cancels capture) and Tab (focus) cannot be assigned. Overrides store only keys that differ from the defaults; reset clears them. The touch-device note is shown via media query. SPEC §12 lists all default keys (maintainer decision).
 
 Found during the work:
 
