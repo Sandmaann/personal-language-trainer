@@ -134,7 +134,7 @@ describe('NewEntryPage', () => {
     );
   });
 
-  it('shows the saved word with its reading and hides the notice on the next input or close', async () => {
+  it('shows the saved word at the top and is ready for the next entry', async () => {
     const { user } = await setup();
 
     await user.type(screen.getByRole('textbox', { name: 'Term (required)' }), 'ab[[xy]');
@@ -144,16 +144,35 @@ describe('NewEntryPage', () => {
     const notice = await screen.findByRole('status');
     expect(within(notice).getByText('xy').tagName).toBe('RT');
     expect(notice).toHaveTextContent('one');
+    const term = screen.getByRole('textbox', { name: 'Term (required)' });
+    expect(notice.compareDocumentPosition(term) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(term).toHaveFocus();
 
-    await user.type(screen.getByRole('textbox', { name: 'Term (required)' }), 'c');
-    expect(screen.queryByRole('status')).toBeNull();
+    await user.keyboard('cd');
+    expect(screen.getByRole('status')).toHaveTextContent('one');
 
     await user.type(screen.getByRole('textbox', { name: 'Translation (required)' }), 'two');
     await user.click(screen.getByRole('button', { name: 'Save' }));
-    await user.click(
-      within(await screen.findByRole('status')).getByRole('button', { name: 'Close' }),
-    );
-    expect(screen.queryByRole('status')).toBeNull();
+    await waitFor(() => {
+      expect(screen.getByRole('status')).toHaveTextContent('cd – two');
+    });
+  });
+
+  it('says next to the save button which required fields are missing and focuses the first', async () => {
+    const { user, entryRepository } = await setup();
+
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Not saved. Please fill in: Term, Translation');
+    expect(alert.nextElementSibling).toBe(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByRole('textbox', { name: 'Term (required)' })).toHaveFocus();
+    expect(await entryRepository.list()).toEqual([]);
+
+    await user.keyboard('aqua');
+    expect(screen.getByRole('alert')).toHaveTextContent('Not saved. Please fill in: Translation');
+    expect(screen.getByRole('textbox', { name: 'Term (required)' })).toBeValid();
+    expect(screen.getByRole('textbox', { name: 'Term (required)' })).toHaveFocus();
   });
 
   it('asks for missing required fields', async () => {
@@ -164,6 +183,7 @@ describe('NewEntryPage', () => {
 
     expect(await screen.findByText('Please fill in this field.')).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Translation (required)' })).toBeInvalid();
+    expect(screen.getByRole('textbox', { name: 'Translation (required)' })).toHaveFocus();
     expect(await entryRepository.list()).toEqual([]);
   });
 

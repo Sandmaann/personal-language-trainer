@@ -1,4 +1,4 @@
-import type { SyntheticEvent } from 'react';
+import { useEffect, useRef, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { MAX_FIELD_LENGTH } from '../../domain/entry';
@@ -32,7 +32,7 @@ export interface EntryFormProps {
   onSubmit: () => void;
   categoryGroups: readonly CategoryGroup[];
   duplicates: readonly DuplicateHint[];
-  /** Messages per field ID, e.g. for a missing required field. */
+  /** Messages per field ID for missing required fields; shown while the field is empty. */
   errors: Readonly<Record<string, string>>;
   submitLabel: string;
   /** The entry type cannot change once an entry exists (#14). */
@@ -62,7 +62,20 @@ export function EntryForm({
   const { t } = useTranslation();
   const label = useModuleLabel();
   const entryType = entryTypes.find((type) => type.id === value.entryType);
+  const formRef = useRef<HTMLFormElement>(null);
   const strong = duplicates.filter((duplicate) => duplicate.level === 'strong');
+  // A message goes away as soon as its field is filled; the next save checks again.
+  const errorFor = (fieldId: string) =>
+    (value.fields[fieldId] ?? '').trim() === '' ? errors[fieldId] : undefined;
+  const missingLabels = (entryType?.fields ?? [])
+    .filter((field) => errorFor(field.id) !== undefined)
+    .map((field) => label(field.label));
+
+  // After a failed save the first field to fix gets the focus, so nobody has to search for it.
+  useEffect(() => {
+    if (Object.keys(errors).length === 0) return;
+    formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [errors]);
   const light = duplicates.filter((duplicate) => duplicate.level === 'light');
 
   const submit = (event: SyntheticEvent) => {
@@ -78,7 +91,7 @@ export function EntryForm({
   };
 
   return (
-    <form className={styles.form} onSubmit={submit} noValidate>
+    <form ref={formRef} className={styles.form} onSubmit={submit} noValidate>
       {allowTypeChange && (
         <RadioGroup
           name="entry-type"
@@ -102,7 +115,7 @@ export function EntryForm({
                   : label(field.label)
               }
               hint={field.furigana ? t('entries.furiganaHint') : undefined}
-              error={errors[field.id]}
+              error={errorFor(field.id)}
               value={text}
               maxLength={MAX_FIELD_LENGTH}
               lang={field.language === 'target' ? targetLanguage : undefined}
@@ -155,6 +168,11 @@ export function EntryForm({
         </div>
       )}
 
+      {missingLabels.length > 0 && (
+        <p className={styles.notSaved} role="alert">
+          {t('entries.notSaved', { fields: missingLabels.join(', ') })}
+        </p>
+      )}
       <Button type="submit" variant="primary" disabled={busy || !entryType}>
         {strong.length > 0 ? t('entries.saveAnyway') : submitLabel}
       </Button>
