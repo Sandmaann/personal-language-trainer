@@ -35,8 +35,10 @@ async function setup(terms: string[], options: TestServicesOptions = {}) {
   const user = userEvent.setup();
   renderApp({ path: '/learn', services });
   await screen.findByRole('heading', { name: 'Learning' });
-  return { user, reviewLog };
+  return { user, reviewLog, services };
 }
+
+const ALL = '2000-01-01T00:00:00.000Z';
 
 describe('LearnPage', () => {
   it('says when there is nothing to study', async () => {
@@ -61,6 +63,147 @@ describe('LearnPage', () => {
 
     expect(await screen.findByText('beta')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Good/ })).toBeNull();
+  });
+
+  it('offers undo only after a rating of this session', async () => {
+    const { user } = await setup(['alpha', 'beta']);
+    await screen.findByText('alpha');
+    expect(screen.queryByRole('button', { name: /^Undo/ })).toBeNull();
+
+    await user.keyboard('{Enter}');
+    await user.keyboard('3');
+    await screen.findByText('beta');
+
+    expect(screen.getByRole('button', { name: /^Undo/ })).toHaveAttribute('aria-keyshortcuts', 'Z');
+  });
+
+  it('undoes the last rating and shows that card again at its question', async () => {
+    const { user, reviewLog } = await setup(['alpha', 'beta']);
+    await screen.findByText('alpha');
+    await user.keyboard('{Enter}');
+    await user.keyboard('1');
+    await screen.findByText('beta');
+
+    await user.click(screen.getByRole('button', { name: /^Undo/ }));
+
+    expect(await screen.findByText('alpha')).toBeInTheDocument();
+    expect(screen.queryByText('alpha (de)')).toBeNull();
+    expect(await reviewLog.listSince('2000-01-01T00:00:00.000Z')).toEqual([]);
+    const counters = screen.getByRole('list', { name: 'Cards left' });
+    expect(within(counters).getByText('2 new')).toBeInTheDocument();
+    expect(within(counters).getByText('0 learning')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Undo/ })).toBeNull();
+  });
+
+  it('undoes with the key and also from the summary', async () => {
+    const { user, reviewLog } = await setup(['alpha']);
+    await screen.findByText('alpha');
+    await user.keyboard('{Enter}');
+    await user.keyboard('4');
+    await screen.findByRole('heading', { name: 'Well done' });
+
+    await user.keyboard('z');
+
+    expect(await screen.findByText('alpha')).toBeInTheDocument();
+    expect(await reviewLog.listSince('2000-01-01T00:00:00.000Z')).toEqual([]);
+  });
+
+  it('does not undo after the session was ended', async () => {
+    const { user, reviewLog } = await setup(['alpha', 'beta']);
+    await screen.findByText('alpha');
+    await user.keyboard('{Enter}');
+    await user.keyboard('3');
+    await screen.findByText('beta');
+    await user.click(screen.getByRole('button', { name: 'End session' }));
+    await screen.findByRole('heading', { name: 'Well done' });
+
+    expect(screen.queryByRole('button', { name: /^Undo/ })).toBeNull();
+    await user.keyboard('z');
+
+    expect(await reviewLog.listSince('2000-01-01T00:00:00.000Z')).toHaveLength(1);
+    expect(screen.getByRole('heading', { name: 'Well done' })).toBeInTheDocument();
+  });
+
+  it('undoes several ratings in a row', async () => {
+    const { user, reviewLog } = await setup(['alpha', 'beta']);
+    await screen.findByText('alpha');
+    await user.keyboard('{Enter}');
+    await user.keyboard('4');
+    await screen.findByText('beta');
+    await user.keyboard('{Enter}');
+    await user.keyboard('4');
+    await screen.findByRole('heading', { name: 'Well done' });
+
+    await user.keyboard('z');
+    expect(await screen.findByText('beta')).toBeInTheDocument();
+    await user.keyboard('z');
+
+    expect(await screen.findByText('alpha')).toBeInTheDocument();
+    expect(await reviewLog.listSince(ALL)).toEqual([]);
+    expect(screen.queryByRole('button', { name: /^Undo/ })).toBeNull();
+  });
+
+  it('shows the undone card first, even if the queue would show another one', async () => {
+    const clock = createFixedClock('2026-12-10T08:00:00.000Z');
+    const { user } = await setup(['alpha', 'beta'], { clock });
+    await screen.findByText('alpha');
+    await user.keyboard('{Enter}');
+    await user.keyboard('1');
+    await screen.findByText('beta');
+    // Alpha is due again by now, so it comes before beta once beta is a new card again.
+    clock.set('2026-12-10T08:30:00.000Z');
+    await user.keyboard('{Enter}');
+    await user.keyboard('1');
+    await screen.findByText('alpha');
+
+    await user.keyboard('z');
+
+    expect(await screen.findByText('beta')).toBeInTheDocument();
+    expect(screen.queryByText('beta (de)')).toBeNull();
+  });
+
+  it('undoes with the key the learner chose', async () => {
+    const { user, reviewLog, services } = await setup(['alpha', 'beta']);
+    await services.updateSettings({ keyBindings: { undo: 'u' } });
+    await screen.findByText('alpha');
+    await user.keyboard('{Enter}');
+    await user.keyboard('3');
+    await screen.findByText('beta');
+    expect(await screen.findByRole('button', { name: /^Undo/ })).toHaveAttribute(
+      'aria-keyshortcuts',
+      'U',
+    );
+
+    await user.keyboard('u');
+
+    expect(await screen.findByText('alpha')).toBeInTheDocument();
+    expect(await reviewLog.listSince(ALL)).toEqual([]);
+  });
+
+  it('ignores undo while a rating is still being saved', async () => {
+    const { user, reviewLog, services } = await setup(['alpha', 'beta']);
+    await screen.findByText('alpha');
+    await user.keyboard('{Enter}');
+    await user.keyboard('3');
+    await screen.findByText('beta');
+    let finishRating: () => void = () => undefined;
+    const rate = services.rateCard;
+    services.rateCard = async (input) => {
+      await new Promise<void>((resolve) => {
+        finishRating = resolve;
+      });
+      return rate(input);
+    };
+    await user.keyboard('{Enter}');
+    await user.keyboard('3');
+
+    await user.keyboard('z');
+    finishRating();
+
+    await waitFor(async () => {
+      expect(await reviewLog.listSince(ALL)).toHaveLength(2);
+    });
+    expect(await screen.findByRole('heading', { name: 'Well done' })).toBeInTheDocument();
   });
 
   it('brings an "Again" card back to its question in the same session', async () => {

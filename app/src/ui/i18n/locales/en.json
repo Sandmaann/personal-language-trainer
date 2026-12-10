@@ -176,6 +176,7 @@
     "start": "Start learning",
     "heading": "Learning",
     "end": "End session",
+    "undo": "Undo",
     "summaryHeading": "Well done",
     "summaryCards_one": "You studied {{count}} card.",
     "summaryCards_other": "You studied {{count}} cards.",

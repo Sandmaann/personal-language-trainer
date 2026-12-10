@@ -25,6 +25,7 @@ import { updateEntry } from './application/entries/update-entry';
 import { getRecentCategoryIds } from './application/entries/get-recent-category-ids';
 import type { ReviewDependencies } from './application/reviews/dependencies';
 import { rateCard } from './application/reviews/rate-card';
+import { undoLastRating } from './application/reviews/undo-last-rating';
 import type { SessionDependencies } from './application/session/dependencies';
 import { getSessionQueue } from './application/session/get-session-queue';
 import { getSessionSummary } from './application/session/get-session-summary';
@@ -143,6 +144,7 @@ const services: AppServices = {
   getStudyCard: (input) => getStudyCard(sessionDependencies, input),
   getSessionSummary: (input) => getSessionSummary(sessionDependencies, input),
   rateCard: (input) => rateCard(reviewDependencies, input),
+  undoLastRating: (input) => undoLastRating(reviewDependencies, input),
 };
 
 // Start in the browser language; LanguageSync switches once the saved setting is loaded.

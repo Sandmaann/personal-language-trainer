@@ -30,6 +30,8 @@ export const getSessionQueueOutputSchema = z.object({
     learning: z.number().int().nonnegative(),
     review: z.number().int().nonnegative(),
   }),
+  /** A rating of this session exists that undo can take back (ADR 0012). */
+  canUndo: z.boolean(),
   /** Only when the queue is empty but a learning card comes later today: time until it can show. */
   waitMs: z.number().int().nonnegative().optional(),
 });
@@ -68,8 +70,10 @@ export async function getSessionQueue(
     newCardsPerDay: newCardsPerDay(settings ?? DEFAULT_SETTINGS_VALUES),
   });
   const count = (stack: SessionStack) => queue.cards.filter((card) => card.stack === stack).length;
+  const start = sessionStart(since, now, studyDay.start);
   return getSessionQueueOutputSchema.parse({
-    since: sessionStart(since, now, studyDay.start),
+    since: start,
+    canUndo: ratingsToday.some((event) => event.occurredAt >= start),
     cards: queue.cards,
     counts: {
       new: count('new'),

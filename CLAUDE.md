@@ -64,7 +64,7 @@ npm run preview        # serve the production build locally
 - **Data access:** one small repository interface per aggregate (entries, cards, review log, categories, settings), with only the methods actually needed. Two implementations: Dexie and in-memory (tests). No generic repository, no mapping layers without need.
 - **Dexie never in components.** Repositories expose change subscriptions; small hooks turn them into React state.
 - **UI components** render and emit events only. Base components (button, dialog, `FuriganaText` …) and feature components (card, multiple-choice task …) contain no data access and no business logic.
-- **Review log is append-only.** Card state is a derived cache and must be rebuildable from the log. Statistics are always computed from raw events, never stored.
+- **Review log is append-only**, except undoing ratings of the current session (SPEC §6, ADR 0012). Card state is a derived cache and must be rebuildable from the log. Statistics are always computed from raw events, never stored.
 - **Language specifics** live in `modules/<lang>/` as configuration; code extensions for a language stay inside that module.
 - **Offline first:** no network access at runtime except for a feature the user explicitly triggers (AI, later sync). No CDNs, no external fonts, no telemetry.
 - **Untrusted content** (imports, AI responses) is validated with zod, size-limited and rendered as text only. Never render HTML from data.

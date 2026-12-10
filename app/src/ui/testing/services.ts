@@ -26,6 +26,7 @@ import type { ReviewLog } from '../../application/ports/review-log';
 import type { SettingsRepository } from '../../application/ports/settings-repository';
 import { previewNextDue } from '../../application/reviews/preview-next-due';
 import { rateCard } from '../../application/reviews/rate-card';
+import { undoLastRating } from '../../application/reviews/undo-last-rating';
 import { getSessionQueue } from '../../application/session/get-session-queue';
 import { getSessionSummary } from '../../application/session/get-session-summary';
 import { getStudyCard } from '../../application/session/get-study-card';
@@ -125,5 +126,6 @@ export function createTestServices({
     getStudyCard: (input) => getStudyCard(sessionDependencies, input),
     getSessionSummary: (input) => getSessionSummary(sessionDependencies, input),
     rateCard: (input) => rateCard(reviewDependencies, input),
+    undoLastRating: (input) => undoLastRating(reviewDependencies, input),
   };
 }

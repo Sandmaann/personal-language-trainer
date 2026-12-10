@@ -10,7 +10,7 @@ import {
 } from './key-bindings';
 
 describe('default key bindings', () => {
-  it('follow SPEC §12 and give furigana and extras letters', () => {
+  it('follow SPEC §12 and give furigana, extras and undo letters', () => {
     expect(DEFAULT_KEY_BINDINGS).toEqual({
       nextStage: ' ',
       flip: 'Enter',
@@ -23,6 +23,7 @@ describe('default key bindings', () => {
       rateGood: '3',
       rateEasy: '4',
       dontKnow: '0',
+      undo: 'z',
     });
   });
 

@@ -139,7 +139,7 @@ export function RevealCard({
 
   // Inside the card its keys win, also over a focused card button (buttons are for touch).
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    if (shouldIgnore(event, isInsideCard(event.target))) return;
+    if (shouldIgnoreKey(event, isInsideCard(event.target))) return;
     const action = actionForKey(keyBindings, event.key);
     if (action && runAction(action)) event.preventDefault();
   });
@@ -293,7 +293,7 @@ function ExtraButtons({ plan, state, keyBindings, onReveal }: ExtraButtonsProps)
 }
 
 /** Typing, browser shortcuts and a focused button outside the card keep their keys. */
-function shouldIgnore(event: KeyboardEvent, insideCard: boolean): boolean {
+export function shouldIgnoreKey(event: KeyboardEvent, insideCard: boolean): boolean {
   if (event.defaultPrevented || event.repeat) return true;
   if (event.ctrlKey || event.altKey || event.metaKey) return true;
   // An open dialog (e.g. editing the entry) owns the keyboard; the card waits behind it.

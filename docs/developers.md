@@ -103,6 +103,7 @@ Decisions: [ADR 0010](adr/0010-study-day-and-session-queue-from-data.md).
 - `domain/session-summary.ts`: known at first try (Hard per setting `hardCountsAsKnown`), first answers, help share, time, new/reviewed/repeated cards. A card counts as new if all its ratings fall in the session (`reps`).
 - `application/session/`: `getSessionQueue` reads all cards, states and entries plus today's events and rebuilds the queue on every call (cards with stack, counts per stack, `nextDue`); `getStudyCard`; `getSessionSummary` (from the log since the session start).
 - `/learn` (`ui/session/LearnPage.tsx`) keeps only `?since=` and reloads the queue after every rating; there is no stored session. Counters per stack use `--color-stack-*` tokens; Summary parts can be hidden (`hiddenSummaryParts`). `getSessionQueue` returns `waitMs` (computed with the `Clock`) when only later learning cards are left; the UI only schedules the reload.
+- Undo ([ADR 0012](adr/0012-undo-deletes-the-last-rating.md)): `undoLastRating({ since })` deletes the latest rating since the session start with `ReviewLog.remove` and rebuilds that card's state. `getSessionQueue` reports `canUndo`; the page shows "Undo" (key binding `undo`, default `z`) and brings the undone card back first. Nothing else may call `remove`.
 - Performance: the queue reads every card, card state and entry on each call. Fine for hand-made data; watch it after large imports (M4) and query due cards via the `cardStates.due` index if needed.
 
 ### Entries
@@ -123,7 +124,7 @@ Decisions: [ADR 0002](adr/0002-local-data-model-and-schema-migrations.md).
 - Record schemas (zod) and types: `app/src/domain/*.ts`. Every record extends `baseRecordSchema`.
 - Ports: `app/src/application/ports/`. `watch*` methods take an `Observer` and emit the current value right away, then after every change.
 - Implementations: `adapters/dexie/` (app) and `adapters/in-memory/` (tests). Both run the shared suites in `adapters/contract-tests/`. A new port method gets a contract test first.
-- The review log has no update or delete. A type test and the contract suite check this.
+- The review log has no update; its only delete is `remove`, for undo (ADR 0012). A type test and the contract suite check this.
 - React: `main.tsx` binds the use cases to their adapters and passes them through `ServicesProvider`. Components read them with `useServices()` and subscribe with `useWatch()`.
 - `userId` is `LOCAL_USER_ID` (`'local'`), referenced only by `main.tsx`. Accounts later replace it with a migration.
 

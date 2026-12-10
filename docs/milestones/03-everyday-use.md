@@ -13,6 +13,7 @@ The app is usable every day: start a session with due and new cards, create and 
 - S4.2 Edit and delete an entry
 - S9.1 Manage and assign categories
 - S6.1 Start page: today and this week
+- S3.10 Undo the last rating
 
 ## Scope
 
@@ -86,6 +87,7 @@ Found during the work:
 - #14: Suspended entries still trigger the duplicate warning; deleted ones do not.
 - #14: After saving an edit in the session, the same card starts again at its question; resuming a suspended entry from the session is not offered (it is not in the queue).
 - #14: A deleted entry cannot be restored from the UI yet.
+- #65: Undo is offered on the card, while waiting and on the summary after the queue ran out, but not after "End session". After a reload it still works, because the session start is in the URL. Undoing the only rating of a card turns it back into a new card; if the queue holds it back (a sibling rated today, entry suspended or deleted since), the first queued card shows instead. Rating and undo run one at a time; input during the other is ignored.
 
 ## To agree on in the plan
 

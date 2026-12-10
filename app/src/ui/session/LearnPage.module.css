@@ -52,3 +52,7 @@
   gap: var(--space-3);
   margin-top: var(--space-5);
 }
+
+.undo {
+  margin-block-start: var(--space-3);
+}

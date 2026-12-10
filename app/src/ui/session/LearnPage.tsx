@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import type { GetSessionQueueOutput } from '../../application/session/get-session-queue';
@@ -6,8 +6,10 @@ import type { GetSessionSummaryOutput } from '../../application/session/get-sess
 import type { StudyCard } from '../../application/session/get-study-card';
 import { findEntryType } from '../../domain/language-module';
 import type { SessionStack } from '../../domain/session-queue';
+import { normalizeKey } from '../../domain/key-bindings';
 import { DEFAULT_SETTINGS_VALUES, showsSummaryPart, type SummaryPart } from '../../domain/settings';
-import { RevealCard, type RatingResult } from '../cards/RevealCard';
+import { ariaKey, KeyHint } from '../cards/KeyHint';
+import { RevealCard, shouldIgnoreKey, type RatingResult } from '../cards/RevealCard';
 import { Button } from '../components/Button';
 import { useKeyBindings } from '../hooks/use-key-bindings';
 import { EditEntryDialog } from '../entries/EditEntryDialog';
@@ -46,6 +48,19 @@ export function LearnPage() {
   const [shown, setShown] = useState(0);
   const [editing, setEditing] = useState(false);
   const [schedulerUnavailable, setSchedulerUnavailable] = useState(false);
+  const [canUndo, setCanUndo] = useState(false);
+  // Rating and undo both change the log and rebuild the queue; running them one at a time keeps
+  // either from acting on a card or a `canUndo` that the other is about to replace.
+  const busy = useRef(false);
+  const exclusive = async (action: () => Promise<void>) => {
+    if (busy.current) return;
+    busy.current = true;
+    try {
+      await action();
+    } finally {
+      busy.current = false;
+    }
+  };
 
   const show = useCallback((loaded: Loaded) => {
     if (ended.current) return;
@@ -53,6 +68,7 @@ export function LearnPage() {
       since.current = loaded.since;
       setParams.current({ since: loaded.since }, { replace: true });
     }
+    setCanUndo(loaded.canUndo);
     setView(loaded.view);
   }, []);
   const fail = () => {
@@ -102,10 +118,39 @@ export function LearnPage() {
     reload();
   };
 
+  // The undone card shows again from its question; the queue is rebuilt as after a rating.
+  const undo = async () => {
+    const start = since.current;
+    if (start === undefined || ended.current) return;
+    setCanUndo(false);
+    const output = await services.undoLastRating({ since: start });
+    if (!output.ok && output.error === 'scheduler-unavailable') {
+      setSchedulerUnavailable(true);
+      return;
+    }
+    setShown((count) => count + 1);
+    show(await loadNext(services, start, output.ok ? output.cardId : undefined));
+  };
+
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (!canUndo || ended.current || shouldIgnoreKey(event, false)) return;
+    if (normalizeKey(event.key) !== keyBindings.undo) return;
+    event.preventDefault();
+    exclusive(undo).catch(fail);
+  });
+
+  useEffect(() => {
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
+
   const end = () => {
     const start = since.current;
     if (start === undefined) return;
     ended.current = true;
+    setCanUndo(false);
     services.getSessionSummary({ since: start }).then((summary) => {
       setView({ kind: 'summary', summary, reason: 'ended' });
     }, fail);
@@ -125,7 +170,8 @@ export function LearnPage() {
           keyBindings={keyBindings}
           disabled={schedulerUnavailable}
           onRate={(result) => {
-            rate(view.card, result).catch(fail);
+            const card = view.card;
+            exclusive(() => rate(card, result)).catch(fail);
           }}
           onEnd={end}
           onEdit={() => {
@@ -159,35 +205,54 @@ export function LearnPage() {
         <Waiting waitMs={view.waitMs} counts={view.counts} onReady={reload} onEnd={end} />
       )}
       {view.kind === 'summary' && <Summary summary={view.summary} reason={view.reason} />}
+      {canUndo && view.kind !== 'loading' && view.kind !== 'failed' && (
+        <p className={styles.undo}>
+          <Button
+            onClick={() => {
+              exclusive(undo).catch(fail);
+            }}
+            aria-keyshortcuts={ariaKey(keyBindings.undo)}
+          >
+            {t('learn.undo')}
+            <KeyHint keyName={keyBindings.undo} />
+          </Button>
+        </p>
+      )}
     </>
   );
 }
 
 interface Loaded {
   since: string;
+  canUndo: boolean;
   view: View;
 }
 
-/** The next card of the queue, or the summary once nothing is left. */
+/**
+ * The next card of the queue, or the summary once nothing is left. `preferCardId` (the card
+ * just undone) comes first when it is in the queue.
+ */
 async function loadNext(
   services: ReturnType<typeof useServices>,
   since: string | undefined,
+  preferCardId?: string,
 ): Promise<Loaded> {
   const queue = await services.getSessionQueue(since ? { since } : {});
-  const [first] = queue.cards;
+  const loaded = { since: queue.since, canUndo: queue.canUndo };
+  const first = queue.cards.find((queued) => queued.cardId === preferCardId) ?? queue.cards.at(0);
   if (first === undefined) {
     if (queue.waitMs !== undefined) {
       return {
-        since: queue.since,
+        ...loaded,
         view: { kind: 'waiting', waitMs: queue.waitMs, counts: queue.counts },
       };
     }
     const summary = await services.getSessionSummary({ since: queue.since });
-    return { since: queue.since, view: { kind: 'summary', summary, reason: 'empty' } };
+    return { ...loaded, view: { kind: 'summary', summary, reason: 'empty' } };
   }
   const result = await services.getStudyCard({ cardId: first.cardId });
   return {
-    since: queue.since,
+    ...loaded,
     view: result.ok
       ? { kind: 'card', card: result.card, counts: queue.counts, stack: first.stack }
       : { kind: 'failed' },
