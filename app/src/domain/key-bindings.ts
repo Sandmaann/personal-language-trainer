@@ -82,6 +82,52 @@ export function normalizeKey(key: string): string {
   return isSingleCharacter(key) ? key.toLowerCase() : key;
 }
 
+/** Esc cancels capturing a new key and Tab moves the focus, so neither can be bound. */
+export const RESERVED_KEYS: readonly string[] = ['Escape', 'Tab'];
+
+export type ReassignResult =
+  | { kind: 'assigned'; overrides: KeyBindingOverrides }
+  /** The key belongs to another action; the learner decides whether to swap. */
+  | { kind: 'conflict'; conflictWith: KeyAction }
+  | { kind: 'unusable' };
+
+/** Binds `key` to `action`, unless another action uses it or it cannot be bound. */
+export function reassignKey(
+  overrides: KeyBindingOverrides | undefined,
+  action: KeyAction,
+  key: string,
+): ReassignResult {
+  const normalized = normalizeKey(key);
+  if (RESERVED_KEYS.includes(normalized) || !keySchema.safeParse(normalized).success) {
+    return { kind: 'unusable' };
+  }
+  const bindings = resolveKeyBindings(overrides);
+  const holder = actionForKey(bindings, normalized);
+  if (holder !== undefined && holder !== action) {
+    return { kind: 'conflict', conflictWith: holder };
+  }
+  return { kind: 'assigned', overrides: toOverrides({ ...bindings, [action]: normalized }) };
+}
+
+/** Gives each of the two actions the key of the other. */
+export function swapKeys(
+  overrides: KeyBindingOverrides | undefined,
+  action: KeyAction,
+  other: KeyAction,
+): KeyBindingOverrides {
+  const bindings = resolveKeyBindings(overrides);
+  return toOverrides({ ...bindings, [action]: bindings[other], [other]: bindings[action] });
+}
+
+/** Only keys that differ from the defaults, so resetting is an empty object. */
+function toOverrides(bindings: KeyBindings): KeyBindingOverrides {
+  const overrides: KeyBindingOverrides = {};
+  for (const action of KEY_ACTIONS) {
+    if (bindings[action] !== DEFAULT_KEY_BINDINGS[action]) overrides[action] = bindings[action];
+  }
+  return overrides;
+}
+
 export function actionForKey(bindings: KeyBindings, key: string): KeyAction | undefined {
   const normalized = normalizeKey(key);
   return KEY_ACTIONS.find((action) => bindings[action] === normalized);

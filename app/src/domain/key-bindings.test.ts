@@ -6,7 +6,9 @@ import {
   keyBindingOverridesSchema,
   keySchema,
   normalizeKey,
+  reassignKey,
   resolveKeyBindings,
+  swapKeys,
 } from './key-bindings';
 
 describe('default key bindings', () => {
@@ -97,6 +99,86 @@ describe('actionForKey', () => {
 
   it('finds nothing for an unbound key', () => {
     expect(actionForKey(DEFAULT_KEY_BINDINGS, 'x')).toBeUndefined();
+  });
+});
+
+describe('reassignKey', () => {
+  it('binds a free key and stores only the change', () => {
+    expect(reassignKey(undefined, 'rateGood', 'g')).toEqual({
+      kind: 'assigned',
+      overrides: { rateGood: 'g' },
+    });
+  });
+
+  it('keeps earlier changes', () => {
+    expect(reassignKey({ flip: 'v' }, 'rateGood', 'g')).toEqual({
+      kind: 'assigned',
+      overrides: { flip: 'v', rateGood: 'g' },
+    });
+  });
+
+  it('stores letters in lower case', () => {
+    expect(reassignKey(undefined, 'undo', 'U')).toEqual({
+      kind: 'assigned',
+      overrides: { undo: 'u' },
+    });
+  });
+
+  it('drops the change when the key is the default again', () => {
+    expect(reassignKey({ rateGood: 'g' }, 'rateGood', '3')).toEqual({
+      kind: 'assigned',
+      overrides: {},
+    });
+  });
+
+  it('accepts the key the action already has', () => {
+    expect(reassignKey({ rateGood: 'g' }, 'rateGood', 'g')).toEqual({
+      kind: 'assigned',
+      overrides: { rateGood: 'g' },
+    });
+  });
+
+  it('reports the action that already uses the key', () => {
+    expect(reassignKey(undefined, 'rateGood', 'z')).toEqual({
+      kind: 'conflict',
+      conflictWith: 'undo',
+    });
+    expect(reassignKey({ flip: 'g' }, 'rateGood', 'G')).toEqual({
+      kind: 'conflict',
+      conflictWith: 'flip',
+    });
+  });
+
+  it.each(['Escape', 'Tab', 'Shift', 'ArrowLeft', ''])('refuses %j', (key) => {
+    expect(reassignKey(undefined, 'rateGood', key)).toEqual({ kind: 'unusable' });
+  });
+
+  it('accepts the other named keys', () => {
+    expect(reassignKey(undefined, 'undo', 'Backspace')).toEqual({
+      kind: 'assigned',
+      overrides: { undo: 'Backspace' },
+    });
+  });
+});
+
+describe('swapKeys', () => {
+  it('gives each action the key of the other', () => {
+    const swapped = swapKeys(undefined, 'rateGood', 'undo');
+
+    expect(swapped).toEqual({ rateGood: 'z', undo: '3' });
+    expect(keyBindingOverridesSchema.safeParse(swapped).success).toBe(true);
+  });
+
+  it('swapping back leaves no overrides', () => {
+    expect(swapKeys({ rateGood: 'z', undo: '3' }, 'undo', 'rateGood')).toEqual({});
+  });
+
+  it('keeps changes of other actions', () => {
+    expect(swapKeys({ flip: 'v' }, 'extra1', 'extra2')).toEqual({
+      flip: 'v',
+      extra1: 'r',
+      extra2: 'e',
+    });
   });
 });
 
