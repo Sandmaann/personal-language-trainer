@@ -149,6 +149,30 @@ describe('KeyboardSettingsPage', () => {
     expect(changeButton('Rate Good')).toHaveFocus();
   });
 
+  it('cancels a conflict with Esc', async () => {
+    const { user, stored } = await setup();
+
+    await user.click(changeButton('Rate Good'));
+    await user.keyboard('z');
+    await screen.findByRole('alert');
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(changeButton('Rate Good')).toHaveFocus();
+    expect(await stored()).toBeUndefined();
+  });
+
+  it('starts a change with Space after a conflict was cancelled', async () => {
+    const { user } = await setup();
+
+    await user.click(changeButton('Rate Good'));
+    await user.keyboard('z');
+    await user.click(await screen.findByRole('button', { name: 'Cancel' }));
+    await user.keyboard(' ');
+
+    expect(changeButton('Rate Good')).toHaveTextContent('Press a key…');
+  });
+
   it('cancels with Esc or by leaving the button', async () => {
     const { user, stored } = await setup();
 

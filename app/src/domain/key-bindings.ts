@@ -83,7 +83,7 @@ export function normalizeKey(key: string): string {
 }
 
 /** Esc cancels capturing a new key and Tab moves the focus, so neither can be bound. */
-export const RESERVED_KEYS: readonly string[] = ['Escape', 'Tab'];
+const RESERVED_KEYS: readonly string[] = ['Escape', 'Tab'];
 
 export type ReassignResult =
   | { kind: 'assigned'; overrides: KeyBindingOverrides }

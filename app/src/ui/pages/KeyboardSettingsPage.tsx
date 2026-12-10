@@ -135,6 +135,8 @@ export function KeyboardSettingsPage() {
                   }}
                   onKeyDown={(event) => {
                     if (listening) onCaptureKey(action, event);
+                    // The keyup of a captured key may have landed elsewhere, e.g. on "Swap keys".
+                    else captured.current = false;
                   }}
                   onKeyUp={(event) => {
                     if (!captured.current) return;
@@ -149,7 +151,14 @@ export function KeyboardSettingsPage() {
                 </Button>
               </div>
               {capture.kind === 'conflict' && capture.action === action && (
-                <div className={styles.conflict}>
+                <div
+                  className={styles.conflict}
+                  onKeyDown={(event) => {
+                    if (event.key !== 'Escape') return;
+                    event.preventDefault();
+                    finish(action);
+                  }}
+                >
                   <p role="alert">
                     {t('settings.keyboard.conflict', {
                       action: actionLabel(capture.conflictWith),
