@@ -34,6 +34,7 @@ export function KeyboardSettingsPage() {
   const bindings = resolveKeyBindings(overrides);
   const [capture, setCapture] = useState<Capture>({ kind: 'idle' });
   const [saveFailed, setSaveFailed] = useState(false);
+  const [resetDone, setResetDone] = useState(false);
   const changeButtons = useRef(new Map<KeyAction, HTMLButtonElement>());
   const swapButton = useRef<HTMLButtonElement>(null);
   // Space activates a focused button on keyup; the key that was just captured must not.
@@ -50,16 +51,26 @@ export function KeyboardSettingsPage() {
     changeButtons.current.get(action)?.focus();
   };
 
-  const save = (action: KeyAction, next: KeyBindingOverrides) => {
+  const store = (next: KeyBindingOverrides) =>
     updateSettings({ keyBindings: next }).then(
       () => {
         setSaveFailed(false);
+        return true;
       },
       () => {
         setSaveFailed(true);
+        return false;
       },
     );
+
+  const save = (action: KeyAction, next: KeyBindingOverrides) => {
+    void store(next);
     finish(action);
+  };
+
+  const reset = () => {
+    setCapture({ kind: 'idle' });
+    void store({}).then(setResetDone);
   };
 
   const onCaptureKey = (action: KeyAction, event: KeyboardEvent<HTMLButtonElement>) => {
@@ -86,7 +97,9 @@ export function KeyboardSettingsPage() {
       ? capture.refused
         ? t('settings.keyboard.unusable')
         : t('settings.keyboard.listening', { action: actionLabel(capture.action) })
-      : '';
+      : resetDone
+        ? t('settings.keyboard.resetDone')
+        : '';
 
   return (
     <>
@@ -95,6 +108,7 @@ export function KeyboardSettingsPage() {
       </p>
       <h1>{t('settings.keyboard.heading')}</h1>
       <p>{t('settings.keyboard.intro')}</p>
+      <p className={styles.touchNote}>{t('settings.keyboard.touchNote')}</p>
       <p role="status" className={styles.status}>
         {status}
       </p>
@@ -115,7 +129,9 @@ export function KeyboardSettingsPage() {
                   aria-pressed={listening}
                   disabled={settings.status !== 'ready'}
                   onClick={() => {
-                    if (!listening) setCapture({ kind: 'listening', action, refused: false });
+                    if (listening) return;
+                    setResetDone(false);
+                    setCapture({ kind: 'listening', action, refused: false });
                   }}
                   onKeyDown={(event) => {
                     if (listening) onCaptureKey(action, event);
@@ -161,6 +177,11 @@ export function KeyboardSettingsPage() {
           );
         })}
       </List>
+      <p>
+        <Button onClick={reset} disabled={settings.status !== 'ready'}>
+          {t('settings.keyboard.reset')}
+        </Button>
+      </p>
       {saveFailed && <p role="alert">{t('settings.saveFailed')}</p>}
     </>
   );

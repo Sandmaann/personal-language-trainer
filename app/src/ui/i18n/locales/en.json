@@ -40,6 +40,9 @@
       "conflict": "This key is already used for {{action}}.",
       "swap": "Swap keys",
       "cancel": "Cancel",
+      "touchNote": "Shortcuts work with a physical keyboard, for example on a tablet with a keyboard attached.",
+      "reset": "Reset to defaults",
+      "resetDone": "Default keys restored.",
       "actions": {
         "nextStage": "Next help step",
         "flip": "Flip card",

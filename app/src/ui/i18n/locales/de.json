@@ -40,6 +40,9 @@
       "conflict": "Diese Taste ist schon belegt: {{action}}.",
       "swap": "Tasten tauschen",
       "cancel": "Abbrechen",
+      "touchNote": "Tastenkürzel funktionieren mit einer echten Tastatur, zum Beispiel an einem Tablet mit angeschlossener Tastatur.",
+      "reset": "Standard wiederherstellen",
+      "resetDone": "Standardtasten wiederhergestellt.",
       "actions": {
         "nextStage": "Nächste Hilfe",
         "flip": "Karte umdrehen",

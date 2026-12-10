@@ -26,3 +26,14 @@
   flex-basis: 100%;
   margin: 0;
 }
+
+/* Only devices without a physical keyboard most of the time; a tablet with one still sees it. */
+.touchNote {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .touchNote {
+    display: block;
+  }
+}

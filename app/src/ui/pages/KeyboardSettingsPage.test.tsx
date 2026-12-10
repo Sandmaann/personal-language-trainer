@@ -209,6 +209,35 @@ describe('KeyboardSettingsPage', () => {
     expect(await screen.findByRole('heading', { name: 'Well done' })).toBeInTheDocument();
   });
 
+  it('restores the default keys', async () => {
+    const { user, services, stored } = await setup();
+    await services.updateSettings({ keyBindings: { rateGood: 'z', undo: '3', flip: 'v' } });
+    await waitFor(() => {
+      expect(keyOf('Flip card')).toBe('V');
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Reset to defaults' }));
+
+    await waitFor(() => {
+      expect(keyOf('Flip card')).toBe('Enter');
+    });
+    expect(keyOf('Rate Good')).toBe('3');
+    expect(keyOf('Undo last rating')).toBe('Z');
+    expect(await stored()).toEqual({});
+    expect(screen.getByRole('status')).toHaveTextContent('Default keys restored.');
+
+    await user.click(changeButton('Rate Good'));
+    expect(screen.getByRole('status')).toHaveTextContent('Press the new key for Rate Good.');
+  });
+
+  it('explains that shortcuts need a physical keyboard', async () => {
+    await setup();
+
+    expect(
+      screen.getByText(/Shortcuts work with a physical keyboard/u, { selector: 'p' }),
+    ).toBeInTheDocument();
+  });
+
   it('says when a change cannot be saved', async () => {
     const { user, services } = await setup();
     services.updateSettings = () => Promise.reject(new Error('storage unavailable'));
