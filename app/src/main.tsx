@@ -136,7 +136,8 @@ const services: AppServices = {
   findDuplicates: (input) => findDuplicates(entryDependencies, input),
   getRecentCategoryIds: () => getRecentCategoryIds(entryDependencies),
   getEntry: (input) => getEntry(entryDependencies, input),
-  listCategories: () => listCategories({ categoryRepository }),
+  listCategories: () =>
+    listCategories({ categoryRepository, entryRepository: entryDependencies.entryRepository }),
   updateEntry: (input) => updateEntry(entryDependencies, input),
   deleteEntry: (input) => deleteEntry(entryDependencies, input),
   setEntrySuspended: (input) => setEntrySuspended(entryDependencies, input),
