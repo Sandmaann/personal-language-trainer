@@ -5,6 +5,7 @@ import { NewEntryPage } from './entries/NewEntryPage';
 import { HomePage } from './pages/HomePage';
 import { LearnPage } from './session/LearnPage';
 import { LicensesPage } from './pages/LicensesPage';
+import { CategorySettingsPage } from './pages/CategorySettingsPage';
 import { KeyboardSettingsPage } from './pages/KeyboardSettingsPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -19,6 +20,7 @@ export const routes: RouteObject[] = [
       { path: 'entries/new', element: <NewEntryPage /> },
       { path: 'entries/:entryId', element: <EntryPage /> },
       { path: 'settings', element: <SettingsPage /> },
+      { path: 'settings/categories', element: <CategorySettingsPage /> },
       { path: 'settings/keyboard', element: <KeyboardSettingsPage /> },
       { path: 'settings/privacy', element: <PrivacyPage /> },
       { path: 'settings/licenses', element: <LicensesPage /> },

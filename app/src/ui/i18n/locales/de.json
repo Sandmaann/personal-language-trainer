@@ -12,6 +12,61 @@
     "heading": "Willkommen",
     "intro": "Hier erscheint dein Lernmaterial."
   },
+  "categories": {
+    "heading": "Kategorien",
+    "link": "Kategorien verwalten",
+    "failed": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
+    "cancel": "Abbrechen",
+    "entryCount_one": "{{count}} Eintrag",
+    "entryCount_other": "{{count}} Einträge",
+    "own": {
+      "heading": "Deine Kategorien",
+      "none": "Noch keine eigenen Kategorien. Du kannst sie beim Anlegen eines Eintrags hinzufügen."
+    },
+    "system": {
+      "heading": "Kategorien aus dem Sprachmodul",
+      "intro": "Diese lassen sich nicht löschen. Ausgeblendete werden nicht mehr zur Auswahl angeboten; Einträge behalten sie.",
+      "hidden": "ausgeblendet",
+      "hide": "Ausblenden",
+      "show": "Einblenden",
+      "hideLabel": "{{name}} ausblenden",
+      "showLabel": "{{name}} einblenden"
+    },
+    "rename": {
+      "button": "Umbenennen",
+      "open": "{{name}} umbenennen",
+      "heading": "Kategorie umbenennen",
+      "label": "Neuer Name",
+      "confirm": "Umbenennen",
+      "done": "Kategorie umbenannt.",
+      "errors": {
+        "empty": "Bitte gib einen Namen ein.",
+        "too-long": "Bitte höchstens 100 Zeichen.",
+        "name-taken": "Eine Kategorie mit diesem Namen gibt es schon. Mit „Zusammenführen“ kannst du sie vereinen.",
+        "system": "Kategorien aus dem Sprachmodul lassen sich nicht umbenennen.",
+        "not-found": "Diese Kategorie gibt es nicht mehr."
+      }
+    },
+    "merge": {
+      "button": "Zusammenführen",
+      "open": "{{name}} zusammenführen",
+      "heading": "„{{name}}“ zusammenführen",
+      "text_one": "Der {{count}} Eintrag in „{{name}}“ bekommt die Kategorie, die du wählst. „{{name}}“ wird danach entfernt.",
+      "text_other": "Die {{count}} Einträge in „{{name}}“ bekommen die Kategorie, die du wählst. „{{name}}“ wird danach entfernt.",
+      "into": "Zusammenführen mit",
+      "confirm": "Zusammenführen",
+      "done": "Kategorien zusammengeführt."
+    },
+    "delete": {
+      "button": "Löschen",
+      "open": "{{name}} löschen",
+      "heading": "„{{name}}“ löschen?",
+      "text_one": "{{count}} Eintrag verliert diese Kategorie. Der Eintrag selbst bleibt.",
+      "text_other": "{{count}} Einträge verlieren diese Kategorie. Die Einträge selbst bleiben.",
+      "confirm": "Löschen",
+      "done": "Kategorie gelöscht."
+    }
+  },
   "settings": {
     "heading": "Einstellungen",
     "language": {

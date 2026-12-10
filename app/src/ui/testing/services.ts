@@ -10,6 +10,10 @@ import { createInMemorySettingsRepository } from '../../adapters/in-memory/setti
 import { createCategory } from '../../application/categories/create-category';
 import type { CategoryDependencies } from '../../application/categories/dependencies';
 import { listCategories } from '../../application/categories/list-categories';
+import { renameCategory } from '../../application/categories/rename-category';
+import { mergeCategories } from '../../application/categories/merge-categories';
+import { deleteCategory } from '../../application/categories/delete-category';
+import { setCategoryHidden } from '../../application/categories/set-category-hidden';
 import { createEntry } from '../../application/entries/create-entry';
 import type { EntryDependencies } from '../../application/entries/dependencies';
 import { findDuplicates } from '../../application/entries/find-duplicates';
@@ -134,6 +138,10 @@ export function createTestServices({
     getEntry: (input) => getEntry(entryDependencies, input),
     listCategories: () => listCategories(categoryDependencies),
     createCategory: (input) => createCategory(categoryDependencies, input),
+    renameCategory: (input) => renameCategory(categoryDependencies, input),
+    mergeCategories: (input) => mergeCategories(categoryDependencies, input),
+    deleteCategory: (input) => deleteCategory(categoryDependencies, input),
+    setCategoryHidden: (input) => setCategoryHidden(categoryDependencies, input),
     updateEntry: (input) => updateEntry(entryDependencies, input),
     deleteEntry: (input) => deleteEntry(entryDependencies, input),
     setEntrySuspended: (input) => setEntrySuspended(entryDependencies, input),
