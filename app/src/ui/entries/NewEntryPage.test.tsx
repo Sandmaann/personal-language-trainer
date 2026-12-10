@@ -116,7 +116,10 @@ describe('NewEntryPage', () => {
     await user.click(screen.getByRole('checkbox', { name: 'A1' }));
     await user.click(screen.getByRole('button', { name: 'Save' }));
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Saved.');
+    const notice = await screen.findByRole('status');
+    expect(notice).toHaveTextContent('Saved.');
+    expect(notice).toHaveTextContent('aqua – Wasser');
+    expect(within(notice).getByText('aqua').closest('[lang]')).toHaveAttribute('lang', 'ja');
     const [saved] = await entryRepository.list();
     expect(saved).toMatchObject({
       entryType: 'word',
@@ -129,6 +132,28 @@ describe('NewEntryPage', () => {
       'href',
       `/entries/${saved?.id ?? ''}`,
     );
+  });
+
+  it('shows the saved word with its reading and hides the notice on the next input or close', async () => {
+    const { user } = await setup();
+
+    await user.type(screen.getByRole('textbox', { name: 'Term (required)' }), 'ab[[xy]');
+    await user.type(screen.getByRole('textbox', { name: 'Translation (required)' }), 'one');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    const notice = await screen.findByRole('status');
+    expect(within(notice).getByText('xy').tagName).toBe('RT');
+    expect(notice).toHaveTextContent('one');
+
+    await user.type(screen.getByRole('textbox', { name: 'Term (required)' }), 'c');
+    expect(screen.queryByRole('status')).toBeNull();
+
+    await user.type(screen.getByRole('textbox', { name: 'Translation (required)' }), 'two');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await user.click(
+      within(await screen.findByRole('status')).getByRole('button', { name: 'Close' }),
+    );
+    expect(screen.queryByRole('status')).toBeNull();
   });
 
   it('asks for missing required fields', async () => {
