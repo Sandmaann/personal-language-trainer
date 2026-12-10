@@ -2,12 +2,25 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { CategoryView } from '../../application/categories/list-categories';
+import { duplicateKeyFields } from '../../domain/duplicate-entries';
+import type { EntryType } from '../../domain/language-module';
 import { preselectsRecentCategories } from '../../domain/settings';
+import { FuriganaText } from '../components/FuriganaText';
+import { Toast } from '../components/Toast';
 import { useWatch } from '../hooks/use-watch';
+import { JapaneseText } from '../JapaneseText';
 import { useServices } from '../services-context';
 import { useCategoryGroups } from './category-options';
 import { EntryForm, type DuplicateHint, type EntryFormValue } from './EntryForm';
 import { fieldErrors } from './field-errors';
+import styles from './NewEntryPage.module.css';
+
+/** What the save notice shows, so the learner sees which entry was stored. */
+interface SavedEntry {
+  entryId: string;
+  main?: { text: string; furigana: boolean } | undefined;
+  answer?: string | undefined;
+}
 
 export function NewEntryPage() {
   const { t } = useTranslation();
@@ -24,7 +37,7 @@ export function NewEntryPage() {
   const [categories, setCategories] = useState<CategoryView[]>([]);
   const [duplicates, setDuplicates] = useState<DuplicateHint[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [saved, setSaved] = useState<string | undefined>(undefined);
+  const [saved, setSaved] = useState<SavedEntry | undefined>(undefined);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -92,7 +105,7 @@ export function NewEntryPage() {
         return;
       }
       setErrors({});
-      setSaved(result.entryId);
+      setSaved(savedEntry(result.entryId, value, languageModule.entryTypes));
       // Keep type and categories for the next entry; only the content starts empty.
       setValue((current) => ({ ...current, fields: {} }));
     } catch {
@@ -105,11 +118,6 @@ export function NewEntryPage() {
   return (
     <>
       <h1>{t('entries.newHeading')}</h1>
-      {saved && (
-        <p role="status">
-          {t('entries.saved')} <Link to={`/entries/${saved}`}>{t('entries.showSaved')}</Link>
-        </p>
-      )}
       {failed && <p role="alert">{t('entries.saveFailed')}</p>}
       {loadFailed && <p role="alert">{t('entries.loadFailed')}</p>}
       <EntryForm
@@ -131,6 +139,52 @@ export function NewEntryPage() {
         targetLanguage={languageModule.language}
         busy={busy}
       />
+      {saved && (
+        <Toast
+          onClose={() => {
+            setSaved(undefined);
+          }}
+        >
+          <strong>{t('entries.saved')}</strong>
+          {(saved.main ?? saved.answer) && (
+            <span className={styles.snippet}>
+              {saved.main &&
+                (saved.main.furigana ? (
+                  <FuriganaText text={saved.main.text} showFurigana />
+                ) : (
+                  <JapaneseText>{saved.main.text}</JapaneseText>
+                ))}
+              {saved.main && saved.answer && ' – '}
+              {saved.answer}
+            </span>
+          )}
+          <Link to={`/entries/${saved.entryId}`}>{t('entries.showSaved')}</Link>
+        </Toast>
+      )}
     </>
   );
+}
+
+function savedEntry(
+  entryId: string,
+  value: EntryFormValue,
+  entryTypes: readonly EntryType[],
+): SavedEntry {
+  const entryType = entryTypes.find((type) => type.id === value.entryType);
+  if (!entryType) return { entryId };
+  const { main, answer } = duplicateKeyFields(entryType);
+  const text = (id: string | undefined) =>
+    id === undefined ? '' : (value.fields[id] ?? '').trim();
+  const mainText = text(main);
+  const answerText = text(answer);
+  return {
+    entryId,
+    main: mainText
+      ? {
+          text: mainText,
+          furigana: entryType.fields.some((field) => field.id === main && field.furigana),
+        }
+      : undefined,
+    answer: answerText || undefined,
+  };
 }
