@@ -9,13 +9,19 @@ export interface InMemoryStore<T> {
   has: (key: string) => boolean;
   all: () => T[];
   put: (record: T) => void;
-  /** Emits `query()` asynchronously now and after every `put`, like Dexie's `liveQuery`. */
+  remove: (key: string) => void;
+  /** Emits `query()` asynchronously now and after every change, like Dexie's `liveQuery`. */
   watch: <V>(query: () => V, observer: Observer<V>) => Unsubscribe;
 }
 
 export function createInMemoryStore<T>(keyOf: (record: T) => string): InMemoryStore<T> {
   const records = new Map<string, T>();
   const subscribers = new Set<() => void>();
+  const notifyAll = () => {
+    subscribers.forEach((notify) => {
+      notify();
+    });
+  };
 
   return {
     get: (key) => {
@@ -26,9 +32,10 @@ export function createInMemoryStore<T>(keyOf: (record: T) => string): InMemorySt
     all: () => [...records.values()].map((record) => structuredClone(record)),
     put: (record) => {
       records.set(keyOf(record), structuredClone(record));
-      subscribers.forEach((notify) => {
-        notify();
-      });
+      notifyAll();
+    },
+    remove: (key) => {
+      if (records.delete(key)) notifyAll();
     },
     watch: (query, observer) => {
       let active = true;

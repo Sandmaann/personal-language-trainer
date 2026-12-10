@@ -5,10 +5,40 @@ import { observe, settle, untilLatest } from './observe';
 
 export function describeReviewLogContract(create: () => ReviewLog | Promise<ReviewLog>): void {
   describe('ReviewLog contract', () => {
-    it('offers no update or delete operation', async () => {
+    it('offers no update operation and no delete besides removing one event', async () => {
       const log = await create();
-      const writeOperations = ['update', 'put', 'save', 'delete', 'remove', 'clear'];
+      const writeOperations = ['update', 'put', 'save', 'delete', 'clear'];
       expect(writeOperations.filter((name) => name in log)).toEqual([]);
+    });
+
+    it('removes one event and keeps the others', async () => {
+      const log = await create();
+      const card = uuid(200);
+      const kept = makeRatingEvent(1, { cardId: card, occurredAt: '2026-12-08T08:00:00.000Z' });
+      const removed = makeRatingEvent(2, { cardId: card, occurredAt: '2026-12-08T09:00:00.000Z' });
+      await log.append(kept);
+      await log.append(removed);
+
+      await log.remove(removed.id);
+      await log.remove(uuid(299));
+
+      expect(await log.listByCard(card)).toEqual([kept]);
+      expect(await log.listSince('2026-12-08T00:00:00.000Z')).toEqual([kept]);
+    });
+
+    it('emits the events of a card again after a removal', async () => {
+      const log = await create();
+      const card = uuid(200);
+      const event = makeRatingEvent(1, { cardId: card });
+      await log.append(event);
+      const observed = observe<unknown>((observer) => log.watchByCard(card, observer));
+      await untilLatest(observed, [event]);
+
+      await log.remove(event.id);
+
+      await untilLatest(observed, []);
+      expect(observed.errors).toEqual([]);
+      observed.unsubscribe();
     });
 
     it('lists the events of a card oldest first', async () => {

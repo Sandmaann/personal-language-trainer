@@ -27,6 +27,10 @@ export function createInMemoryReviewLog(): ReviewLog {
           .filter((event) => event.occurredAt >= since)
           .sort((a, b) => a.occurredAt.localeCompare(b.occurredAt)),
       ),
+    remove: (id) => {
+      store.remove(id);
+      return Promise.resolve();
+    },
     watchByCard: (cardId, observer) => store.watch(() => byCard(cardId), observer),
   };
 }
