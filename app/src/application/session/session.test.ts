@@ -89,7 +89,18 @@ describe('getSessionQueue', () => {
         { cardId: testUuid(31), stack: 'new' },
       ],
       counts: { new: 3, learning: 0, review: 0 },
+      canUndo: false,
     });
+  });
+
+  it('offers undo only for ratings of the running session', async () => {
+    const { dependencies, rate, clock } = await setup();
+    await rate(testUuid(11), 'good');
+    clock.set('2026-12-10T10:00:00.000Z');
+    const later = '2026-12-10T09:30:00.000Z';
+
+    expect((await getSessionQueue(dependencies, { since: NOW })).canUndo).toBe(true);
+    expect((await getSessionQueue(dependencies, { since: later })).canUndo).toBe(false);
   });
 
   it('keeps the start of a running session', async () => {
