@@ -1,11 +1,21 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { createInMemoryCardRepository } from '../../adapters/in-memory/card-repository';
+import { createFixedClock } from '../../adapters/in-memory/clock';
 import { createInMemoryEntryRepository } from '../../adapters/in-memory/entry-repository';
 import { createInMemoryReviewLog } from '../../adapters/in-memory/review-log';
+import { createInMemorySettingsRepository } from '../../adapters/in-memory/settings-repository';
+import { DEFAULT_LANGUAGE_PAIR, LOCAL_USER_ID } from '../../domain/record';
 import { renderApp } from '../testing/render';
 import { createTestServices, type TestServicesOptions } from '../testing/services';
+
+const record = {
+  userId: LOCAL_USER_ID,
+  languagePair: DEFAULT_LANGUAGE_PAIR,
+  createdAt: '2026-12-01T08:00:00.000Z',
+  updatedAt: '2026-12-01T08:00:00.000Z',
+};
 
 async function setup(terms: string[], options: TestServicesOptions = {}) {
   const reviewLog = createInMemoryReviewLog();
@@ -41,7 +51,10 @@ describe('LearnPage', () => {
     const { user } = await setup(['alpha', 'beta']);
 
     expect(await screen.findByText('alpha')).toBeInTheDocument();
-    expect(screen.getByText('2 cards left')).toBeInTheDocument();
+    const counters = screen.getByRole('list', { name: 'Cards left' });
+    expect(within(counters).getByText('2 new')).toHaveAttribute('aria-current', 'true');
+    expect(within(counters).getByText('0 learning')).not.toHaveAttribute('aria-current');
+    expect(within(counters).getByText('0 reviews')).toBeInTheDocument();
 
     await user.keyboard('{Enter}');
     await user.keyboard('3');
@@ -61,7 +74,9 @@ describe('LearnPage', () => {
       expect(await reviewLog.listSince('2000-01-01T00:00:00.000Z')).toHaveLength(1);
     });
     expect(await screen.findByText('alpha')).toBeInTheDocument();
-    expect(screen.getByText('1 card left')).toBeInTheDocument();
+    const counters = screen.getByRole('list', { name: 'Cards left' });
+    expect(within(counters).getByText('1 learning')).toHaveAttribute('aria-current', 'true');
+    expect(within(counters).getByText('0 new')).toBeInTheDocument();
     expect(screen.queryByText('alpha (de)')).toBeNull();
   });
 
@@ -78,6 +93,59 @@ describe('LearnPage', () => {
     expect(screen.getByText('You studied 1 card.')).toBeInTheDocument();
     expect(screen.getByText('Known at first try: 100 %')).toBeInTheDocument();
     expect(await reviewLog.listSince('2000-01-01T00:00:00.000Z')).toHaveLength(1);
+  });
+
+  it('shows the details of the summary', async () => {
+    const { user } = await setup(['alpha', 'beta']);
+    await screen.findByText('alpha');
+    await user.keyboard('{Enter}');
+    await user.keyboard('3');
+    await screen.findByText('beta');
+    await user.keyboard('{Enter}');
+    await user.keyboard('2');
+
+    expect(await screen.findByRole('heading', { name: 'Well done' })).toBeInTheDocument();
+    expect(screen.getByText('Known at first try: 100 %')).toBeInTheDocument();
+    expect(
+      screen.getByText("Again 0 · Hard 1 · Good 1 · Easy 0 · Don't know 0"),
+    ).toBeInTheDocument();
+    expect(screen.getByText('0 % of the cards')).toBeInTheDocument();
+    expect(screen.getByText('2 new · 0 reviewed · 0 shown again')).toBeInTheDocument();
+    expect(screen.getByText(/min, about \d+ s per card/u)).toBeInTheDocument();
+  });
+
+  it('hides the summary parts the learner switched off', async () => {
+    const settingsRepository = createInMemorySettingsRepository();
+    await settingsRepository.save({
+      ...record,
+      id: '00000000-0000-4000-8000-000000000900',
+      uiLanguage: 'en',
+      theme: 'system',
+      hiddenSummaryParts: ['answers', 'time'],
+    });
+    const { user } = await setup(['alpha'], { settingsRepository });
+    await screen.findByText('alpha');
+    await user.keyboard('{Enter}');
+    await user.keyboard('4');
+
+    expect(await screen.findByRole('heading', { name: 'Well done' })).toBeInTheDocument();
+    expect(screen.queryByText('First answers')).toBeNull();
+    expect(screen.queryByText('Time')).toBeNull();
+    expect(screen.getByText('With help')).toBeInTheDocument();
+    expect(screen.getByText('Cards')).toBeInTheDocument();
+  });
+
+  it('says when the next card comes if only later learning cards are left', async () => {
+    // Morning: Hard on a new card schedules it for later the same study day.
+    const { user } = await setup(['alpha'], {
+      clock: createFixedClock('2026-12-10T08:00:00.000Z'),
+    });
+    await screen.findByText('alpha');
+    await user.keyboard('{Enter}');
+    await user.keyboard('2');
+
+    expect(await screen.findByText(/Next card in \d+ minutes?\./u)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'End session' })).toBeInTheDocument();
   });
 
   it('shows the summary when the queue is empty', async () => {

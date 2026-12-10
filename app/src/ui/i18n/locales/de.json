@@ -43,6 +43,17 @@
       "newCardsPerDay": "Neue Karten pro Tag",
       "newCardsPerDayHint": "Zwischen 0 und {{max}}. Wiederholungen sind nicht begrenzt.",
       "newCardsInvalid": "Bitte gib eine ganze Zahl von 0 bis {{max}} ein."
+    },
+    "summary": {
+      "heading": "Zusammenfassung nach dem Lernen",
+      "hardCountsAsKnown": "Schwer zählt als gewusst",
+      "hardCountsAsKnownHint": "Für „Beim ersten Versuch gewusst“: Schwer als erste Antwort zählt als gewusst.",
+      "parts": {
+        "answers": "Erste Antworten zeigen",
+        "help": "Anteil mit Hilfe zeigen",
+        "time": "Zeit zeigen",
+        "stacks": "Neue, wiederholte und erneut gezeigte Karten zeigen"
+      }
     }
   },
   "dialog": {
@@ -149,8 +160,6 @@
   "learn": {
     "start": "Lernen starten",
     "heading": "Lernen",
-    "left_one": "Noch {{count}} Karte",
-    "left_other": "Noch {{count}} Karten",
     "end": "Sitzung beenden",
     "summaryHeading": "Gut gemacht",
     "summaryCards_one": "Du hast {{count}} Karte gelernt.",
@@ -162,6 +171,27 @@
     "loadFailed": "Deine Karten konnten nicht geladen werden. Bitte lade die Seite neu.",
     "schedulerUnavailable": "Bewertungen können gerade nicht gespeichert werden. Bitte lade die App neu.",
     "endedHeading": "Sitzung beendet",
-    "endedText": "Deine Karten warten auf dich, wann immer du willst."
+    "endedText": "Deine Karten warten auf dich, wann immer du willst.",
+    "stacks": {
+      "label": "Verbleibende Karten",
+      "new_one": "{{count}} neu",
+      "new_other": "{{count}} neu",
+      "learning_one": "{{count}} lernen",
+      "learning_other": "{{count}} lernen",
+      "review_one": "{{count}} Wiederholung",
+      "review_other": "{{count}} Wiederholungen"
+    },
+    "waiting_one": "Nächste Karte in {{count}} Minute.",
+    "waiting_other": "Nächste Karte in {{count}} Minuten.",
+    "summary": {
+      "answers": "Erste Antworten",
+      "answersValue": "Nochmal {{again}} · Schwer {{hard}} · Gut {{good}} · Leicht {{easy}} · Weiß nicht {{dontKnow}}",
+      "help": "Mit Hilfe",
+      "helpValue": "{{percent}} % der Karten",
+      "time": "Zeit",
+      "timeValue": "{{minutes}} Min., etwa {{seconds}} s pro Karte",
+      "stacks": "Karten",
+      "stacksValue": "{{newCards}} neu · {{reviews}} wiederholt · {{repeats}} erneut gezeigt"
+    }
   }
 }

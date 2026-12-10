@@ -16,6 +16,13 @@ export const settingsValuesSchema = z.object({
   preselectRecentCategories: z.boolean().optional(),
   /** New cards per study day; missing means the default (ADR 0010). */
   newCardsPerDay: newCardsPerDaySchema.optional(),
+  /** Hard as the first answer counts as known in the session summary; missing means on. */
+  hardCountsAsKnown: z.boolean().optional(),
+  /** Parts of the session summary the learner switched off; missing means all shown. */
+  hiddenSummaryParts: z
+    .array(z.enum(['answers', 'help', 'time', 'stacks']))
+    .max(4)
+    .optional(),
 });
 export type SettingsValues = z.infer<typeof settingsValuesSchema>;
 
@@ -30,6 +37,18 @@ export function parseNewCardsPerDay(text: string): number | undefined {
   if (!/^\d+$/u.test(text.trim())) return undefined;
   const parsed = newCardsPerDaySchema.safeParse(Number(text));
   return parsed.success ? parsed.data : undefined;
+}
+
+export function hardCountsAsKnown(values: SettingsValues): boolean {
+  return values.hardCountsAsKnown ?? true;
+}
+
+/** Optional parts of the session summary, each can be switched off. */
+export const SUMMARY_PARTS = ['answers', 'help', 'time', 'stacks'] as const;
+export type SummaryPart = (typeof SUMMARY_PARTS)[number];
+
+export function showsSummaryPart(values: SettingsValues, part: SummaryPart): boolean {
+  return !(values.hiddenSummaryParts ?? []).includes(part);
 }
 
 export function preselectsRecentCategories(values: SettingsValues): boolean {

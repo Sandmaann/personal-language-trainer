@@ -17,9 +17,20 @@ export const getSessionQueueInputSchema = z
   .strict();
 export type GetSessionQueueInput = z.input<typeof getSessionQueueInputSchema>;
 
+const stackSchema = z.enum(['new', 'learning', 'review']);
+
 export const getSessionQueueOutputSchema = z.object({
   since: timestampSchema,
-  cardIds: z.array(uuidSchema),
+  /** Cards in order; the first is the one to show, its stack gets the marker. */
+  cards: z.array(z.object({ cardId: uuidSchema, stack: stackSchema })),
+  /** Cards per stack, for the counters. */
+  counts: z.object({
+    new: z.number().int().nonnegative(),
+    learning: z.number().int().nonnegative(),
+    review: z.number().int().nonnegative(),
+  }),
+  /** When the queue is empty but a learning card is due later today. */
+  nextDue: timestampSchema.optional(),
 });
 export type GetSessionQueueOutput = z.infer<typeof getSessionQueueOutputSchema>;
 
@@ -47,7 +58,7 @@ export async function getSessionQueue(
   const entryIds = new Set(entries.map((entry) => entry.id));
   const ratingsToday = events.filter((event): event is RatingEvent => event.type === 'rating');
 
-  const cardIds = buildSessionQueue({
+  const queue = buildSessionQueue({
     cards: cards.filter((card) => entryIds.has(card.entryId)),
     states,
     ratingsToday,
@@ -55,9 +66,12 @@ export async function getSessionQueue(
     studyDay,
     newCardsPerDay: newCardsPerDay(settings ?? DEFAULT_SETTINGS_VALUES),
   });
+  const count = (stack: string) => queue.cards.filter((card) => card.stack === stack).length;
   return getSessionQueueOutputSchema.parse({
     since: sessionStart(since, now, studyDay.start),
-    cardIds,
+    cards: queue.cards,
+    counts: { new: count('new'), learning: count('learning'), review: count('review') },
+    ...(queue.nextDue === undefined ? {} : { nextDue: queue.nextDue }),
   });
 }
 
