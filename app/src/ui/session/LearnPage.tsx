@@ -49,6 +49,18 @@ export function LearnPage() {
   const [editing, setEditing] = useState(false);
   const [schedulerUnavailable, setSchedulerUnavailable] = useState(false);
   const [canUndo, setCanUndo] = useState(false);
+  // Rating and undo both change the log and rebuild the queue; running them one at a time keeps
+  // either from acting on a card or a `canUndo` that the other is about to replace.
+  const busy = useRef(false);
+  const exclusive = async (action: () => Promise<void>) => {
+    if (busy.current) return;
+    busy.current = true;
+    try {
+      await action();
+    } finally {
+      busy.current = false;
+    }
+  };
 
   const show = useCallback((loaded: Loaded) => {
     if (ended.current) return;
@@ -124,7 +136,7 @@ export function LearnPage() {
     if (!canUndo || ended.current || shouldIgnoreKey(event, false)) return;
     if (normalizeKey(event.key) !== keyBindings.undo) return;
     event.preventDefault();
-    undo().catch(fail);
+    exclusive(undo).catch(fail);
   });
 
   useEffect(() => {
@@ -158,7 +170,8 @@ export function LearnPage() {
           keyBindings={keyBindings}
           disabled={schedulerUnavailable}
           onRate={(result) => {
-            rate(view.card, result).catch(fail);
+            const card = view.card;
+            exclusive(() => rate(card, result)).catch(fail);
           }}
           onEnd={end}
           onEdit={() => {
@@ -196,7 +209,7 @@ export function LearnPage() {
         <p className={styles.undo}>
           <Button
             onClick={() => {
-              undo().catch(fail);
+              exclusive(undo).catch(fail);
             }}
             aria-keyshortcuts={ariaKey(keyBindings.undo)}
           >
