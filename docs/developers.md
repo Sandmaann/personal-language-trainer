@@ -74,7 +74,7 @@ Decisions: [ADR 0007](adr/0007-language-modules-as-validated-json.md).
 - System categories have fixed UUIDs. `syncSystemCategories` creates missing ones at every start and leaves existing ones unchanged.
 - `createEntry` validates fields against the entry type (`validateEntryFields`) and saves the entry with one card per card type (`createCardsForEntry`).
 - `main.tsx` also passes the validated module to the UI as plain data (`AppServices.languageModule`).
-- Code extensions (ADR 0008): `modules/<lang>/index.ts` exports `{ config, extensions }`; `extensions` implements `LanguageExtensions` from `domain/language-extensions.ts`. Every member is optional with a neutral fallback (`rubyTextParser` falls back to plain text), so a module without special rules is JSON only. `main.tsx` passes extensions to the UI through `AppServices` (e.g. `parseRubyText`).
+- Code extensions (ADR 0008): `modules/<lang>/index.ts` exports `{ config, extensions }`; `extensions` implements `LanguageExtensions` from `domain/language-extensions.ts`. Every member is optional with a neutral fallback (`rubyTextParser` falls back to plain text), so a module without special rules is JSON only. `main.tsx` passes extensions to the UI through `AppServices` (e.g. `parseRubyText`, `isTargetScript`). `isTargetScript` (Japanese: kana or kanji, `modules/ja/script.ts`) decides whether data without a declared language, such as own categories, gets the module's `lang`.
 - Furigana: `modules/ja/furigana.ts` (ported from jlpt-prep, MIT, notice in the header) turns `漢字[かんじ]` into ruby segments; malformed notation stays text. Its tests are the ported ones.
 - Domain and use-case tests use the invented module from `domain/testing/language-module.ts`, not `ja`. `tooling/language-neutral-core.test.ts` fails on kana or kanji in non-test code of `domain` and `application`.
 
@@ -113,6 +113,16 @@ Decisions: [ADR 0010](adr/0010-study-day-and-session-queue-from-data.md).
 - Field texts are limited to `MAX_FIELD_LENGTH` (2000) in `createEntry`.
 - Recently used categories = categories of the newest entry (`getRecentCategoryIds`); the setting `preselectRecentCategories` (default on) switches the preselection off.
 - System categories show their module label in the UI language and keep the module order (`useCategoryGroups`).
+
+### Categories
+
+Decisions: [ADR 0013](adr/0013-hidden-flag-and-hard-delete-for-categories.md).
+
+- `domain/category.ts`: `parseCategoryInput` reads `Group: value` or `value` (first colon, trimmed, at most 100 characters); `findMatchingCategory` ignores case and lets system categories match in every module language.
+- Use cases in `application/categories/`: `createCategory` returns a matching category (hidden ones included) instead of a duplicate; `renameCategory`, `mergeCategories` and `deleteCategory` only touch own categories and report `name-taken`, `system` etc. as values; `setCategoryHidden` only system ones. `reassignEntries` changes all entries with the category (also suspended and deleted) before the record is removed.
+- `listCategories` returns `hidden` and `entryCount` (entries not deleted), counted from one read of all entries.
+- Entry form: `CategoryPicker` filters by `Group: value`, offers "Add" without an exact match (also Enter) and leaves hidden categories out unless assigned. `useCreateCategory` calls the use case; the page reloads the list and selects the category.
+- `/settings/categories` (`pages/CategorySettingsPage.tsx`): own categories with Rename, Merge, Delete (confirmation with `entryCount`); system categories with Hide/Show.
 - Editing, deleting and suspending ([ADR 0011](adr/0011-deleted-and-suspended-entries-as-flags.md)): `EditEntryDialog` (entry page and study session) uses `updateEntry`, `deleteEntry` (sets `deletedAt`) and `setEntrySuspended`. Cards, card state and the log stay. `isDeletedEntry` hides an entry everywhere; `isStudiedEntry` also leaves suspended entries out of the session. Suspended entries still count as duplicates.
 - While any `<dialog>` is open, `RevealCard` ignores its keys.
 - Component tests: `tooling/vitest.setup.ts` stands in for `showModal`/`close`, which jsdom lacks.
