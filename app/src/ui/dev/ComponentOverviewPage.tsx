@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Button } from '../components/Button';
 import { Dialog } from '../components/Dialog';
-import { Toast } from '../components/Toast';
 import { FuriganaText } from '../components/FuriganaText';
 import { List, ListItem } from '../components/List';
 import { RadioGroup } from '../components/RadioGroup';
@@ -23,7 +22,6 @@ const SIZES = [
 export function ComponentOverviewPage() {
   const [size, setSize] = useState<(typeof SIZES)[number]['value']>('m');
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [toastShown, setToastShown] = useState(false);
   const [showFurigana, setShowFurigana] = useState(true);
 
   return (
@@ -121,27 +119,6 @@ export function ComponentOverviewPage() {
           <p>Focus stays inside until the dialog closes. Esc closes it.</p>
           <TextField label="Field inside the dialog" />
         </Dialog>
-      </section>
-
-      <section className={styles.section}>
-        <h2>Toast</h2>
-        <Button
-          onClick={() => {
-            setToastShown(true);
-          }}
-        >
-          Show toast
-        </Button>
-        {toastShown && (
-          <Toast
-            onClose={() => {
-              setToastShown(false);
-            }}
-          >
-            <strong>Saved.</strong>
-            <span>A notice at the bottom; it stays until closed.</span>
-          </Toast>
-        )}
       </section>
     </>
   );

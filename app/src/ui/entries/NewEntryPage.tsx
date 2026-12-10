@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { CategoryView } from '../../application/categories/list-categories';
@@ -7,7 +7,6 @@ import type { EntryFieldError } from '../../domain/entry-fields';
 import type { EntryType } from '../../domain/language-module';
 import { preselectsRecentCategories } from '../../domain/settings';
 import { FuriganaText } from '../components/FuriganaText';
-import { Toast } from '../components/Toast';
 import { useWatch } from '../hooks/use-watch';
 import { JapaneseText } from '../JapaneseText';
 import { useServices } from '../services-context';
@@ -38,6 +37,8 @@ export function NewEntryPage() {
   const [duplicates, setDuplicates] = useState<DuplicateHint[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState<SavedEntry | undefined>(undefined);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const formAreaRef = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -95,6 +96,15 @@ export function NewEntryPage() {
     };
   }, [services, value]);
 
+  // After saving: back to the top, where the notice shows, ready for the next entry.
+  useLayoutEffect(() => {
+    if (!saved) return;
+    headingRef.current?.scrollIntoView({ block: 'start' });
+    formAreaRef.current
+      ?.querySelector<HTMLElement>('input:not([type="radio"]):not([type="checkbox"]), textarea')
+      ?.focus({ preventScroll: true });
+  }, [saved]);
+
   const submit = async () => {
     setBusy(true);
     setFailed(false);
@@ -117,34 +127,11 @@ export function NewEntryPage() {
 
   return (
     <>
-      <h1>{t('entries.newHeading')}</h1>
-      {failed && <p role="alert">{t('entries.saveFailed')}</p>}
-      {loadFailed && <p role="alert">{t('entries.loadFailed')}</p>}
-      <EntryForm
-        entryTypes={languageModule.entryTypes}
-        value={value}
-        onChange={(next) => {
-          if (next.categoryIds !== value.categoryIds) categoriesTouched.current = true;
-          setValue(next);
-          setSaved(undefined);
-        }}
-        onSubmit={() => {
-          void submit();
-        }}
-        categoryGroups={categoryGroups}
-        duplicates={duplicates}
-        errors={errors}
-        submitLabel={t('entries.save')}
-        allowTypeChange
-        targetLanguage={languageModule.language}
-        busy={busy}
-      />
+      <h1 ref={headingRef} tabIndex={-1}>
+        {t('entries.newHeading')}
+      </h1>
       {saved && (
-        <Toast
-          onClose={() => {
-            setSaved(undefined);
-          }}
-        >
+        <div className={styles.saved} role="status">
           <strong>{t('entries.saved')}</strong>
           {(saved.main ?? saved.answer) && (
             <span className={styles.snippet}>
@@ -159,8 +146,30 @@ export function NewEntryPage() {
             </span>
           )}
           <Link to={`/entries/${saved.entryId}`}>{t('entries.showSaved')}</Link>
-        </Toast>
+        </div>
       )}
+      {failed && <p role="alert">{t('entries.saveFailed')}</p>}
+      {loadFailed && <p role="alert">{t('entries.loadFailed')}</p>}
+      <div ref={formAreaRef}>
+        <EntryForm
+          entryTypes={languageModule.entryTypes}
+          value={value}
+          onChange={(next) => {
+            if (next.categoryIds !== value.categoryIds) categoriesTouched.current = true;
+            setValue(next);
+          }}
+          onSubmit={() => {
+            void submit();
+          }}
+          categoryGroups={categoryGroups}
+          duplicates={duplicates}
+          errors={errors}
+          submitLabel={t('entries.save')}
+          allowTypeChange
+          targetLanguage={languageModule.language}
+          busy={busy}
+        />
+      </div>
     </>
   );
 }

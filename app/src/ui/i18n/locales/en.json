@@ -155,7 +155,8 @@
       "strong": "You already have this entry:",
       "light": "Similar entries you already have:"
     },
-    "loadFailed": "Could not load your data. Please reload the page."
+    "loadFailed": "Could not load your data. Please reload the page.",
+    "notSaved": "Not saved. Please fill in: {{fields}}"
   },
   "learn": {
     "start": "Start learning",
