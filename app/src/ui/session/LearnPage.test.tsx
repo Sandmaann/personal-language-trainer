@@ -63,6 +63,65 @@ describe('LearnPage', () => {
     expect(screen.queryByRole('button', { name: /Good/ })).toBeNull();
   });
 
+  it('offers undo only after a rating of this session', async () => {
+    const { user } = await setup(['alpha', 'beta']);
+    await screen.findByText('alpha');
+    expect(screen.queryByRole('button', { name: /^Undo/ })).toBeNull();
+
+    await user.keyboard('{Enter}');
+    await user.keyboard('3');
+    await screen.findByText('beta');
+
+    expect(screen.getByRole('button', { name: /^Undo/ })).toHaveAttribute('aria-keyshortcuts', 'Z');
+  });
+
+  it('undoes the last rating and shows that card again at its question', async () => {
+    const { user, reviewLog } = await setup(['alpha', 'beta']);
+    await screen.findByText('alpha');
+    await user.keyboard('{Enter}');
+    await user.keyboard('1');
+    await screen.findByText('beta');
+
+    await user.click(screen.getByRole('button', { name: /^Undo/ }));
+
+    expect(await screen.findByText('alpha')).toBeInTheDocument();
+    expect(screen.queryByText('alpha (de)')).toBeNull();
+    expect(await reviewLog.listSince('2000-01-01T00:00:00.000Z')).toEqual([]);
+    const counters = screen.getByRole('list', { name: 'Cards left' });
+    expect(within(counters).getByText('2 new')).toBeInTheDocument();
+    expect(within(counters).getByText('0 learning')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Undo/ })).toBeNull();
+  });
+
+  it('undoes with the key and also from the summary', async () => {
+    const { user, reviewLog } = await setup(['alpha']);
+    await screen.findByText('alpha');
+    await user.keyboard('{Enter}');
+    await user.keyboard('4');
+    await screen.findByRole('heading', { name: 'Well done' });
+
+    await user.keyboard('z');
+
+    expect(await screen.findByText('alpha')).toBeInTheDocument();
+    expect(await reviewLog.listSince('2000-01-01T00:00:00.000Z')).toEqual([]);
+  });
+
+  it('does not undo after the session was ended', async () => {
+    const { user, reviewLog } = await setup(['alpha', 'beta']);
+    await screen.findByText('alpha');
+    await user.keyboard('{Enter}');
+    await user.keyboard('3');
+    await screen.findByText('beta');
+    await user.click(screen.getByRole('button', { name: 'End session' }));
+    await screen.findByRole('heading', { name: 'Well done' });
+
+    expect(screen.queryByRole('button', { name: /^Undo/ })).toBeNull();
+    await user.keyboard('z');
+
+    expect(await reviewLog.listSince('2000-01-01T00:00:00.000Z')).toHaveLength(1);
+    expect(screen.getByRole('heading', { name: 'Well done' })).toBeInTheDocument();
+  });
+
   it('brings an "Again" card back to its question in the same session', async () => {
     const { user, reviewLog } = await setup(['alpha']);
     await screen.findByText('alpha');

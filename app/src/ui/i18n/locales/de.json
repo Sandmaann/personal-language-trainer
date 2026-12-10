@@ -176,6 +176,7 @@
     "start": "Lernen starten",
     "heading": "Lernen",
     "end": "Sitzung beenden",
+    "undo": "Rückgängig",
     "summaryHeading": "Gut gemacht",
     "summaryCards_one": "Du hast {{count}} Karte gelernt.",
     "summaryCards_other": "Du hast {{count}} Karten gelernt.",

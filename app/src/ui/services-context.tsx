@@ -17,6 +17,10 @@ import type { UpdateEntryInput, UpdateEntryOutput } from '../application/entries
 import type { GetRecentCategoryIdsOutput } from '../application/entries/get-recent-category-ids';
 import type { RateCardInput, RateCardOutput } from '../application/reviews/rate-card';
 import type {
+  UndoLastRatingInput,
+  UndoLastRatingOutput,
+} from '../application/reviews/undo-last-rating';
+import type {
   GetSessionQueueInput,
   GetSessionQueueOutput,
 } from '../application/session/get-session-queue';
@@ -62,6 +66,7 @@ export interface AppServices {
   getStudyCard: (input: GetStudyCardInput) => Promise<GetStudyCardOutput>;
   getSessionSummary: (input: GetSessionSummaryInput) => Promise<GetSessionSummaryOutput>;
   rateCard: (input: RateCardInput) => Promise<RateCardOutput>;
+  undoLastRating: (input: UndoLastRatingInput) => Promise<UndoLastRatingOutput>;
 }
 
 const ServicesContext = createContext<AppServices | undefined>(undefined);

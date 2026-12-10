@@ -13,6 +13,7 @@ export const KEY_ACTIONS = [
   'rateGood',
   'rateEasy',
   'dontKnow',
+  'undo',
 ] as const;
 export type KeyAction = (typeof KEY_ACTIONS)[number];
 
@@ -48,6 +49,7 @@ export const DEFAULT_KEY_BINDINGS: KeyBindings = {
   rateGood: '3',
   rateEasy: '4',
   dontKnow: '0',
+  undo: 'z',
 };
 
 /** The learner's changes to the defaults; the merged result must not use a key twice. */
