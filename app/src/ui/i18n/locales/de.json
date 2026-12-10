@@ -28,6 +28,33 @@
     },
     "saveFailed": "Die Einstellung konnte nicht gespeichert werden. Bitte versuche es noch einmal.",
     "back": "Zurück zu den Einstellungen",
+    "keyboard": {
+      "heading": "Tastenkürzel",
+      "link": "Tastenkürzel ändern",
+      "intro": "Wähle „Ändern“ und drücke die neue Taste.",
+      "changeShort": "Ändern",
+      "change": "Taste für {{action}} ändern",
+      "pressKey": "Taste drücken …",
+      "listening": "Drücke die neue Taste für {{action}}. Esc bricht ab.",
+      "unusable": "Diese Taste geht nicht. Probier eine andere oder drücke Esc zum Abbrechen.",
+      "conflict": "Diese Taste ist schon belegt: {{action}}.",
+      "swap": "Tasten tauschen",
+      "cancel": "Abbrechen",
+      "actions": {
+        "nextStage": "Nächste Hilfe",
+        "flip": "Karte umdrehen",
+        "furigana": "Furigana zeigen",
+        "extra1": "Extra 1 (nach dem Umdrehen)",
+        "extra2": "Extra 2 (nach dem Umdrehen)",
+        "extra3": "Extra 3 (nach dem Umdrehen)",
+        "rateAgain": "Bewerten: Nochmal",
+        "rateHard": "Bewerten: Schwer",
+        "rateGood": "Bewerten: Gut",
+        "rateEasy": "Bewerten: Leicht",
+        "dontKnow": "Weiß nicht",
+        "undo": "Letzte Bewertung rückgängig"
+      }
+    },
     "about": {
       "heading": "Über die App",
       "privacy": "Datenschutz",
