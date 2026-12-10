@@ -90,7 +90,7 @@ describe('CardPreviewPage', () => {
     renderApp({
       path: '/dev/card',
       services: {
-        ...createTestServices(undefined, undefined, failed),
+        ...createTestServices({ scheduler: failed }),
         languageModule: moduleForSamples(),
       },
     });

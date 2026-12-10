@@ -55,6 +55,42 @@ describe('watchSettings', () => {
     unsubscribe();
   });
 
+  it('emits the preselection setting once it was changed', async () => {
+    const settingsRepository = createInMemorySettingsRepository();
+    await settingsRepository.save({ ...saved, preselectRecentCategories: false });
+    const values: SettingsValues[] = [];
+
+    const unsubscribe = watchSettings(
+      { settingsRepository, userId: LOCAL_USER_ID },
+      { next: (value) => values.push(value), error: () => undefined },
+    );
+
+    await vi.waitFor(() => {
+      expect(values.at(-1)).toEqual({
+        uiLanguage: 'en',
+        theme: 'light',
+        preselectRecentCategories: false,
+      });
+    });
+    unsubscribe();
+  });
+
+  it('reports saved values that do not match the schema as an error', async () => {
+    const settingsRepository = createInMemorySettingsRepository();
+    await settingsRepository.save({ ...saved, theme: 'blue' } as unknown as typeof saved);
+    const errors: unknown[] = [];
+
+    const unsubscribe = watchSettings(
+      { settingsRepository, userId: LOCAL_USER_ID },
+      { next: () => undefined, error: (error) => errors.push(error) },
+    );
+
+    await vi.waitFor(() => {
+      expect(errors).toHaveLength(1);
+    });
+    unsubscribe();
+  });
+
   it('passes repository errors on', () => {
     const failure = new Error('storage unavailable');
     const settingsRepository: SettingsRepository = {

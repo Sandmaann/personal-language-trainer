@@ -94,6 +94,14 @@ Decisions: [ADR 0009](adr/0009-card-state-as-a-rebuildable-cache.md).
 - `application/reviews/rate-card.ts` appends one rating event, then saves the state in `CardStateRepository` (Dexie table `cardStates`, key `cardId`, index `due`). A state that is missing, unreadable or does not match the log (number of ratings, last review time) is rebuilt from the log first. Expected failures are error values: `card-not-found`, `rating-not-allowed`, `scheduler-unavailable`.
 - Card state is a cache: never read it for statistics, and it may be cleared at any time. Changing FSRS settings affects future intervals only, unless all states are rebuilt.
 
+### Entries
+
+- `/entries/new` (`ui/entries/NewEntryPage.tsx`) loads, checks and saves; `EntryForm` only renders the fields of an entry type from the module and emits changes, so #14 can reuse it in a dialog.
+- Duplicates: `domain/duplicate-entries.ts`. The main field is the first required target-language field, the answer the first required source-language field (`duplicateKeyFields`). Strong = same main field including readings; light = same written form with other readings, or same answer (case ignored). Spaces never count. The written form comes from the module's `parseRubyText`, so the core stays language-neutral.
+- Field texts are limited to `MAX_FIELD_LENGTH` (2000) in `createEntry`.
+- Recently used categories = categories of the newest entry (`getRecentCategoryIds`); the setting `preselectRecentCategories` (default on) switches the preselection off.
+- System categories show their module label in the UI language and keep the module order (`useCategoryGroups`).
+
 ### Local data
 
 Decisions: [ADR 0002](adr/0002-local-data-model-and-schema-migrations.md).
@@ -115,7 +123,7 @@ Decisions: [ADR 0003](adr/0003-i18next-for-ui-strings.md).
 - Lint rejects JSX text with letters and literals in `aria-label`, `title`, `alt`, `placeholder` and `label` outside tests. Text passed through other props is not checked.
 - Japanese from data goes through `<JapaneseText>` (`lang="ja"`).
 - `LanguageSync` applies the saved `uiLanguage` to i18next, `<html lang>` and the title, and renders the app only once the language matches.
-- Routes: `app/src/ui/routes.tsx` (`/`, `/settings`; unknown paths redirect to `/`). `main.tsx` uses `createBrowserRouter` with Vite's `BASE_URL` as basename.
+- Routes: `app/src/ui/routes.tsx` (`/`, `/entries/new`, `/entries/:entryId`, `/settings`; unknown paths redirect to `/`). `main.tsx` uses `createBrowserRouter` with Vite's `BASE_URL` as basename.
 - Component tests render the app with `renderApp()` from `ui/testing/render.tsx` (memory router, fresh i18n instance, in-memory services from `ui/testing/services.ts`). Files under `testing/` count as test code; production code may not import them.
 
 ### Styles and components

@@ -21,7 +21,7 @@ describe('useKeyBindings', () => {
   });
 
   it('applies the saved changes and follows later changes', async () => {
-    const services = createTestServices(createInMemorySettingsRepository());
+    const services = createTestServices({ settingsRepository: createInMemorySettingsRepository() });
     await services.updateSettings({ keyBindings: { flip: 'g' } });
 
     const { result } = renderHook(useKeyBindings, { wrapper: wrapperWith(services) });

@@ -32,6 +32,9 @@ export const provenanceSchema = z.discriminatedUnion('kind', [
 ]);
 export type Provenance = z.infer<typeof provenanceSchema>;
 
+/** Longest text of one field; keeps entries, exports and imports reasonably sized. */
+export const MAX_FIELD_LENGTH = 2000;
+
 export const entrySchema = baseRecordSchema.extend({
   /** Entry type of the language module; it defines which fields exist. */
   entryType: moduleIdSchema,

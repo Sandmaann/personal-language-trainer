@@ -1,0 +1,205 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+import type { CategoryView } from '../../application/categories/list-categories';
+import { duplicateKeyFields } from '../../domain/duplicate-entries';
+import type { EntryFieldError } from '../../domain/entry-fields';
+import type { EntryType } from '../../domain/language-module';
+import { preselectsRecentCategories } from '../../domain/settings';
+import { FuriganaText } from '../components/FuriganaText';
+import { useWatch } from '../hooks/use-watch';
+import { JapaneseText } from '../JapaneseText';
+import { useServices } from '../services-context';
+import { useCategoryGroups } from './category-options';
+import { EntryForm, type DuplicateHint, type EntryFormValue } from './EntryForm';
+import styles from './NewEntryPage.module.css';
+
+/** What the save notice shows, so the learner sees which entry was stored. */
+interface SavedEntry {
+  entryId: string;
+  main?: { text: string; furigana: boolean } | undefined;
+  answer?: string | undefined;
+}
+
+export function NewEntryPage() {
+  const { t } = useTranslation();
+  const services = useServices();
+  const { languageModule } = services;
+  const settings = useWatch(services.watchSettings);
+  const firstType = languageModule.entryTypes[0]?.id ?? '';
+
+  const [value, setValue] = useState<EntryFormValue>({
+    entryType: firstType,
+    fields: {},
+    categoryIds: [],
+  });
+  const [categories, setCategories] = useState<CategoryView[]>([]);
+  const [duplicates, setDuplicates] = useState<DuplicateHint[]>([]);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [saved, setSaved] = useState<SavedEntry | undefined>(undefined);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const formAreaRef = useRef<HTMLDivElement>(null);
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  // The preselection arrives asynchronously; it must not overwrite the learner's own choice.
+  const categoriesTouched = useRef(false);
+  const categoryGroups = useCategoryGroups(categories, languageModule);
+  const preselect = settings.status === 'ready' && preselectsRecentCategories(settings.value);
+
+  useEffect(() => {
+    let active = true;
+    services.listCategories().then(
+      (result) => {
+        if (active) setCategories(result.categories);
+      },
+      () => {
+        if (active) setLoadFailed(true);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [services]);
+
+  useEffect(() => {
+    if (!preselect) return;
+    let active = true;
+    services.getRecentCategoryIds().then(
+      (result) => {
+        if (active && !categoriesTouched.current) {
+          setValue((current) => ({ ...current, categoryIds: result.categoryIds }));
+        }
+      },
+      () => {
+        if (active) setLoadFailed(true);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [services, preselect]);
+
+  // Local data, so the check runs on every change without a delay.
+  useEffect(() => {
+    let active = true;
+    services.findDuplicates({ entryType: value.entryType, fields: value.fields }).then(
+      (result) => {
+        if (active) setDuplicates(result.matches);
+      },
+      () => {
+        if (active) setLoadFailed(true);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [services, value]);
+
+  // After saving: back to the top, where the notice shows, ready for the next entry.
+  useLayoutEffect(() => {
+    if (!saved) return;
+    headingRef.current?.scrollIntoView({ block: 'start' });
+    formAreaRef.current
+      ?.querySelector<HTMLElement>('input:not([type="radio"]):not([type="checkbox"]), textarea')
+      ?.focus({ preventScroll: true });
+  }, [saved]);
+
+  const submit = async () => {
+    setBusy(true);
+    setFailed(false);
+    try {
+      const result = await services.createEntry(value);
+      if (!result.ok) {
+        setErrors(fieldErrors(result.errors, t('entries.missing')));
+        return;
+      }
+      setErrors({});
+      setSaved(savedEntry(result.entryId, value, languageModule.entryTypes));
+      // Keep type and categories for the next entry; only the content starts empty.
+      setValue((current) => ({ ...current, fields: {} }));
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <h1 ref={headingRef} tabIndex={-1}>
+        {t('entries.newHeading')}
+      </h1>
+      {saved && (
+        <div className={styles.saved} role="status">
+          <strong>{t('entries.saved')}</strong>
+          {(saved.main ?? saved.answer) && (
+            <span className={styles.snippet}>
+              {saved.main &&
+                (saved.main.furigana ? (
+                  <FuriganaText text={saved.main.text} showFurigana />
+                ) : (
+                  <JapaneseText>{saved.main.text}</JapaneseText>
+                ))}
+              {saved.main && saved.answer && ' – '}
+              {saved.answer}
+            </span>
+          )}
+          <Link to={`/entries/${saved.entryId}`}>{t('entries.showSaved')}</Link>
+        </div>
+      )}
+      {failed && <p role="alert">{t('entries.saveFailed')}</p>}
+      {loadFailed && <p role="alert">{t('entries.loadFailed')}</p>}
+      <div ref={formAreaRef}>
+        <EntryForm
+          entryTypes={languageModule.entryTypes}
+          value={value}
+          onChange={(next) => {
+            if (next.categoryIds !== value.categoryIds) categoriesTouched.current = true;
+            setValue(next);
+          }}
+          onSubmit={() => {
+            void submit();
+          }}
+          categoryGroups={categoryGroups}
+          duplicates={duplicates}
+          errors={errors}
+          submitLabel={t('entries.save')}
+          allowTypeChange
+          targetLanguage={languageModule.language}
+          busy={busy}
+        />
+      </div>
+    </>
+  );
+}
+
+function fieldErrors(errors: readonly EntryFieldError[], missing: string): Record<string, string> {
+  return Object.fromEntries(
+    errors.flatMap((error) => (error.reason === 'missing-field' ? [[error.field, missing]] : [])),
+  );
+}
+
+function savedEntry(
+  entryId: string,
+  value: EntryFormValue,
+  entryTypes: readonly EntryType[],
+): SavedEntry {
+  const entryType = entryTypes.find((type) => type.id === value.entryType);
+  if (!entryType) return { entryId };
+  const { main, answer } = duplicateKeyFields(entryType);
+  const text = (id: string | undefined) =>
+    id === undefined ? '' : (value.fields[id] ?? '').trim();
+  const mainText = text(main);
+  const answerText = text(answer);
+  return {
+    entryId,
+    main: mainText
+      ? {
+          text: mainText,
+          furigana: entryType.fields.some((field) => field.id === main && field.furigana),
+        }
+      : undefined,
+    answer: answerText || undefined,
+  };
+}

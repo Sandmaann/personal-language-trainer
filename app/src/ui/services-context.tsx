@@ -4,6 +4,14 @@ import type {
   UpdateSettingsInput,
   UpdateSettingsOutput,
 } from '../application/settings/update-settings';
+import type { ListCategoriesOutput } from '../application/categories/list-categories';
+import type { CreateEntryInput, CreateEntryOutput } from '../application/entries/create-entry';
+import type {
+  FindDuplicatesInput,
+  FindDuplicatesOutput,
+} from '../application/entries/find-duplicates';
+import type { GetEntryInput, GetEntryOutput } from '../application/entries/get-entry';
+import type { GetRecentCategoryIdsOutput } from '../application/entries/get-recent-category-ids';
 import type {
   PreviewNextDueInput,
   PreviewNextDueOutput,
@@ -29,6 +37,11 @@ export interface AppServices {
   languageModule: LanguageModule;
   /** Due date a new card would get for an answer; stores nothing (dev page). */
   previewNextDue: (input: PreviewNextDueInput) => Promise<PreviewNextDueOutput>;
+  createEntry: (input: CreateEntryInput) => Promise<CreateEntryOutput>;
+  findDuplicates: (input: FindDuplicatesInput) => Promise<FindDuplicatesOutput>;
+  getRecentCategoryIds: () => Promise<GetRecentCategoryIdsOutput>;
+  getEntry: (input: GetEntryInput) => Promise<GetEntryOutput>;
+  listCategories: () => Promise<ListCategoriesOutput>;
 }
 
 const ServicesContext = createContext<AppServices | undefined>(undefined);

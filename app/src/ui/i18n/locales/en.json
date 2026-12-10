@@ -32,6 +32,11 @@
       "heading": "About this app",
       "privacy": "Privacy",
       "licenses": "Sources & licences"
+    },
+    "entries": {
+      "heading": "Entries",
+      "preselectRecentCategories": "Preselect recently used categories",
+      "preselectRecentCategoriesHint": "A new entry starts with the categories of the entry you added last."
     }
   },
   "dialog": {
@@ -112,5 +117,28 @@
     "escape": "Esc",
     "backspace": "Backspace",
     "tab": "Tab"
+  },
+  "entries": {
+    "add": "Add entry",
+    "newHeading": "New entry",
+    "type": "Type",
+    "required": "{{label}} (required)",
+    "furiganaHint": "Readings in brackets after the kanji, e.g. 食[た]べる",
+    "preview": "Preview",
+    "categories": "Categories",
+    "missing": "Please fill in this field.",
+    "save": "Save",
+    "saveAnyway": "Save anyway",
+    "saved": "Saved.",
+    "showSaved": "Show entry",
+    "saveFailed": "Could not save the entry. Please try again.",
+    "notFound": "Entry not found",
+    "entry": "Entry",
+    "duplicate": {
+      "strong": "You already have this entry:",
+      "light": "Similar entries you already have:"
+    },
+    "loadFailed": "Could not load your data. Please reload the page.",
+    "notSaved": "Not saved. Please fill in: {{fields}}"
   }
 }

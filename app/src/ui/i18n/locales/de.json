@@ -32,6 +32,11 @@
       "heading": "Über die App",
       "privacy": "Datenschutz",
       "licenses": "Quellen & Lizenzen"
+    },
+    "entries": {
+      "heading": "Einträge",
+      "preselectRecentCategories": "Zuletzt benutzte Kategorien vorauswählen",
+      "preselectRecentCategoriesHint": "Ein neuer Eintrag beginnt mit den Kategorien des zuletzt angelegten Eintrags."
     }
   },
   "dialog": {
@@ -112,5 +117,28 @@
     "escape": "Esc",
     "backspace": "Rücktaste",
     "tab": "Tab"
+  },
+  "entries": {
+    "add": "Eintrag anlegen",
+    "newHeading": "Neuer Eintrag",
+    "type": "Art",
+    "required": "{{label}} (Pflicht)",
+    "furiganaHint": "Lesungen in Klammern hinter das Kanji, z. B. 食[た]べる",
+    "preview": "Vorschau",
+    "categories": "Kategorien",
+    "missing": "Bitte fülle dieses Feld aus.",
+    "save": "Speichern",
+    "saveAnyway": "Trotzdem speichern",
+    "saved": "Gespeichert.",
+    "showSaved": "Eintrag ansehen",
+    "saveFailed": "Der Eintrag konnte nicht gespeichert werden. Bitte versuche es noch einmal.",
+    "notFound": "Eintrag nicht gefunden",
+    "entry": "Eintrag",
+    "duplicate": {
+      "strong": "Diesen Eintrag hast du schon:",
+      "light": "Ähnliche Einträge, die du schon hast:"
+    },
+    "loadFailed": "Deine Daten konnten nicht geladen werden. Bitte lade die Seite neu.",
+    "notSaved": "Nicht gespeichert. Bitte ausfüllen: {{fields}}"
   }
 }

@@ -2,7 +2,6 @@ import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { createInMemoryAppUpdates } from '../../adapters/in-memory/app-updates';
-import { createInMemorySettingsRepository } from '../../adapters/in-memory/settings-repository';
 import { renderApp } from '../testing/render';
 import { createTestServices } from '../testing/services';
 
@@ -10,7 +9,7 @@ function renderWithUpdates(language: 'en' | 'de' = 'en') {
   const appUpdates = createInMemoryAppUpdates();
   renderApp({
     language,
-    services: createTestServices(createInMemorySettingsRepository(), appUpdates),
+    services: createTestServices({ appUpdates }),
   });
   return appUpdates;
 }
@@ -51,7 +50,7 @@ describe('UpdateNotice', () => {
     const appUpdates = createInMemoryAppUpdates();
     renderApp({
       services: {
-        ...createTestServices(createInMemorySettingsRepository(), appUpdates),
+        ...createTestServices({ appUpdates }),
         applyAppUpdate: () => Promise.reject(new Error('activation failed')),
       },
     });

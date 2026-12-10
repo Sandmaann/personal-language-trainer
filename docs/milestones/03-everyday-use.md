@@ -60,11 +60,23 @@ The app is usable every day: start a session with due and new cards, create and 
 
 Agreed in the plan:
 
-- (filled in during planning)
+- Routes: `/entries/new` (create), `/entries/:id` (read view, edit dialog), `/learn?since=…` (session).
+- #13: Categories are picked from existing ones; the categories of the most recently created entry are preselected (derived, not stored; setting, default on). Creating categories comes with #16.
+- #13: Duplicate warning in two levels per entry type: main field = first required target-language field, answer field = first required source-language field. Strong: same main field including reading (needs "Save anyway"). Light: same written form with another reading, or same answer (hint only). Deleted entries are ignored. Field length limited to 2000 characters.
+- #13: The form is a standalone `EntryForm` without data access, reused in #14's edit dialog.
+- #12: A study day starts at 04:00 local time. New cards per study day default 10 (setting 0–100); cards first rated today count against it.
+- #12: Queue order: due reviews, new cards, then learning/relearning cards still due today (so "Again" cards return until rated otherwise). A card stays out today if a sibling was rated today or is already queued.
+- #12: The session keeps only its start time; the queue is rebuilt from the data after every rating. Summary from log events since the start: number of ratings and share of first answers per card that were not Again or "don't know". After a rating the next card follows right away.
+- #12: Mixing in multiple choice stays open until M5.
+- #14: Deleted entries get `deletedAt`, suspended entries `suspended` (per entry); log and card state stay. Editing, suspending and deleting happen in a reusable `EditEntryDialog`; in the session the same card shows the new content after saving. Card keys pause while a dialog is open.
 
 Found during the work:
 
-- (filled in during implementation)
+- #13: The form keeps entry type and categories after saving and only empties the fields, for entering several words in a row.
+- #13: Duplicate links show the main field of the existing entry with its readings. The check runs on every change; data is local, so there is no delay.
+- #13: `watchSettings` now passes every saved value through the settings schema, so new optional settings need no change there.
+- #13: The duplicate check loads all entries on every change. Fine for hand-made data; after a large list import (M4) it may need a short delay or an index.
+- #13: Category checkboxes have no `lang`; own categories in Japanese would lack it. To handle with #16 (creating categories).
 
 ## To agree on in the plan
 
