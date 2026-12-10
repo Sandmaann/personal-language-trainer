@@ -81,6 +81,7 @@ Found during the work:
 - #12: A card whose cached state was lost counts as new in the queue until it is rated again; `rateCard` then rebuilds its state from the log.
 - #12: With the FSRS defaults a new card rated Again is due again after 1 minute and Hard later the same day, so both come back at the end of the session; Good and Easy move it to review in days (checked: Good → 4 days, Easy → about 7 weeks).
 - #12: The multiple-choice criterion stays open until M5.
+- #12 (maintainer feedback after a first session): "Known at first try" counted Hard as known, which looked wrong after answers of 1 and 2; Hard stays counted by default but is now a setting. The summary gained first answers, help share, time and new/reviewed/repeated cards, each can be hidden. "N cards left" was misleading because learning cards with a short step kept coming first; the session now shows counters per stack, keeps learning cards until they are due (20 min learn ahead) and says when the next one comes (ADR 0010 updated).
 
 ## To agree on in the plan
 
