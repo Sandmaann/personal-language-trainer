@@ -20,3 +20,4 @@ Short records of significant decisions: architecture, data model, libraries, and
 | [0009](0009-card-state-as-a-rebuildable-cache.md)           | Card state as a rebuildable cache table       | Accepted |
 | [0010](0010-study-day-and-session-queue-from-data.md)       | Study day and session queue rebuilt from data | Accepted |
 | [0011](0011-deleted-and-suspended-entries-as-flags.md)      | Deleted and suspended entries as flags        | Accepted |
+| [0012](0012-undo-deletes-the-last-rating.md)                | Undo deletes the last rating                  | Accepted |
