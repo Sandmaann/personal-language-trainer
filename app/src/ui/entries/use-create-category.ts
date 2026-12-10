@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useServices } from '../services-context';
 
@@ -10,8 +10,13 @@ export function useCreateCategory(onCreated: (categoryId: string) => Promise<voi
   const { t } = useTranslation();
   const services = useServices();
   const [error, setError] = useState<string | undefined>(undefined);
+  // A double click or key repeat would otherwise add the same category twice: both calls
+  // find no match before either has saved.
+  const pending = useRef(false);
 
   const create = async (text: string): Promise<boolean> => {
+    if (pending.current) return false;
+    pending.current = true;
     try {
       const output = await services.createCategory({ text });
       if (!output.ok) {
@@ -24,6 +29,8 @@ export function useCreateCategory(onCreated: (categoryId: string) => Promise<voi
     } catch {
       setError(t('entries.categoryPicker.failed'));
       return false;
+    } finally {
+      pending.current = false;
     }
   };
 

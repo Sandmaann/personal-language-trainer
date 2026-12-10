@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { createInMemoryCardRepository } from '../../adapters/in-memory/card-repository';
@@ -73,19 +73,17 @@ async function setup({
     });
   }
   const user = userEvent.setup();
-  renderApp({
-    path: '/entries/new',
-    services: createTestServices({
-      entryRepository,
-      cardRepository,
-      categoryRepository,
-      settingsRepository,
-      parseRubyText: parseBrackets,
-      isTargetScript,
-    }),
+  const services = createTestServices({
+    entryRepository,
+    cardRepository,
+    categoryRepository,
+    settingsRepository,
+    parseRubyText: parseBrackets,
+    isTargetScript,
   });
+  renderApp({ path: '/entries/new', services });
   await screen.findByRole('heading', { name: 'New entry' });
-  return { user, entryRepository, cardRepository, categoryRepository };
+  return { user, services, entryRepository, cardRepository, categoryRepository };
 }
 
 describe('NewEntryPage', () => {
@@ -249,6 +247,47 @@ describe('NewEntryPage', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }));
     await screen.findByRole('status');
     expect((await entryRepository.list())[0]?.categoryIds).toEqual([created?.id]);
+  });
+
+  it('does not add a category with the Enter that confirms an input method conversion', async () => {
+    const { categoryRepository } = await setup({ preselect: false });
+    const search = await screen.findByRole('searchbox', { name: 'Search or add a category' });
+    fireEvent.change(search, { target: { value: '料' } });
+    fireEvent.keyDown(search, { key: 'Enter', isComposing: true });
+    fireEvent.change(search, { target: { value: '料理' } });
+    fireEvent.keyDown(search, { key: 'Enter', keyCode: 229 });
+    fireEvent.change(search, { target: { value: '料理の本' } });
+
+    fireEvent.keyDown(search, { key: 'Enter' });
+
+    expect(await screen.findByRole('checkbox', { name: '料理の本' })).toBeChecked();
+    const names = (await categoryRepository.list()).map((saved) => saved.name);
+    expect(names).not.toContain('料');
+    expect(names).not.toContain('料理');
+  });
+
+  it('adds a category only once on a double click', async () => {
+    const { user, services, categoryRepository } = await setup({ preselect: false });
+    const search = await screen.findByRole('searchbox', { name: 'Search or add a category' });
+    await user.type(search, 'Course: Lesson 12');
+    // Hold the first call so that the second click arrives while it is still running.
+    const createCategory = services.createCategory;
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    services.createCategory = async (input) => {
+      await held;
+      return createCategory(input);
+    };
+
+    await user.dblClick(screen.getByRole('button', { name: 'Add "Course: Lesson 12"' }));
+    release();
+
+    expect(await screen.findByRole('checkbox', { name: 'Lesson 12' })).toBeChecked();
+    expect(
+      (await categoryRepository.list()).filter((saved) => saved.name === 'Lesson 12'),
+    ).toHaveLength(1);
   });
 
   it('selects an existing category instead of adding a duplicate', async () => {

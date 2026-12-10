@@ -64,8 +64,12 @@ export function CategoryPicker({
           setQuery(event.target.value);
         }}
         onKeyDown={(event) => {
-          // Enter adds the typed category instead of saving the whole entry.
-          if (event.key !== 'Enter') return;
+          // Enter adds the typed category instead of saving the whole entry. While an input
+          // method composes (kana to kanji), Enter only confirms the conversion.
+          if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
+          // Safari ends the composition before that Enter and marks it only with keyCode 229.
+          // eslint-disable-next-line @typescript-eslint/no-deprecated -- no replacement exists
+          if (event.keyCode === 229) return;
           event.preventDefault();
           create();
         }}
