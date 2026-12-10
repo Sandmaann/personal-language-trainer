@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isStudiedEntry } from '../../domain/entry';
 import { uuidSchema } from '../../domain/record';
 import type { SessionDependencies } from './dependencies';
 
@@ -28,7 +29,8 @@ export async function getStudyCard(
   const { cardId } = getStudyCardInputSchema.parse(input);
   const card = await dependencies.cardRepository.get(cardId);
   const entry = card ? await dependencies.entryRepository.get(card.entryId) : undefined;
-  if (!card || !entry) return getStudyCardOutputSchema.parse({ ok: false, error: 'not-found' });
+  if (!card || !entry || !isStudiedEntry(entry))
+    return getStudyCardOutputSchema.parse({ ok: false, error: 'not-found' });
   return getStudyCardOutputSchema.parse({
     ok: true,
     card: {

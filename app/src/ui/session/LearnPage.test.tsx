@@ -282,4 +282,61 @@ describe('LearnPage', () => {
     renderApp({ path: '/learn?since=nonsense', services });
     expect(await screen.findByText('alpha')).toBeInTheDocument();
   });
+
+  it('edits the current entry and shows the same card again with the new content', async () => {
+    const { user, reviewLog } = await setup(['alpha', 'beta']);
+    await screen.findByText('alpha');
+
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Edit entry' });
+    const term = await within(dialog).findByRole('textbox', { name: 'Term (required)' });
+    await user.clear(term);
+    await user.type(term, 'alpha2');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByText('alpha2')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(
+      within(screen.getByRole('list', { name: 'Cards left' })).getByText('2 new'),
+    ).toBeInTheDocument();
+    expect(await reviewLog.listSince('2000-01-01T00:00:00.000Z')).toEqual([]);
+  });
+
+  it('does not rate with card keys while the edit dialog is open', async () => {
+    const { user, reviewLog } = await setup(['alpha']);
+    await screen.findByText('alpha');
+    await user.keyboard('{Enter}');
+
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await screen.findByRole('dialog', { name: 'Edit entry' });
+    await user.keyboard('3');
+
+    expect(await reviewLog.listSince('2000-01-01T00:00:00.000Z')).toEqual([]);
+  });
+
+  it('moves on to the next card after deleting the current entry', async () => {
+    const { user } = await setup(['alpha', 'beta']);
+    await screen.findByText('alpha');
+
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.click(await screen.findByRole('button', { name: 'Delete entry' }));
+    const confirm = screen.getByRole('dialog', { name: 'Delete this entry?' });
+    await user.click(within(confirm).getByRole('button', { name: 'Delete' }));
+
+    expect(await screen.findByText('beta')).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('list', { name: 'Cards left' })).getByText('1 new'),
+    ).toBeInTheDocument();
+  });
+
+  it('moves on to the next card after suspending the current entry', async () => {
+    const { user } = await setup(['alpha', 'beta']);
+    await screen.findByText('alpha');
+
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    await user.click(await screen.findByRole('checkbox', { name: 'Suspended' }));
+
+    expect(await screen.findByText('beta')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
 });

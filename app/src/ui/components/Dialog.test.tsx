@@ -2,20 +2,11 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { I18nextProvider } from 'react-i18next';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createI18n } from '../i18n/i18n';
 import { Dialog } from './Dialog';
 
-// jsdom has no modal dialogs; focus trap, Esc and backdrop are browser features, checked
-// manually on the component overview page.
-beforeAll(() => {
-  HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
-    this.setAttribute('open', '');
-  };
-  HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
-    this.removeAttribute('open');
-  };
-});
+// Modal dialogs come from the jsdom stand-in in tooling/vitest.setup.ts.
 
 function Example() {
   const [open, setOpen] = useState(false);
@@ -75,5 +66,26 @@ describe('Dialog', () => {
     expect(cancel.defaultPrevented).toBe(true);
     expect(await screen.findByRole('button', { name: 'Open' })).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('closes only the inner dialog when it is cancelled', () => {
+    const onOuterClose = vi.fn();
+    const onInnerClose = vi.fn();
+    render(
+      <I18nextProvider i18n={createI18n('en')}>
+        <Dialog open title="Outer" onClose={onOuterClose}>
+          <Dialog open title="Inner" onClose={onInnerClose}>
+            <p>inside</p>
+          </Dialog>
+        </Dialog>
+      </I18nextProvider>,
+    );
+
+    screen
+      .getByRole('dialog', { name: 'Inner' })
+      .dispatchEvent(new Event('cancel', { cancelable: true }));
+
+    expect(onInnerClose).toHaveBeenCalledOnce();
+    expect(onOuterClose).not.toHaveBeenCalled();
   });
 });

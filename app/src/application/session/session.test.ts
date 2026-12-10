@@ -10,6 +10,7 @@ import type { Card } from '../../domain/card';
 import { DEFAULT_LANGUAGE_PAIR, LOCAL_USER_ID } from '../../domain/record';
 import { REVIEW_EVENT_SCHEMA_VERSION } from '../../domain/review-event';
 import { createScheduler } from '../../domain/scheduling';
+import { setEntrySuspended } from '../entries/set-entry-suspended';
 import { rateCard } from '../reviews/rate-card';
 import { testEntry, testUuid } from '../testing/entries';
 import type { SessionDependencies } from './dependencies';
@@ -128,6 +129,29 @@ describe('getSessionQueue', () => {
     expect(await queuedIds(dependencies)).toEqual([testUuid(11)]);
   });
 
+  it('leaves out cards of deleted and suspended entries', async () => {
+    const { dependencies } = await setup();
+    await dependencies.entryRepository.save(testEntry(2, { suspended: true }));
+    await dependencies.entryRepository.save(
+      testEntry(3, { deletedAt: '2026-12-10T08:00:00.000Z' }),
+    );
+    expect(await queuedIds(dependencies)).toEqual([testUuid(11)]);
+  });
+
+  it('studies a resumed entry again with its old progress', async () => {
+    const { dependencies, rate, clock } = await setup({ entries: [1], cards: [card(11, 1)] });
+    await rate(testUuid(11), 'good');
+    const stateBefore = await dependencies.cardStateRepository.get(testUuid(11));
+    await setEntrySuspended({ ...dependencies }, { entryId: testUuid(1), suspended: true });
+    clock.set('2027-06-01T09:00:00.000Z');
+    expect(await queuedIds(dependencies)).toEqual([]);
+
+    await setEntrySuspended({ ...dependencies }, { entryId: testUuid(1), suspended: false });
+
+    expect(await queuedIds(dependencies)).toEqual([testUuid(11)]);
+    expect(await dependencies.cardStateRepository.get(testUuid(11))).toEqual(stateBefore);
+  });
+
   it('leaves out cards whose entry is gone', async () => {
     const { dependencies } = await setup({ entries: [1, 3] });
     expect(await queuedIds(dependencies)).toEqual([testUuid(11), testUuid(31)]);
@@ -229,6 +253,15 @@ describe('getStudyCard', () => {
         entryType: 'word',
         fields: { term: 'aqua', translation: 'Wasser' },
       },
+    });
+  });
+
+  it('reports a card of a suspended entry as not found', async () => {
+    const { dependencies } = await setup();
+    await dependencies.entryRepository.save(testEntry(1, { suspended: true }));
+    expect(await getStudyCard(dependencies, { cardId: testUuid(11) })).toEqual({
+      ok: false,
+      error: 'not-found',
     });
   });
 

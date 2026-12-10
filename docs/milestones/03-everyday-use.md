@@ -83,6 +83,9 @@ Found during the work:
 - #12: The multiple-choice criterion stays open until M5.
 - #12 (maintainer feedback after a first session): "Known at first try" counted Hard as known, which looked wrong after answers of 1 and 2; Hard stays counted by default but is now a setting. The summary gained first answers, help share, time and new/reviewed/repeated cards, each can be hidden. "N cards left" was misleading because learning cards with a short step kept coming first; the session now shows counters per stack, keeps learning cards until they are due (20 min learn ahead) and says when the next one comes (ADR 0010 updated).
 - #12: The learning counter includes cards waiting for later today, so the waiting view does not say "0 learning". In the summary a card counts as new only if all its ratings fall in this session; a card first rated in an earlier session the same day counts as reviewed, and a card whose cached state was lost counts as new. Session time runs from the session start to the last rating, waiting included.
+- #14: Suspended entries still trigger the duplicate warning; deleted ones do not.
+- #14: After saving an edit in the session, the same card starts again at its question; resuming a suspended entry from the session is not offered (it is not in the queue).
+- #14: A deleted entry cannot be restored from the UI yet.
 
 ## To agree on in the plan
 

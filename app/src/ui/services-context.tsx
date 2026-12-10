@@ -10,7 +10,10 @@ import type {
   FindDuplicatesInput,
   FindDuplicatesOutput,
 } from '../application/entries/find-duplicates';
+import type { EntryChangeOutput, EntryIdInput } from '../application/entries/delete-entry';
 import type { GetEntryInput, GetEntryOutput } from '../application/entries/get-entry';
+import type { SetEntrySuspendedInput } from '../application/entries/set-entry-suspended';
+import type { UpdateEntryInput, UpdateEntryOutput } from '../application/entries/update-entry';
 import type { GetRecentCategoryIdsOutput } from '../application/entries/get-recent-category-ids';
 import type { RateCardInput, RateCardOutput } from '../application/reviews/rate-card';
 import type {
@@ -52,6 +55,9 @@ export interface AppServices {
   getRecentCategoryIds: () => Promise<GetRecentCategoryIdsOutput>;
   getEntry: (input: GetEntryInput) => Promise<GetEntryOutput>;
   listCategories: () => Promise<ListCategoriesOutput>;
+  updateEntry: (input: UpdateEntryInput) => Promise<UpdateEntryOutput>;
+  deleteEntry: (input: EntryIdInput) => Promise<EntryChangeOutput>;
+  setEntrySuspended: (input: SetEntrySuspendedInput) => Promise<EntryChangeOutput>;
   getSessionQueue: (input?: GetSessionQueueInput) => Promise<GetSessionQueueOutput>;
   getStudyCard: (input: GetStudyCardInput) => Promise<GetStudyCardOutput>;
   getSessionSummary: (input: GetSessionSummaryInput) => Promise<GetSessionSummaryOutput>;

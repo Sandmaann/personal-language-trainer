@@ -10,6 +10,7 @@ import { DEFAULT_SETTINGS_VALUES, showsSummaryPart, type SummaryPart } from '../
 import { RevealCard, type RatingResult } from '../cards/RevealCard';
 import { Button } from '../components/Button';
 import { useKeyBindings } from '../hooks/use-key-bindings';
+import { EditEntryDialog } from '../entries/EditEntryDialog';
 import { useWatch } from '../hooks/use-watch';
 import { useServices } from '../services-context';
 import styles from './LearnPage.module.css';
@@ -41,7 +42,9 @@ export function LearnPage() {
   // After "End session", a load that is still running must not bring the next card back.
   const ended = useRef(false);
   const [view, setView] = useState<View>({ kind: 'loading' });
-  const [rated, setRated] = useState(0);
+  // Part of the card key: a card shown again (after Again or an edit) starts at its question.
+  const [shown, setShown] = useState(0);
+  const [editing, setEditing] = useState(false);
   const [schedulerUnavailable, setSchedulerUnavailable] = useState(false);
 
   const show = useCallback((loaded: Loaded) => {
@@ -88,8 +91,15 @@ export function LearnPage() {
       setSchedulerUnavailable(true);
       return;
     }
-    setRated((count) => count + 1);
+    setShown((count) => count + 1);
     show(await loadNext(services, since.current));
+  };
+
+  // After an edit the same card shows again with the new content; deleted or suspended
+  // entries simply drop out of the rebuilt queue.
+  const reloadAfterEdit = (restartCard: boolean) => {
+    if (restartCard) setShown((count) => count + 1);
+    reload();
   };
 
   const end = () => {
@@ -111,13 +121,38 @@ export function LearnPage() {
           card={view.card}
           counts={view.counts}
           stack={view.stack}
-          rated={rated}
+          shown={shown}
           keyBindings={keyBindings}
           disabled={schedulerUnavailable}
           onRate={(result) => {
             rate(view.card, result).catch(fail);
           }}
           onEnd={end}
+          onEdit={() => {
+            setEditing(true);
+          }}
+        />
+      )}
+      {view.kind === 'card' && (
+        <EditEntryDialog
+          entryId={view.card.entryId}
+          open={editing}
+          onClose={() => {
+            setEditing(false);
+          }}
+          onSaved={() => {
+            setEditing(false);
+            reloadAfterEdit(true);
+          }}
+          onDeleted={() => {
+            setEditing(false);
+            reloadAfterEdit(false);
+          }}
+          onSuspendedChange={(suspended) => {
+            if (!suspended) return;
+            setEditing(false);
+            reloadAfterEdit(false);
+          }}
         />
       )}
       {view.kind === 'waiting' && (
@@ -163,22 +198,24 @@ interface StudyViewProps {
   card: StudyCard;
   counts: Counts;
   stack: SessionStack;
-  rated: number;
+  shown: number;
   keyBindings: ReturnType<typeof useKeyBindings>;
   disabled: boolean;
   onRate: (result: RatingResult) => void;
   onEnd: () => void;
+  onEdit: () => void;
 }
 
 function StudyView({
   card,
   counts,
   stack,
-  rated,
+  shown,
   keyBindings,
   disabled,
   onRate,
   onEnd,
+  onEdit,
 }: StudyViewProps) {
   const { t } = useTranslation();
   const { languageModule } = useServices();
@@ -191,7 +228,7 @@ function StudyView({
       <StackCounters counts={counts} current={stack} />
       <RevealCard
         // A new key per rating, so a card that comes back starts again at the question.
-        key={`${card.cardId}-${String(rated)}`}
+        key={`${card.cardId}-${String(shown)}`}
         cardType={cardType}
         entryType={entryType}
         fields={card.fields}
@@ -199,6 +236,7 @@ function StudyView({
         {...(disabled ? {} : { onRate })}
       />
       <div className={styles.actions}>
+        <Button onClick={onEdit}>{t('entries.edit.open')}</Button>
         <Button onClick={onEnd}>{t('learn.end')}</Button>
       </div>
     </>

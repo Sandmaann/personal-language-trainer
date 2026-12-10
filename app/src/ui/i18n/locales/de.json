@@ -156,7 +156,21 @@
       "light": "Ähnliche Einträge, die du schon hast:"
     },
     "loadFailed": "Deine Daten konnten nicht geladen werden. Bitte lade die Seite neu.",
-    "notSaved": "Nicht gespeichert. Bitte ausfüllen: {{fields}}"
+    "notSaved": "Nicht gespeichert. Bitte ausfüllen: {{fields}}",
+    "edit": {
+      "open": "Bearbeiten",
+      "heading": "Eintrag bearbeiten",
+      "suspend": "Ausgesetzt",
+      "suspendHint": "Ein ausgesetzter Eintrag kommt beim Lernen nicht dran. Dein Fortschritt bleibt erhalten.",
+      "delete": "Eintrag löschen",
+      "confirmHeading": "Diesen Eintrag löschen?",
+      "confirmText": "Der Eintrag und seine Karten verschwinden. Dein Lernverlauf bleibt erhalten.",
+      "confirmDelete": "Löschen",
+      "cancel": "Abbrechen",
+      "saved": "Änderungen gespeichert.",
+      "suspendedNote": "Dieser Eintrag ist ausgesetzt und kommt beim Lernen nicht dran."
+    },
+    "deleted": "Eintrag gelöscht"
   },
   "learn": {
     "start": "Lernen starten",

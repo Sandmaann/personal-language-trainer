@@ -468,6 +468,23 @@ describe('RevealCard rating', () => {
     expect(ratingButton(/Good/)).toBeDisabled();
   });
 
+  it('ignores its keys while a dialog is open', async () => {
+    const user = userEvent.setup();
+    const onRate = vi.fn();
+    const { card } = renderCard({ onRate });
+    const dialog = document.createElement('dialog');
+    dialog.setAttribute('open', '');
+    document.body.append(dialog);
+
+    await user.keyboard('{Enter}');
+    expect(card).not.toHaveTextContent('one');
+
+    dialog.remove();
+    card.focus();
+    await user.keyboard('{Enter}');
+    expect(card).toHaveTextContent('one');
+  });
+
   it('rates only once', async () => {
     const user = userEvent.setup();
     const onRate = vi.fn();

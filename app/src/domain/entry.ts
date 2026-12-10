@@ -43,5 +43,19 @@ export const entrySchema = baseRecordSchema.extend({
   categoryIds: z.array(uuidSchema),
   media: entryMediaSchema,
   provenance: provenanceSchema,
+  /** Set when the learner deletes the entry; it stays for backup and sync (ADR 0011). */
+  deletedAt: timestampSchema.optional(),
+  /** Suspended entries keep their progress but do not come up for study (ADR 0011). */
+  suspended: z.boolean().optional(),
 });
 export type Entry = z.infer<typeof entrySchema>;
+
+/** Deleted entries are left out everywhere: lists, duplicates, recent categories, study. */
+export function isDeletedEntry(entry: Pick<Entry, 'deletedAt'>): boolean {
+  return entry.deletedAt !== undefined;
+}
+
+/** Entries whose cards may come up for study: not deleted and not suspended. */
+export function isStudiedEntry(entry: Pick<Entry, 'deletedAt' | 'suspended'>): boolean {
+  return !isDeletedEntry(entry) && entry.suspended !== true;
+}

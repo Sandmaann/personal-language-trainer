@@ -3,14 +3,16 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import type { CategoryView } from '../../application/categories/list-categories';
 import type { GetEntryOutput } from '../../application/entries/get-entry';
+import { Button } from '../components/Button';
 import { FuriganaText } from '../components/FuriganaText';
 import { JapaneseText } from '../JapaneseText';
 import { useModuleLabel } from '../module-label';
 import { useServices } from '../services-context';
 import { useCategoryGroups } from './category-options';
+import { EditEntryDialog } from './EditEntryDialog';
 import styles from './EntryPage.module.css';
 
-/** Read view of one entry; the target of duplicate links. Editing follows in #14. */
+/** Read view of one entry, the target of duplicate links; editing opens a dialog (#14). */
 export function EntryPage() {
   const { t } = useTranslation();
   const label = useModuleLabel();
@@ -19,6 +21,11 @@ export function EntryPage() {
   const { languageModule } = services;
   const [result, setResult] = useState<GetEntryOutput | undefined>(undefined);
   const [failed, setFailed] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [deleted, setDeleted] = useState(false);
+  const [saved, setSaved] = useState(false);
+  // Bumped after a change in the dialog, so the page reads the entry again.
+  const [version, setVersion] = useState(0);
   const [categories, setCategories] = useState<CategoryView[]>([]);
   const groups = useCategoryGroups(categories, languageModule);
 
@@ -37,9 +44,17 @@ export function EntryPage() {
     return () => {
       active = false;
     };
-  }, [services, entryId]);
+  }, [services, entryId, version]);
 
   if (failed) return <p role="alert">{t('entries.loadFailed')}</p>;
+  if (deleted) {
+    return (
+      <>
+        <h1>{t('entries.deleted')}</h1>
+        <Link to="/entries/new">{t('entries.add')}</Link>
+      </>
+    );
+  }
   if (!result) return null;
   if (!result.ok) {
     return (
@@ -61,6 +76,8 @@ export function EntryPage() {
   return (
     <>
       <h1>{entryType ? label(entryType.label) : t('entries.entry')}</h1>
+      {saved && <p role="status">{t('entries.edit.saved')}</p>}
+      {entry.suspended && <p>{t('entries.edit.suspendedNote')}</p>}
       <dl className={styles.fields}>
         {entryType?.fields.map((field) => {
           const text = entry.fields[field.id] ?? '';
@@ -87,7 +104,36 @@ export function EntryPage() {
           </div>
         )}
       </dl>
-      <Link to="/entries/new">{t('entries.add')}</Link>
+      <div className={styles.actions}>
+        <Button
+          onClick={() => {
+            setSaved(false);
+            setEditing(true);
+          }}
+        >
+          {t('entries.edit.open')}
+        </Button>
+        <Link to="/entries/new">{t('entries.add')}</Link>
+      </div>
+      <EditEntryDialog
+        entryId={entry.id}
+        open={editing}
+        onClose={() => {
+          setEditing(false);
+        }}
+        onSaved={() => {
+          setEditing(false);
+          setSaved(true);
+          setVersion((current) => current + 1);
+        }}
+        onDeleted={() => {
+          setEditing(false);
+          setDeleted(true);
+        }}
+        onSuspendedChange={() => {
+          setVersion((current) => current + 1);
+        }}
+      />
     </>
   );
 }

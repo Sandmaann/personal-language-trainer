@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isStudiedEntry } from '../../domain/entry';
 import { timestampSchema, uuidSchema } from '../../domain/record';
 import type { RatingEvent } from '../../domain/review-event';
 import { buildSessionQueue, waitUntilNext, type SessionStack } from '../../domain/session-queue';
@@ -55,7 +56,7 @@ export async function getSessionQueue(
     dependencies.reviewLog.listSince(studyDay.start),
     dependencies.settingsRepository.get(dependencies.userId),
   ]);
-  const entryIds = new Set(entries.map((entry) => entry.id));
+  const entryIds = new Set(entries.filter(isStudiedEntry).map((entry) => entry.id));
   const ratingsToday = events.filter((event): event is RatingEvent => event.type === 'rating');
 
   const queue = buildSessionQueue({

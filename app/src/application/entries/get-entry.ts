@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isDeletedEntry } from '../../domain/entry';
 import { uuidSchema } from '../../domain/record';
 import type { EntryDependencies } from './dependencies';
 
@@ -10,6 +11,7 @@ export const entryViewSchema = z.object({
   entryType: z.string(),
   fields: z.record(z.string(), z.string()),
   categoryIds: z.array(uuidSchema),
+  suspended: z.boolean(),
 });
 export type EntryView = z.infer<typeof entryViewSchema>;
 
@@ -27,7 +29,12 @@ export async function getEntry(
   const { entryId } = getEntryInputSchema.parse(input);
   const valid = uuidSchema.safeParse(entryId);
   const entry = valid.success ? await dependencies.entryRepository.get(valid.data) : undefined;
-  if (!entry) return getEntryOutputSchema.parse({ ok: false, error: 'not-found' });
+  if (!entry || isDeletedEntry(entry)) {
+    return getEntryOutputSchema.parse({ ok: false, error: 'not-found' });
+  }
   const { id, entryType, fields, categoryIds } = entry;
-  return getEntryOutputSchema.parse({ ok: true, entry: { id, entryType, fields, categoryIds } });
+  return getEntryOutputSchema.parse({
+    ok: true,
+    entry: { id, entryType, fields, categoryIds, suspended: entry.suspended === true },
+  });
 }

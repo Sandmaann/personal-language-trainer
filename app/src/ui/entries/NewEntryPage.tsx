@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { CategoryView } from '../../application/categories/list-categories';
 import { duplicateKeyFields } from '../../domain/duplicate-entries';
-import type { EntryFieldError } from '../../domain/entry-fields';
 import type { EntryType } from '../../domain/language-module';
 import { preselectsRecentCategories } from '../../domain/settings';
 import { FuriganaText } from '../components/FuriganaText';
@@ -12,6 +11,7 @@ import { JapaneseText } from '../JapaneseText';
 import { useServices } from '../services-context';
 import { useCategoryGroups } from './category-options';
 import { EntryForm, type DuplicateHint, type EntryFormValue } from './EntryForm';
+import { fieldErrors } from './field-errors';
 import styles from './NewEntryPage.module.css';
 
 /** What the save notice shows, so the learner sees which entry was stored. */
@@ -171,12 +171,6 @@ export function NewEntryPage() {
         />
       </div>
     </>
-  );
-}
-
-function fieldErrors(errors: readonly EntryFieldError[], missing: string): Record<string, string> {
-  return Object.fromEntries(
-    errors.flatMap((error) => (error.reason === 'missing-field' ? [[error.field, missing]] : [])),
   );
 }
 
