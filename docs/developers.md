@@ -99,9 +99,10 @@ Decisions: [ADR 0009](adr/0009-card-state-as-a-rebuildable-cache.md).
 Decisions: [ADR 0010](adr/0010-study-day-and-session-queue-from-data.md).
 
 - `domain/study-day.ts`: a study day runs from 04:00 to 04:00 local time; `Clock.utcOffsetMinutes` gives the offset, so the domain needs no browser API.
-- `domain/session-queue.ts` (`buildSessionQueue`): reviews due today, new cards up to `newCardsPerDay` (new cards started earlier today count), then learning cards due today. A card is left out if a sibling was rated today or is ahead in the queue.
-- `application/session/`: `getSessionQueue` reads all cards, states and entries plus today's events and rebuilds the queue on every call; `getStudyCard`; `getSessionSummary` (from the log since the session start).
-- `/learn` (`ui/session/LearnPage.tsx`) keeps only `?since=` and reloads the queue after every rating; there is no stored session.
+- `domain/session-queue.ts` (`buildSessionQueue`): due learning cards, reviews due today, new cards up to `newCardsPerDay` (new cards started earlier today count), then learning cards due within `LEARN_AHEAD_MS` (20 min). Later learning cards wait (`nextDue`). Every queued card carries its stack (`new`, `learning`, `review`). A card is left out if a sibling was rated today or is ahead in the queue.
+- `domain/session-summary.ts`: known at first try (Hard per setting `hardCountsAsKnown`), first answers, help share, time, new/reviewed/repeated cards. A card counts as new if all its ratings fall in the session (`reps`).
+- `application/session/`: `getSessionQueue` reads all cards, states and entries plus today's events and rebuilds the queue on every call (cards with stack, counts per stack, `nextDue`); `getStudyCard`; `getSessionSummary` (from the log since the session start).
+- `/learn` (`ui/session/LearnPage.tsx`) keeps only `?since=` and reloads the queue after every rating; there is no stored session. Counters per stack use `--color-stack-*` tokens; Summary parts can be hidden (`hiddenSummaryParts`). `getSessionQueue` returns `waitMs` (computed with the `Clock`) when only later learning cards are left; the UI only schedules the reload.
 - Performance: the queue reads every card, card state and entry on each call. Fine for hand-made data; watch it after large imports (M4) and query due cards via the `cardStates.due` index if needed.
 
 ### Entries

@@ -16,13 +16,39 @@ export interface SessionQueueInput {
   newCardsPerDay: number;
 }
 
+/** Learning cards may come this much early, once nothing else is left (like Anki). */
+export const LEARN_AHEAD_MS = 20 * 60 * 1000;
+
+/** Time until the card due at `nextDue` enters the learn-ahead window and can be shown. */
+export function waitUntilNext(nextDue: Timestamp, now: Timestamp): number {
+  return Math.max(0, Date.parse(nextDue) - LEARN_AHEAD_MS - Date.parse(now));
+}
+
+/** The pile a card comes from; the session shows a counter per pile. */
+export type SessionStack = 'new' | 'learning' | 'review';
+
+export interface QueuedCard {
+  cardId: Uuid;
+  stack: SessionStack;
+}
+
+export interface SessionQueue {
+  cards: QueuedCard[];
+  /** Earliest learning card due later today that is not queued yet. */
+  nextDue?: Timestamp | undefined;
+  /** Learning cards due later today that wait outside the queue. */
+  waiting: number;
+}
+
 /**
- * Card IDs to study now, in order (ADR 0010): reviews due today, then new cards up to the
- * daily limit, then learning cards due later today (so "Again" cards come back). A card is
- * left out if a sibling of the same entry was rated today or is already ahead in the queue.
+ * Cards to study now, in order (ADR 0010): learning cards that are due, reviews due today,
+ * new cards up to the daily limit, then learning cards due within the learn-ahead window. A
+ * learning card due later waits (`nextDue`), so a card with a short interval does not keep
+ * coming back ahead of the others. A card is left out if a sibling of the same entry was rated
+ * today or is already ahead in the queue.
  */
-export function buildSessionQueue(input: SessionQueueInput): Uuid[] {
-  const { cards, states, ratingsToday, studyDay, newCardsPerDay } = input;
+export function buildSessionQueue(input: SessionQueueInput): SessionQueue {
+  const { cards, states, ratingsToday, now, studyDay, newCardsPerDay } = input;
   const stateOf = new Map(states.map((state) => [state.cardId, state]));
   const entryOf = new Map(cards.map((card) => [card.id, card.entryId]));
   const ratingsTodayOf = countBy(ratingsToday.map((event) => event.cardId));
@@ -65,27 +91,38 @@ export function buildSessionQueue(input: SessionQueueInput): Uuid[] {
       return (state?.phase === 'learning' || state?.phase === 'relearning') && dueToday(state);
     })
     .toSorted(byDue);
+  const aheadLimit = new Date(Date.parse(now) + LEARN_AHEAD_MS).toISOString();
+  const dueBy = (limit: Timestamp) => (card: Card) => (stateOf.get(card.id)?.due ?? '') <= limit;
 
-  const queue: Uuid[] = [];
+  const queue: QueuedCard[] = [];
   const queuedEntries = new Set<Uuid>();
-  const admit = (card: Card): boolean => {
-    const ratedSiblings = [...(ratedTodayByEntry.get(card.entryId) ?? [])].filter(
-      (cardId) => cardId !== card.id,
-    );
-    if (ratedSiblings.length > 0 || queuedEntries.has(card.entryId)) return false;
-    queue.push(card.id);
+  const hasRatedSibling = (card: Card) =>
+    [...(ratedTodayByEntry.get(card.entryId) ?? [])].some((cardId) => cardId !== card.id);
+  const admit = (card: Card, stack: SessionStack): boolean => {
+    if (hasRatedSibling(card) || queuedEntries.has(card.entryId)) return false;
+    queue.push({ cardId: card.id, stack });
     queuedEntries.add(card.entryId);
     return true;
   };
 
-  for (const card of reviews) admit(card);
+  for (const card of learning.filter(dueBy(now))) admit(card, 'learning');
+  for (const card of reviews) admit(card, 'review');
   let admittedNew = 0;
   for (const card of fresh) {
     if (admittedNew >= newLimit) break;
-    if (admit(card)) admittedNew += 1;
+    if (admit(card, 'new')) admittedNew += 1;
   }
-  for (const card of learning) admit(card);
-  return queue;
+  const later: Card[] = [];
+  for (const card of learning.filter((card) => !dueBy(now)(card))) {
+    if (dueBy(aheadLimit)(card)) admit(card, 'learning');
+    else if (!hasRatedSibling(card) && !queuedEntries.has(card.entryId)) later.push(card);
+  }
+  const [next] = later;
+  return {
+    cards: queue,
+    nextDue: next ? stateOf.get(next.id)?.due : undefined,
+    waiting: later.length,
+  };
 }
 
 function countBy(keys: readonly Uuid[]): Map<Uuid, number> {

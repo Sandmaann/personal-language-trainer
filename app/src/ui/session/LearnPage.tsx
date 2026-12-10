@@ -1,22 +1,30 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
+import type { GetSessionQueueOutput } from '../../application/session/get-session-queue';
 import type { GetSessionSummaryOutput } from '../../application/session/get-session-summary';
 import type { StudyCard } from '../../application/session/get-study-card';
 import { findEntryType } from '../../domain/language-module';
+import type { SessionStack } from '../../domain/session-queue';
+import { DEFAULT_SETTINGS_VALUES, showsSummaryPart, type SummaryPart } from '../../domain/settings';
 import { RevealCard, type RatingResult } from '../cards/RevealCard';
 import { Button } from '../components/Button';
 import { useKeyBindings } from '../hooks/use-key-bindings';
 import { EditEntryDialog } from '../entries/EditEntryDialog';
+import { useWatch } from '../hooks/use-watch';
 import { useServices } from '../services-context';
 import styles from './LearnPage.module.css';
 
 type View =
   | { kind: 'loading' }
-  | { kind: 'card'; card: StudyCard; left: number }
+  | { kind: 'card'; card: StudyCard; counts: Counts; stack: SessionStack }
+  /** Only learning cards due later today are left. */
+  | { kind: 'waiting'; waitMs: number; counts: Counts }
   /** `ended`: the learner stopped; `empty`: nothing was left to study. */
   | { kind: 'summary'; summary: GetSessionSummaryOutput; reason: 'ended' | 'empty' }
   | { kind: 'failed' };
+
+type Counts = GetSessionQueueOutput['counts'];
 
 /**
  * A study session (ADR 0010): the queue is rebuilt after every rating, so leaving or reloading
@@ -50,6 +58,12 @@ export function LearnPage() {
   const fail = () => {
     setView({ kind: 'failed' });
   };
+  // Stable, so the waiting view does not restart its timer on every render.
+  const reload = useCallback(() => {
+    loadNext(services, since.current).then(show, () => {
+      setView({ kind: 'failed' });
+    });
+  }, [services, show]);
 
   useEffect(() => {
     let active = true;
@@ -83,9 +97,9 @@ export function LearnPage() {
 
   // After an edit the same card shows again with the new content; deleted or suspended
   // entries simply drop out of the rebuilt queue.
-  const reload = (restartCard: boolean) => {
+  const reloadAfterEdit = (restartCard: boolean) => {
     if (restartCard) setShown((count) => count + 1);
-    loadNext(services, since.current).then(show, fail);
+    reload();
   };
 
   const end = () => {
@@ -105,7 +119,8 @@ export function LearnPage() {
       {view.kind === 'card' && (
         <StudyView
           card={view.card}
-          left={view.left}
+          counts={view.counts}
+          stack={view.stack}
           shown={shown}
           keyBindings={keyBindings}
           disabled={schedulerUnavailable}
@@ -127,18 +142,21 @@ export function LearnPage() {
           }}
           onSaved={() => {
             setEditing(false);
-            reload(true);
+            reloadAfterEdit(true);
           }}
           onDeleted={() => {
             setEditing(false);
-            reload(false);
+            reloadAfterEdit(false);
           }}
           onSuspendedChange={(suspended) => {
             if (!suspended) return;
             setEditing(false);
-            reload(false);
+            reloadAfterEdit(false);
           }}
         />
+      )}
+      {view.kind === 'waiting' && (
+        <Waiting waitMs={view.waitMs} counts={view.counts} onReady={reload} onEnd={end} />
       )}
       {view.kind === 'summary' && <Summary summary={view.summary} reason={view.reason} />}
     </>
@@ -156,23 +174,30 @@ async function loadNext(
   since: string | undefined,
 ): Promise<Loaded> {
   const queue = await services.getSessionQueue(since ? { since } : {});
-  const [cardId] = queue.cardIds;
-  if (cardId === undefined) {
+  const [first] = queue.cards;
+  if (first === undefined) {
+    if (queue.waitMs !== undefined) {
+      return {
+        since: queue.since,
+        view: { kind: 'waiting', waitMs: queue.waitMs, counts: queue.counts },
+      };
+    }
     const summary = await services.getSessionSummary({ since: queue.since });
     return { since: queue.since, view: { kind: 'summary', summary, reason: 'empty' } };
   }
-  const result = await services.getStudyCard({ cardId });
+  const result = await services.getStudyCard({ cardId: first.cardId });
   return {
     since: queue.since,
     view: result.ok
-      ? { kind: 'card', card: result.card, left: queue.cardIds.length }
+      ? { kind: 'card', card: result.card, counts: queue.counts, stack: first.stack }
       : { kind: 'failed' },
   };
 }
 
 interface StudyViewProps {
   card: StudyCard;
-  left: number;
+  counts: Counts;
+  stack: SessionStack;
   shown: number;
   keyBindings: ReturnType<typeof useKeyBindings>;
   disabled: boolean;
@@ -183,7 +208,8 @@ interface StudyViewProps {
 
 function StudyView({
   card,
-  left,
+  counts,
+  stack,
   shown,
   keyBindings,
   disabled,
@@ -199,9 +225,7 @@ function StudyView({
 
   return (
     <>
-      <p className={styles.progress} aria-live="polite">
-        {t('learn.left', { count: left })}
-      </p>
+      <StackCounters counts={counts} current={stack} />
       <RevealCard
         // A new key per rating, so a card that comes back starts again at the question.
         key={`${card.cardId}-${String(shown)}`}
@@ -227,6 +251,10 @@ function Summary({
   reason: 'ended' | 'empty';
 }) {
   const { t } = useTranslation();
+  const { watchSettings } = useServices();
+  const watched = useWatch(watchSettings);
+  // Until the settings are loaded, every part shows.
+  const settings = watched.status === 'ready' ? watched.value : DEFAULT_SETTINGS_VALUES;
   if (summary.ratings === 0 && reason === 'ended') {
     return (
       <section aria-labelledby="learn-summary">
@@ -249,15 +277,122 @@ function Summary({
       </section>
     );
   }
-  const percent = Math.round((summary.successRate ?? 0) * 100);
+  const percent = (share: number | null) => Math.round((share ?? 0) * 100);
+  const shows = (part: SummaryPart) => showsSummaryPart(settings, part);
+  const { firstAnswers } = summary;
   return (
     <section aria-labelledby="learn-summary">
       <h2 id="learn-summary">{t('learn.summaryHeading')}</h2>
       <p>{t('learn.summaryCards', { count: summary.cards })}</p>
-      <p>{t('learn.summaryRate', { percent })}</p>
+      <p>{t('learn.summaryRate', { percent: percent(summary.successRate) })}</p>
+      <dl className={styles.facts}>
+        {shows('answers') && (
+          <div>
+            <dt>{t('learn.summary.answers')}</dt>
+            <dd>
+              {t('learn.summary.answersValue', {
+                again: firstAnswers.again,
+                hard: firstAnswers.hard,
+                good: firstAnswers.good,
+                easy: firstAnswers.easy,
+                dontKnow: firstAnswers.dontKnow,
+              })}
+            </dd>
+          </div>
+        )}
+        {shows('help') && (
+          <div>
+            <dt>{t('learn.summary.help')}</dt>
+            <dd>{t('learn.summary.helpValue', { percent: percent(summary.helpShare) })}</dd>
+          </div>
+        )}
+        {shows('time') && (
+          <div>
+            <dt>{t('learn.summary.time')}</dt>
+            <dd>
+              {t('learn.summary.timeValue', {
+                minutes: Math.max(1, Math.round(summary.durationMs / 60_000)),
+                seconds: Math.round((summary.averageAnswerMs ?? 0) / 1000),
+              })}
+            </dd>
+          </div>
+        )}
+        {shows('stacks') && (
+          <div>
+            <dt>{t('learn.summary.stacks')}</dt>
+            <dd>
+              {t('learn.summary.stacksValue', {
+                newCards: summary.newCards,
+                reviews: summary.reviewCards,
+                repeats: summary.repeats,
+              })}
+            </dd>
+          </div>
+        )}
+      </dl>
       <p>
         <Link to="/">{t('learn.home')}</Link>
       </p>
     </section>
+  );
+}
+
+const STACKS: readonly SessionStack[] = ['new', 'learning', 'review'];
+
+/** One counter per pile, like Anki; the pile of the card on screen is marked. */
+function StackCounters({ counts, current }: { counts: Counts; current?: SessionStack }) {
+  const { t } = useTranslation();
+  return (
+    <ul className={styles.counters} aria-label={t('learn.stacks.label')} aria-live="polite">
+      {STACKS.map((stack) => (
+        <li
+          key={stack}
+          className={[styles.counter, styles[stack], stack === current ? styles.current : '']
+            .filter(Boolean)
+            .join(' ')}
+          aria-current={stack === current ? 'true' : undefined}
+        >
+          {t(`learn.stacks.${stack}`, { count: counts[stack] })}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Only learning cards due later are left: say when the next one comes, then show it. */
+function Waiting({
+  waitMs,
+  counts,
+  onReady,
+  onEnd,
+}: {
+  waitMs: number;
+  counts: Counts;
+  onReady: () => void;
+  onEnd: () => void;
+}) {
+  const { t } = useTranslation();
+  const [left, setLeft] = useState(waitMs);
+
+  useEffect(() => {
+    const start = Date.now();
+    const ready = window.setTimeout(onReady, waitMs);
+    const tick = window.setInterval(() => {
+      setLeft(Math.max(0, waitMs - (Date.now() - start)));
+    }, 30_000);
+    return () => {
+      window.clearTimeout(ready);
+      window.clearInterval(tick);
+    };
+  }, [waitMs, onReady]);
+
+  return (
+    <>
+      <StackCounters counts={counts} />
+      <p role="status">{t('learn.waiting', { count: Math.max(1, Math.ceil(left / 60_000)) })}</p>
+      <div className={styles.actions}>
+        <Button onClick={onEnd}>{t('learn.end')}</Button>
+      </div>
+    </>
   );
 }

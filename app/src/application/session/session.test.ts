@@ -54,7 +54,7 @@ async function setup({
     idGenerator: createSequentialIdGenerator(),
     scheduler: createScheduler(),
   };
-  const rate = (cardId: string, answer: 'again' | 'good' | 'dont-know') =>
+  const rate = (cardId: string, answer: 'again' | 'hard' | 'good' | 'dont-know') =>
     rateCard(reviews, { cardId, answer, helpStagesUsed: 0, answerDurationMs: 2000 });
   return { dependencies, rate, clock: dependencies.clock as ReturnType<typeof createFixedClock> };
 }
@@ -74,12 +74,21 @@ async function appendRefresh(dependencies: SessionDependencies, cardId: string) 
   });
 }
 
+async function queuedIds(dependencies: SessionDependencies): Promise<string[]> {
+  return (await getSessionQueue(dependencies)).cards.map((queued) => queued.cardId);
+}
+
 describe('getSessionQueue', () => {
   it('starts a session now and shows one card per entry', async () => {
     const { dependencies } = await setup();
     expect(await getSessionQueue(dependencies)).toEqual({
       since: NOW,
-      cardIds: [testUuid(11), testUuid(21), testUuid(31)],
+      cards: [
+        { cardId: testUuid(11), stack: 'new' },
+        { cardId: testUuid(21), stack: 'new' },
+        { cardId: testUuid(31), stack: 'new' },
+      ],
+      counts: { new: 3, learning: 0, review: 0 },
     });
   });
 
@@ -117,7 +126,7 @@ describe('getSessionQueue', () => {
       theme: 'system',
       newCardsPerDay: 1,
     });
-    expect((await getSessionQueue(dependencies)).cardIds).toEqual([testUuid(11)]);
+    expect(await queuedIds(dependencies)).toEqual([testUuid(11)]);
   });
 
   it('leaves out cards of deleted and suspended entries', async () => {
@@ -126,7 +135,7 @@ describe('getSessionQueue', () => {
     await dependencies.entryRepository.save(
       testEntry(3, { deletedAt: '2026-12-10T08:00:00.000Z' }),
     );
-    expect((await getSessionQueue(dependencies)).cardIds).toEqual([testUuid(11)]);
+    expect(await queuedIds(dependencies)).toEqual([testUuid(11)]);
   });
 
   it('studies a resumed entry again with its old progress', async () => {
@@ -135,29 +144,62 @@ describe('getSessionQueue', () => {
     const stateBefore = await dependencies.cardStateRepository.get(testUuid(11));
     await setEntrySuspended({ ...dependencies }, { entryId: testUuid(1), suspended: true });
     clock.set('2027-06-01T09:00:00.000Z');
-    expect((await getSessionQueue(dependencies)).cardIds).toEqual([]);
+    expect(await queuedIds(dependencies)).toEqual([]);
 
     await setEntrySuspended({ ...dependencies }, { entryId: testUuid(1), suspended: false });
 
-    expect((await getSessionQueue(dependencies)).cardIds).toEqual([testUuid(11)]);
+    expect(await queuedIds(dependencies)).toEqual([testUuid(11)]);
     expect(await dependencies.cardStateRepository.get(testUuid(11))).toEqual(stateBefore);
   });
 
   it('leaves out cards whose entry is gone', async () => {
     const { dependencies } = await setup({ entries: [1, 3] });
-    expect((await getSessionQueue(dependencies)).cardIds).toEqual([testUuid(11), testUuid(31)]);
+    expect(await queuedIds(dependencies)).toEqual([testUuid(11), testUuid(31)]);
   });
 
   it('brings an "Again" card back and keeps its sibling out today', async () => {
     const { dependencies, rate, clock } = await setup();
     await rate(testUuid(11), 'again');
-    clock.set('2026-12-10T09:01:00.000Z');
+    clock.set('2026-12-10T09:00:30.000Z');
 
-    expect((await getSessionQueue(dependencies)).cardIds).toEqual([
+    const queue = await getSessionQueue(dependencies);
+    expect(queue.cards.map((queued) => queued.cardId)).toEqual([
       testUuid(21),
       testUuid(31),
       testUuid(11),
     ]);
+    expect(queue.counts).toEqual({ new: 2, learning: 1, review: 0 });
+
+    // Once it is due, the "Again" card comes first.
+    clock.set('2026-12-10T09:01:00.000Z');
+    expect((await queuedIds(dependencies))[0]).toBe(testUuid(11));
+  });
+
+  it('says how long to wait for the next learning card if nothing else is left', async () => {
+    const { dependencies, rate, clock } = await setup({ entries: [1], cards: [card(11, 1)] });
+    await rate(testUuid(11), 'hard');
+    const now = '2026-12-10T09:00:10.000Z';
+    clock.set(now);
+
+    const queue = await getSessionQueue(dependencies);
+    const due = (await dependencies.cardStateRepository.get(testUuid(11)))?.due ?? '';
+    expect(queue.cards).toEqual([]);
+    expect(queue.counts.learning).toBe(1);
+    expect(queue.waitMs).toBe(Date.parse(due) - 20 * 60 * 1000 - Date.parse(now));
+  });
+
+  it('gives no wait while cards are queued', async () => {
+    const { dependencies, rate, clock } = await setup({
+      entries: [1, 2],
+      cards: [card(11, 1), card(21, 2)],
+    });
+    await rate(testUuid(11), 'hard');
+    clock.set('2026-12-10T09:00:10.000Z');
+
+    const queue = await getSessionQueue(dependencies);
+    expect(queue.cards.map((queued) => queued.cardId)).toEqual([testUuid(21)]);
+    expect(queue.waitMs).toBeUndefined();
+    expect(queue.counts).toEqual({ new: 1, learning: 1, review: 0 });
   });
 
   it('does not show a card again today after Good on its second answer', async () => {
@@ -167,7 +209,7 @@ describe('getSessionQueue', () => {
     await rate(testUuid(11), 'good');
     clock.set('2026-12-10T09:16:00.000Z');
 
-    expect((await getSessionQueue(dependencies)).cardIds).toEqual([]);
+    expect(await queuedIds(dependencies)).toEqual([]);
   });
 
   it('counts new cards across sessions on the same study day, and resets at 04:00', async () => {
@@ -185,21 +227,17 @@ describe('getSessionQueue', () => {
     await rate(testUuid(11), 'good');
     await rate(testUuid(21), 'good');
     clock.set('2026-12-10T20:00:00.000Z');
-    expect((await getSessionQueue(dependencies)).cardIds).toEqual([]);
+    expect(await queuedIds(dependencies)).toEqual([]);
 
     // 03:00 UTC = 04:00 CET: the next study day.
     clock.set('2026-12-11T03:00:00.000Z');
-    expect((await getSessionQueue(dependencies)).cardIds).toEqual([testUuid(12), testUuid(31)]);
+    expect(await queuedIds(dependencies)).toEqual([testUuid(12), testUuid(31)]);
   });
 
   it('ignores refresh events for the study day', async () => {
     const { dependencies } = await setup();
     await appendRefresh(dependencies, testUuid(12));
-    expect((await getSessionQueue(dependencies)).cardIds).toEqual([
-      testUuid(11),
-      testUuid(21),
-      testUuid(31),
-    ]);
+    expect(await queuedIds(dependencies)).toEqual([testUuid(11), testUuid(21), testUuid(31)]);
   });
 });
 
@@ -252,11 +290,34 @@ describe('getSessionSummary', () => {
     clock.set('2026-12-10T10:11:00.000Z');
     await rate(testUuid(21), 'good');
 
-    expect(await getSessionSummary(dependencies, { since })).toEqual({
+    expect(await getSessionSummary(dependencies, { since })).toMatchObject({
       ratings: 3,
       cards: 2,
       successRate: 0,
+      firstAnswers: { again: 1, hard: 0, good: 0, easy: 0, dontKnow: 1 },
+      durationMs: 11 * 60 * 1000,
+      newCards: 2,
+      reviewCards: 0,
+      repeats: 1,
     });
+  });
+
+  it('counts Hard as known unless the learner switched it off', async () => {
+    const { dependencies, rate } = await setup();
+    await rate(testUuid(11), 'hard');
+    expect((await getSessionSummary(dependencies, { since: NOW })).successRate).toBe(1);
+
+    await dependencies.settingsRepository.save({
+      id: testUuid(900),
+      userId: LOCAL_USER_ID,
+      languagePair: DEFAULT_LANGUAGE_PAIR,
+      createdAt: NOW,
+      updatedAt: NOW,
+      uiLanguage: 'en',
+      theme: 'system',
+      hardCountsAsKnown: false,
+    });
+    expect((await getSessionSummary(dependencies, { since: NOW })).successRate).toBe(0);
   });
 
   it('does not count refresh events', async () => {
@@ -269,7 +330,7 @@ describe('getSessionSummary', () => {
   it('keeps ratings of a session that ended early', async () => {
     const { dependencies, rate } = await setup();
     await rate(testUuid(11), 'good');
-    expect(await getSessionSummary(dependencies, { since: NOW })).toEqual({
+    expect(await getSessionSummary(dependencies, { since: NOW })).toMatchObject({
       ratings: 1,
       cards: 1,
       successRate: 1,

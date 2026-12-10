@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { isStudiedEntry } from '../../domain/entry';
 import { timestampSchema, uuidSchema } from '../../domain/record';
 import type { RatingEvent } from '../../domain/review-event';
-import { buildSessionQueue } from '../../domain/session-queue';
+import { buildSessionQueue, waitUntilNext, type SessionStack } from '../../domain/session-queue';
 import { DEFAULT_SETTINGS_VALUES, newCardsPerDay } from '../../domain/settings';
 import { studyDayAt } from '../../domain/study-day';
 import type { SessionDependencies } from './dependencies';
@@ -18,9 +18,20 @@ export const getSessionQueueInputSchema = z
   .strict();
 export type GetSessionQueueInput = z.input<typeof getSessionQueueInputSchema>;
 
+const stackSchema = z.enum(['new', 'learning', 'review']);
+
 export const getSessionQueueOutputSchema = z.object({
   since: timestampSchema,
-  cardIds: z.array(uuidSchema),
+  /** Cards in order; the first is the one to show, its stack gets the marker. */
+  cards: z.array(z.object({ cardId: uuidSchema, stack: stackSchema })),
+  /** Cards per stack for the counters; learning includes cards waiting for later today. */
+  counts: z.object({
+    new: z.number().int().nonnegative(),
+    learning: z.number().int().nonnegative(),
+    review: z.number().int().nonnegative(),
+  }),
+  /** Only when the queue is empty but a learning card comes later today: time until it can show. */
+  waitMs: z.number().int().nonnegative().optional(),
 });
 export type GetSessionQueueOutput = z.infer<typeof getSessionQueueOutputSchema>;
 
@@ -48,7 +59,7 @@ export async function getSessionQueue(
   const entryIds = new Set(entries.filter(isStudiedEntry).map((entry) => entry.id));
   const ratingsToday = events.filter((event): event is RatingEvent => event.type === 'rating');
 
-  const cardIds = buildSessionQueue({
+  const queue = buildSessionQueue({
     cards: cards.filter((card) => entryIds.has(card.entryId)),
     states,
     ratingsToday,
@@ -56,9 +67,18 @@ export async function getSessionQueue(
     studyDay,
     newCardsPerDay: newCardsPerDay(settings ?? DEFAULT_SETTINGS_VALUES),
   });
+  const count = (stack: SessionStack) => queue.cards.filter((card) => card.stack === stack).length;
   return getSessionQueueOutputSchema.parse({
     since: sessionStart(since, now, studyDay.start),
-    cardIds,
+    cards: queue.cards,
+    counts: {
+      new: count('new'),
+      learning: count('learning') + queue.waiting,
+      review: count('review'),
+    },
+    ...(queue.cards.length === 0 && queue.nextDue !== undefined
+      ? { waitMs: waitUntilNext(queue.nextDue, now) }
+      : {}),
   });
 }
 

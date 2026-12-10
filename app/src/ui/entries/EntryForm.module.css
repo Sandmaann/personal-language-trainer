@@ -58,3 +58,9 @@
   margin: 0;
   padding-left: var(--space-4);
 }
+
+.notSaved {
+  margin: 0;
+  color: var(--color-error);
+  font-weight: 700;
+}

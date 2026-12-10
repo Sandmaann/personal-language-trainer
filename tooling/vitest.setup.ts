@@ -20,3 +20,10 @@ if (typeof HTMLDialogElement !== 'undefined') {
     this.removeAttribute('open');
   };
 }
+
+// jsdom does not lay out pages, so it has no scrolling; components may still ask for it.
+if (typeof Element !== 'undefined') {
+  Element.prototype.scrollIntoView = function scrollIntoView() {
+    // Nothing to scroll in jsdom.
+  };
+}

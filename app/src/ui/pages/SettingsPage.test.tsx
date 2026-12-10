@@ -262,3 +262,48 @@ describe('SettingsPage learning', () => {
     expect((await settingsRepository.get('local'))?.newCardsPerDay).toBe(10);
   });
 });
+
+describe('SettingsPage session summary', () => {
+  it('counts Hard as known and shows every part until switched off', async () => {
+    const settingsRepository = createInMemorySettingsRepository();
+    renderSettings(settingsRepository);
+
+    const hard = await screen.findByRole('checkbox', { name: 'Hard counts as known' });
+    const time = screen.getByRole('checkbox', { name: 'Show time' });
+    const help = screen.getByRole('checkbox', { name: 'Show share with help' });
+    await waitFor(() => {
+      expect(hard).toBeChecked();
+    });
+    expect(time).toBeChecked();
+
+    act(() => {
+      hard.click();
+    });
+    await waitFor(() => {
+      expect(hard).not.toBeChecked();
+    });
+    act(() => {
+      time.click();
+    });
+    await waitFor(() => {
+      expect(time).not.toBeChecked();
+    });
+    act(() => {
+      help.click();
+    });
+    await waitFor(() => {
+      expect(help).not.toBeChecked();
+    });
+
+    const saved = await settingsRepository.get('local');
+    expect(saved?.hardCountsAsKnown).toBe(false);
+    expect(saved?.hiddenSummaryParts).toEqual(['time', 'help']);
+
+    act(() => {
+      time.click();
+    });
+    await waitFor(async () => {
+      expect((await settingsRepository.get('local'))?.hiddenSummaryParts).toEqual(['help']);
+    });
+  });
+});

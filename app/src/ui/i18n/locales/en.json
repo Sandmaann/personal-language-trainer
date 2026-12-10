@@ -43,6 +43,17 @@
       "newCardsPerDay": "New cards per day",
       "newCardsPerDayHint": "Between 0 and {{max}}. Reviews are not limited.",
       "newCardsInvalid": "Please enter a whole number from 0 to {{max}}."
+    },
+    "summary": {
+      "heading": "Session summary",
+      "hardCountsAsKnown": "Hard counts as known",
+      "hardCountsAsKnownHint": "For \"Known at first try\": a first answer of Hard counts as known.",
+      "parts": {
+        "answers": "Show first answers",
+        "help": "Show share with help",
+        "time": "Show time",
+        "stacks": "Show new, reviewed and repeated cards"
+      }
     }
   },
   "dialog": {
@@ -145,6 +156,7 @@
       "light": "Similar entries you already have:"
     },
     "loadFailed": "Could not load your data. Please reload the page.",
+    "notSaved": "Not saved. Please fill in: {{fields}}",
     "edit": {
       "open": "Edit",
       "heading": "Edit entry",
@@ -163,8 +175,6 @@
   "learn": {
     "start": "Start learning",
     "heading": "Learning",
-    "left_one": "{{count}} card left",
-    "left_other": "{{count}} cards left",
     "end": "End session",
     "summaryHeading": "Well done",
     "summaryCards_one": "You studied {{count}} card.",
@@ -176,6 +186,27 @@
     "loadFailed": "Could not load your cards. Please reload the page.",
     "schedulerUnavailable": "Ratings cannot be saved right now. Please reload the app.",
     "endedHeading": "Session ended",
-    "endedText": "Your cards are waiting for you whenever you want."
+    "endedText": "Your cards are waiting for you whenever you want.",
+    "stacks": {
+      "label": "Cards left",
+      "new_one": "{{count}} new",
+      "new_other": "{{count}} new",
+      "learning_one": "{{count}} learning",
+      "learning_other": "{{count}} learning",
+      "review_one": "{{count}} review",
+      "review_other": "{{count}} reviews"
+    },
+    "waiting_one": "Next card in {{count}} minute.",
+    "waiting_other": "Next card in {{count}} minutes.",
+    "summary": {
+      "answers": "First answers",
+      "answersValue": "Again {{again}} · Hard {{hard}} · Good {{good}} · Easy {{easy}} · Don't know {{dontKnow}}",
+      "help": "With help",
+      "helpValue": "{{percent}} % of the cards",
+      "time": "Time",
+      "timeValue": "{{minutes}} min, about {{seconds}} s per answer",
+      "stacks": "Cards",
+      "stacksValue": "{{newCards}} new · {{reviews}} reviewed · {{repeats}} shown again"
+    }
   }
 }

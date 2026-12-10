@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { buildSessionQueue, type SessionQueueInput } from './session-queue';
+import { buildSessionQueue, waitUntilNext, type SessionQueueInput } from './session-queue';
 import { card, id, rating, state } from './testing/session';
 
 const STUDY_DAY = { start: '2026-12-10T04:00:00.000Z', end: '2026-12-11T04:00:00.000Z' };
 const NOW = '2026-12-10T10:00:00.000Z';
 
-function queue(overrides: Partial<SessionQueueInput>): string[] {
+function build(overrides: Partial<SessionQueueInput>) {
   return buildSessionQueue({
     cards: [],
     states: [],
@@ -15,6 +15,10 @@ function queue(overrides: Partial<SessionQueueInput>): string[] {
     newCardsPerDay: 10,
     ...overrides,
   });
+}
+
+function queue(overrides: Partial<SessionQueueInput>): string[] {
+  return build(overrides).cards.map((queued) => queued.cardId);
 }
 
 describe('buildSessionQueue', () => {
@@ -87,7 +91,7 @@ describe('buildSessionQueue', () => {
     ).toEqual([id(1), id(2)]);
   });
 
-  it('brings "Again" cards back at the end while they are due today', () => {
+  it('brings an "Again" card back at the end when it is due within the learn-ahead window', () => {
     const again = state(1, { phase: 'relearning', due: '2026-12-10T10:10:00.000Z', reps: 4 });
     expect(
       queue({
@@ -96,6 +100,68 @@ describe('buildSessionQueue', () => {
         ratingsToday: [rating(1, 1, { rating: 'again' })],
       }),
     ).toEqual([id(2), id(1)]);
+  });
+
+  it('puts learning cards that are due first', () => {
+    expect(
+      build({
+        cards: [card(1), card(2), card(3)],
+        states: [
+          state(1, { phase: 'review', due: '2026-12-10T08:00:00.000Z' }),
+          state(2, { phase: 'learning', due: '2026-12-10T09:59:00.000Z' }),
+        ],
+      }).cards,
+    ).toEqual([
+      { cardId: id(2), stack: 'learning' },
+      { cardId: id(1), stack: 'review' },
+      { cardId: id(3), stack: 'new' },
+    ]);
+  });
+
+  it('keeps a learning card due later today out of the queue and names when it is due', () => {
+    const later = state(1, { phase: 'learning', due: '2026-12-10T10:20:01.000Z' });
+    const soon = state(2, { phase: 'learning', due: '2026-12-10T10:20:00.000Z' });
+    const result = build({ cards: [card(1), card(2)], states: [later, soon] });
+    expect(result.cards).toEqual([{ cardId: id(2), stack: 'learning' }]);
+    expect(result.nextDue).toBe('2026-12-10T10:20:01.000Z');
+  });
+
+  it('does not wait for a learning card whose sibling was rated today', () => {
+    const entry = id(1000);
+    const result = build({
+      cards: [card(1, { entryId: entry }), card(2, { entryId: entry })],
+      states: [
+        state(1, { phase: 'learning', due: '2026-12-10T12:00:00.000Z' }),
+        state(2, { phase: 'review', due: '2026-12-14T08:00:00.000Z', reps: 4 }),
+      ],
+      ratingsToday: [rating(1, 2)],
+    });
+    expect(result.cards).toEqual([]);
+    expect(result.nextDue).toBeUndefined();
+    expect(result.waiting).toBe(0);
+  });
+
+  it('counts learning cards that wait for later today', () => {
+    const result = build({
+      cards: [card(1), card(2)],
+      states: [
+        state(1, { phase: 'learning', due: '2026-12-10T12:00:00.000Z' }),
+        state(2, { phase: 'relearning', due: '2026-12-10T13:00:00.000Z' }),
+      ],
+    });
+    expect(result.waiting).toBe(2);
+    expect(result.nextDue).toBe('2026-12-10T12:00:00.000Z');
+  });
+
+  it('waits until the next card enters the learn-ahead window', () => {
+    expect(waitUntilNext('2026-12-10T10:30:00.000Z', NOW)).toBe(10 * 60 * 1000);
+    expect(waitUntilNext('2026-12-10T10:10:00.000Z', NOW)).toBe(0);
+  });
+
+  it('names no next due time when nothing waits', () => {
+    expect(build({ cards: [card(1)] }).nextDue).toBeUndefined();
+    const tomorrow = state(1, { phase: 'learning', due: '2026-12-11T05:00:00.000Z' });
+    expect(build({ cards: [card(1)], states: [tomorrow] }).nextDue).toBeUndefined();
   });
 
   it('does not bring a card back once it is due on a later day', () => {
@@ -108,7 +174,7 @@ describe('buildSessionQueue', () => {
       queue({
         cards: [card(1), card(2)],
         states: [
-          state(1, { phase: 'learning', due: '2026-12-10T11:00:00.000Z' }),
+          state(1, { phase: 'learning', due: '2026-12-10T10:15:00.000Z' }),
           state(2, { phase: 'learning', due: '2026-12-10T10:01:00.000Z' }),
         ],
       }),
