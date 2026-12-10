@@ -1,7 +1,7 @@
-import type { ComponentPropsWithoutRef } from 'react';
+import type { ComponentPropsWithRef } from 'react';
 import styles from './Button.module.css';
 
-export interface ButtonProps extends Omit<ComponentPropsWithoutRef<'button'>, 'className'> {
+export interface ButtonProps extends Omit<ComponentPropsWithRef<'button'>, 'className'> {
   variant?: 'primary' | 'secondary';
 }
 

@@ -153,9 +153,12 @@ A personal language learning app that complements an existing course, tutoring o
 | ------------------------------- | ------------- |
 | Next reveal stage               | Space         |
 | Flip card                       | Enter         |
+| Show furigana                   | F             |
+| Extras 1 / 2 / 3 (after flip)   | E / R / T     |
 | Rate Again / Hard / Good / Easy | 1 / 2 / 3 / 4 |
 | Choose multiple-choice option   | 1–4           |
 | Don't know                      | 0             |
+| Undo last rating                | Z             |
 
 Shortcuts are visible in the UI; every action is also reachable by touch.
 

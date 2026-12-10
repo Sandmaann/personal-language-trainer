@@ -14,6 +14,7 @@ The app is usable every day: start a session with due and new cards, create and 
 - S9.1 Manage and assign categories
 - S6.1 Start page: today and this week
 - S3.10 Undo the last rating
+- S3.9 Configure keyboard shortcuts
 
 ## Scope
 
@@ -70,6 +71,7 @@ Agreed in the plan:
 - #12: The session keeps only its start time; the queue is rebuilt from the data after every rating. Summary from log events since the start: number of ratings and share of first answers per card that were not Again or "don't know". After a rating the next card follows right away.
 - #12: Mixing in multiple choice stays open until M5.
 - #14: Deleted entries get `deletedAt`, suspended entries `suspended` (per entry); log and card state stay. Editing, suspending and deleting happen in a reusable `EditEntryDialog`; in the session the same card shows the new content after saving. Card keys pause while a dialog is open.
+- #58: Keyboard shortcuts on the subpage `/settings/keyboard`; all actions changeable, including furigana and undo. A key already in use offers "Swap keys" or "Cancel"; nothing is saved before the choice. Esc (cancels capture) and Tab (focus) cannot be assigned. Overrides store only keys that differ from the defaults; reset clears them. The touch-device note is shown via media query. SPEC §12 lists all default keys (maintainer decision).
 
 Found during the work:
 
@@ -88,6 +90,7 @@ Found during the work:
 - #14: After saving an edit in the session, the same card starts again at its question; resuming a suspended entry from the session is not offered (it is not in the queue).
 - #14: A deleted entry cannot be restored from the UI yet.
 - #65: Undo is offered on the card, while waiting and on the summary after the queue ran out, but not after "End session". After a reload it still works, because the session start is in the URL. Undoing the only rating of a card turns it back into a new card; if the queue holds it back (a sibling rated today, entry suspended or deleted since), the first queued card shows instead. Rating and undo run one at a time; input during the other is ignored.
+- #58: Extras are labelled "Extra 1–3 (after flipping)" on the keyboard page, since "Help" names the step before flipping. The page lives in `pages/` like the other settings subpages. A key pressed with Ctrl, Alt or Meta is refused. Space as the new key must not re-activate the button on keyup; jsdom cannot show this, so it needs a check in a real browser. A key that would clash is described by its action only ("already used for Undo last rating"), not by the key name.
 
 ## To agree on in the plan
 

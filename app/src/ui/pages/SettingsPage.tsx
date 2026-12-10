@@ -17,6 +17,12 @@ export function SettingsPage() {
       <NewCardsSetting />
       <SummarySetting />
       <RecentCategoriesSetting />
+      <section aria-labelledby="settings-keyboard">
+        <h2 id="settings-keyboard">{t('settings.keyboard.heading')}</h2>
+        <p>
+          <Link to="/settings/keyboard">{t('settings.keyboard.link')}</Link>
+        </p>
+      </section>
       <section aria-labelledby="settings-about">
         <h2 id="settings-about">{t('settings.about.heading')}</h2>
         <List>
