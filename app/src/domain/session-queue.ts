@@ -19,6 +19,11 @@ export interface SessionQueueInput {
 /** Learning cards may come this much early, once nothing else is left (like Anki). */
 export const LEARN_AHEAD_MS = 20 * 60 * 1000;
 
+/** Time until the card due at `nextDue` enters the learn-ahead window and can be shown. */
+export function waitUntilNext(nextDue: Timestamp, now: Timestamp): number {
+  return Math.max(0, Date.parse(nextDue) - LEARN_AHEAD_MS - Date.parse(now));
+}
+
 /** The pile a card comes from; the session shows a counter per pile. */
 export type SessionStack = 'new' | 'learning' | 'review';
 
@@ -31,6 +36,8 @@ export interface SessionQueue {
   cards: QueuedCard[];
   /** Earliest learning card due later today that is not queued yet. */
   nextDue?: Timestamp | undefined;
+  /** Learning cards due later today that wait outside the queue. */
+  waiting: number;
 }
 
 /**
@@ -111,7 +118,11 @@ export function buildSessionQueue(input: SessionQueueInput): SessionQueue {
     else if (!hasRatedSibling(card) && !queuedEntries.has(card.entryId)) later.push(card);
   }
   const [next] = later;
-  return { cards: queue, nextDue: next ? stateOf.get(next.id)?.due : undefined };
+  return {
+    cards: queue,
+    nextDue: next ? stateOf.get(next.id)?.due : undefined,
+    waiting: later.length,
+  };
 }
 
 function countBy(keys: readonly Uuid[]): Map<Uuid, number> {

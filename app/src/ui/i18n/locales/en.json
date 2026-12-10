@@ -189,7 +189,7 @@
       "help": "With help",
       "helpValue": "{{percent}} % of the cards",
       "time": "Time",
-      "timeValue": "{{minutes}} min, about {{seconds}} s per card",
+      "timeValue": "{{minutes}} min, about {{seconds}} s per answer",
       "stacks": "Cards",
       "stacksValue": "{{newCards}} new · {{reviews}} reviewed · {{repeats}} shown again"
     }

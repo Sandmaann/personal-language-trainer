@@ -5,6 +5,10 @@ import { baseRecordSchema } from './record';
 export const DEFAULT_NEW_CARDS_PER_DAY = 10;
 export const MAX_NEW_CARDS_PER_DAY = 100;
 
+/** Optional parts of the session summary, each can be switched off. */
+export const SUMMARY_PARTS = ['answers', 'help', 'time', 'stacks'] as const;
+export type SummaryPart = (typeof SUMMARY_PARTS)[number];
+
 const newCardsPerDaySchema = z.number().int().min(0).max(MAX_NEW_CARDS_PER_DAY);
 
 export const settingsValuesSchema = z.object({
@@ -42,10 +46,6 @@ export function parseNewCardsPerDay(text: string): number | undefined {
 export function hardCountsAsKnown(values: SettingsValues): boolean {
   return values.hardCountsAsKnown ?? true;
 }
-
-/** Optional parts of the session summary, each can be switched off. */
-export const SUMMARY_PARTS = ['answers', 'help', 'time', 'stacks'] as const;
-export type SummaryPart = (typeof SUMMARY_PARTS)[number];
 
 export function showsSummaryPart(values: SettingsValues, part: SummaryPart): boolean {
   return !(values.hiddenSummaryParts ?? []).includes(part);

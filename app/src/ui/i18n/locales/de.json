@@ -189,7 +189,7 @@
       "help": "Mit Hilfe",
       "helpValue": "{{percent}} % der Karten",
       "time": "Zeit",
-      "timeValue": "{{minutes}} Min., etwa {{seconds}} s pro Karte",
+      "timeValue": "{{minutes}} Min., etwa {{seconds}} s pro Antwort",
       "stacks": "Karten",
       "stacksValue": "{{newCards}} neu · {{reviews}} wiederholt · {{repeats}} erneut gezeigt"
     }

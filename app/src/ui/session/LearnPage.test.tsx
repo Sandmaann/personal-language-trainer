@@ -1,6 +1,6 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createInMemoryCardRepository } from '../../adapters/in-memory/card-repository';
 import { createFixedClock } from '../../adapters/in-memory/clock';
 import { createInMemoryEntryRepository } from '../../adapters/in-memory/entry-repository';
@@ -111,7 +111,7 @@ describe('LearnPage', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('0 % of the cards')).toBeInTheDocument();
     expect(screen.getByText('2 new · 0 reviewed · 0 shown again')).toBeInTheDocument();
-    expect(screen.getByText(/min, about \d+ s per card/u)).toBeInTheDocument();
+    expect(screen.getByText(/min, about \d+ s per answer/u)).toBeInTheDocument();
   });
 
   it('hides the summary parts the learner switched off', async () => {
@@ -145,7 +145,55 @@ describe('LearnPage', () => {
     await user.keyboard('2');
 
     expect(await screen.findByText(/Next card in \d+ minutes?\./u)).toBeInTheDocument();
+    expect(screen.getByText('1 learning')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'End session' })).toBeInTheDocument();
+  });
+
+  it('shows the waiting card once its time has come, and not after ending', async () => {
+    const clock = createFixedClock('2026-12-10T08:00:00.000Z');
+    const { user } = await setup(['alpha', 'beta'], { clock });
+    await screen.findByText('alpha');
+    await user.keyboard('{Enter}');
+    await user.keyboard('2');
+    await screen.findByText('beta');
+    await user.keyboard('{Enter}');
+    // The waiting view sets its timer when it appears, so fake timers must be on before that.
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      await user.keyboard('2');
+      await screen.findByText(/Next card in/u);
+      clock.set('2026-12-10T23:00:00.000Z');
+      await act(async () => {
+        await vi.runOnlyPendingTimersAsync();
+      });
+      expect(await screen.findByText('alpha')).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('does not bring a card back after ending while waiting', async () => {
+    const clock = createFixedClock('2026-12-10T08:00:00.000Z');
+    const { user } = await setup(['alpha'], { clock });
+    await screen.findByText('alpha');
+    await user.keyboard('{Enter}');
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      await user.keyboard('2');
+      await screen.findByText(/Next card in/u);
+      await user.click(screen.getByRole('button', { name: 'End session' }));
+      expect(await screen.findByRole('heading', { name: 'Well done' })).toBeInTheDocument();
+
+      clock.set('2026-12-10T23:00:00.000Z');
+      await act(async () => {
+        await vi.runOnlyPendingTimersAsync();
+      });
+      expect(screen.getByRole('heading', { name: 'Well done' })).toBeInTheDocument();
+      expect(screen.queryByText('alpha')).toBeNull();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('shows the summary when the queue is empty', async () => {

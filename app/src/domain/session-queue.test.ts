@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSessionQueue, type SessionQueueInput } from './session-queue';
+import { buildSessionQueue, waitUntilNext, type SessionQueueInput } from './session-queue';
 import { card, id, rating, state } from './testing/session';
 
 const STUDY_DAY = { start: '2026-12-10T04:00:00.000Z', end: '2026-12-11T04:00:00.000Z' };
@@ -124,6 +124,38 @@ describe('buildSessionQueue', () => {
     const result = build({ cards: [card(1), card(2)], states: [later, soon] });
     expect(result.cards).toEqual([{ cardId: id(2), stack: 'learning' }]);
     expect(result.nextDue).toBe('2026-12-10T10:20:01.000Z');
+  });
+
+  it('does not wait for a learning card whose sibling was rated today', () => {
+    const entry = id(1000);
+    const result = build({
+      cards: [card(1, { entryId: entry }), card(2, { entryId: entry })],
+      states: [
+        state(1, { phase: 'learning', due: '2026-12-10T12:00:00.000Z' }),
+        state(2, { phase: 'review', due: '2026-12-14T08:00:00.000Z', reps: 4 }),
+      ],
+      ratingsToday: [rating(1, 2)],
+    });
+    expect(result.cards).toEqual([]);
+    expect(result.nextDue).toBeUndefined();
+    expect(result.waiting).toBe(0);
+  });
+
+  it('counts learning cards that wait for later today', () => {
+    const result = build({
+      cards: [card(1), card(2)],
+      states: [
+        state(1, { phase: 'learning', due: '2026-12-10T12:00:00.000Z' }),
+        state(2, { phase: 'relearning', due: '2026-12-10T13:00:00.000Z' }),
+      ],
+    });
+    expect(result.waiting).toBe(2);
+    expect(result.nextDue).toBe('2026-12-10T12:00:00.000Z');
+  });
+
+  it('waits until the next card enters the learn-ahead window', () => {
+    expect(waitUntilNext('2026-12-10T10:30:00.000Z', NOW)).toBe(10 * 60 * 1000);
+    expect(waitUntilNext('2026-12-10T10:10:00.000Z', NOW)).toBe(0);
   });
 
   it('names no next due time when nothing waits', () => {

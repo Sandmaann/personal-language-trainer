@@ -151,14 +151,31 @@ describe('getSessionQueue', () => {
     expect((await queuedIds(dependencies))[0]).toBe(testUuid(11));
   });
 
-  it('names when the next learning card is due if nothing else is left', async () => {
+  it('says how long to wait for the next learning card if nothing else is left', async () => {
     const { dependencies, rate, clock } = await setup({ entries: [1], cards: [card(11, 1)] });
+    await rate(testUuid(11), 'hard');
+    const now = '2026-12-10T09:00:10.000Z';
+    clock.set(now);
+
+    const queue = await getSessionQueue(dependencies);
+    const due = (await dependencies.cardStateRepository.get(testUuid(11)))?.due ?? '';
+    expect(queue.cards).toEqual([]);
+    expect(queue.counts.learning).toBe(1);
+    expect(queue.waitMs).toBe(Date.parse(due) - 20 * 60 * 1000 - Date.parse(now));
+  });
+
+  it('gives no wait while cards are queued', async () => {
+    const { dependencies, rate, clock } = await setup({
+      entries: [1, 2],
+      cards: [card(11, 1), card(21, 2)],
+    });
     await rate(testUuid(11), 'hard');
     clock.set('2026-12-10T09:00:10.000Z');
 
     const queue = await getSessionQueue(dependencies);
-    expect(queue.cards).toEqual([]);
-    expect(queue.nextDue).toBe((await dependencies.cardStateRepository.get(testUuid(11)))?.due);
+    expect(queue.cards.map((queued) => queued.cardId)).toEqual([testUuid(21)]);
+    expect(queue.waitMs).toBeUndefined();
+    expect(queue.counts).toEqual({ new: 1, learning: 1, review: 0 });
   });
 
   it('does not show a card again today after Good on its second answer', async () => {

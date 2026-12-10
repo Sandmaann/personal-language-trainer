@@ -5,7 +5,7 @@ import type { GetSessionQueueOutput } from '../../application/session/get-sessio
 import type { GetSessionSummaryOutput } from '../../application/session/get-session-summary';
 import type { StudyCard } from '../../application/session/get-study-card';
 import { findEntryType } from '../../domain/language-module';
-import { LEARN_AHEAD_MS, type SessionStack } from '../../domain/session-queue';
+import type { SessionStack } from '../../domain/session-queue';
 import { DEFAULT_SETTINGS_VALUES, showsSummaryPart, type SummaryPart } from '../../domain/settings';
 import { RevealCard, type RatingResult } from '../cards/RevealCard';
 import { Button } from '../components/Button';
@@ -18,7 +18,7 @@ type View =
   | { kind: 'loading' }
   | { kind: 'card'; card: StudyCard; counts: Counts; stack: SessionStack }
   /** Only learning cards due later today are left. */
-  | { kind: 'waiting'; nextDue: string; counts: Counts }
+  | { kind: 'waiting'; waitMs: number; counts: Counts }
   /** `ended`: the learner stopped; `empty`: nothing was left to study. */
   | { kind: 'summary'; summary: GetSessionSummaryOutput; reason: 'ended' | 'empty' }
   | { kind: 'failed' };
@@ -55,6 +55,12 @@ export function LearnPage() {
   const fail = () => {
     setView({ kind: 'failed' });
   };
+  // Stable, so the waiting view does not restart its timer on every render.
+  const reload = useCallback(() => {
+    loadNext(services, since.current).then(show, () => {
+      setView({ kind: 'failed' });
+    });
+  }, [services, show]);
 
   useEffect(() => {
     let active = true;
@@ -115,14 +121,7 @@ export function LearnPage() {
         />
       )}
       {view.kind === 'waiting' && (
-        <Waiting
-          nextDue={view.nextDue}
-          counts={view.counts}
-          onReady={() => {
-            loadNext(services, since.current).then(show, fail);
-          }}
-          onEnd={end}
-        />
+        <Waiting waitMs={view.waitMs} counts={view.counts} onReady={reload} onEnd={end} />
       )}
       {view.kind === 'summary' && <Summary summary={view.summary} reason={view.reason} />}
     </>
@@ -142,10 +141,10 @@ async function loadNext(
   const queue = await services.getSessionQueue(since ? { since } : {});
   const [first] = queue.cards;
   if (first === undefined) {
-    if (queue.nextDue !== undefined) {
+    if (queue.waitMs !== undefined) {
       return {
         since: queue.since,
-        view: { kind: 'waiting', nextDue: queue.nextDue, counts: queue.counts },
+        view: { kind: 'waiting', waitMs: queue.waitMs, counts: queue.counts },
       };
     }
     const summary = await services.getSessionSummary({ since: queue.since });
@@ -306,7 +305,7 @@ const STACKS: readonly SessionStack[] = ['new', 'learning', 'review'];
 function StackCounters({ counts, current }: { counts: Counts; current?: SessionStack }) {
   const { t } = useTranslation();
   return (
-    <ul className={styles.counters} aria-label={t('learn.stacks.label')}>
+    <ul className={styles.counters} aria-label={t('learn.stacks.label')} aria-live="polite">
       {STACKS.map((stack) => (
         <li
           key={stack}
@@ -324,36 +323,35 @@ function StackCounters({ counts, current }: { counts: Counts; current?: SessionS
 
 /** Only learning cards due later are left: say when the next one comes, then show it. */
 function Waiting({
-  nextDue,
+  waitMs,
   counts,
   onReady,
   onEnd,
 }: {
-  nextDue: string;
+  waitMs: number;
   counts: Counts;
   onReady: () => void;
   onEnd: () => void;
 }) {
   const { t } = useTranslation();
-  const availableAt = Date.parse(nextDue) - LEARN_AHEAD_MS;
-  const [now, setNow] = useState(() => Date.now());
+  const [left, setLeft] = useState(waitMs);
 
   useEffect(() => {
-    const ready = window.setTimeout(onReady, Math.max(0, availableAt - Date.now()));
+    const start = Date.now();
+    const ready = window.setTimeout(onReady, waitMs);
     const tick = window.setInterval(() => {
-      setNow(Date.now());
+      setLeft(Math.max(0, waitMs - (Date.now() - start)));
     }, 30_000);
     return () => {
       window.clearTimeout(ready);
       window.clearInterval(tick);
     };
-  }, [availableAt, onReady]);
+  }, [waitMs, onReady]);
 
-  const minutes = Math.max(1, Math.ceil((availableAt - now) / 60_000));
   return (
     <>
       <StackCounters counts={counts} />
-      <p role="status">{t('learn.waiting', { count: minutes })}</p>
+      <p role="status">{t('learn.waiting', { count: Math.max(1, Math.ceil(left / 60_000)) })}</p>
       <div className={styles.actions}>
         <Button onClick={onEnd}>{t('learn.end')}</Button>
       </div>
