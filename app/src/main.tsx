@@ -33,7 +33,11 @@ import { getStudyCard } from './application/session/get-study-card';
 import type { SettingsDependencies } from './application/settings/dependencies';
 import { updateSettings } from './application/settings/update-settings';
 import { watchSettings } from './application/settings/watch-settings';
-import { rubyTextParser, type LanguageExtensions } from './domain/language-extensions';
+import {
+  rubyTextParser,
+  targetScriptDetector,
+  type LanguageExtensions,
+} from './domain/language-extensions';
 import { languageModuleSchema } from './domain/language-module';
 import { DEFAULT_LANGUAGE_PAIR, LOCAL_USER_ID } from './domain/record';
 import { createScheduler } from './domain/scheduling';
@@ -78,6 +82,7 @@ const settingsDependencies: SettingsDependencies = {
 const appUpdates = createServiceWorkerUpdates(registerSW);
 const categoryRepository = createDexieCategoryRepository(db);
 const parseRubyText = rubyTextParser(selectedModule?.extensions ?? {});
+const isTargetScript = targetScriptDetector(selectedModule?.extensions ?? {});
 const entryDependencies: EntryDependencies = {
   entryRepository: createDexieEntryRepository(db),
   cardRepository: createDexieCardRepository(db),
@@ -130,6 +135,7 @@ const services: AppServices = {
   watchAppUpdate: (observer) => appUpdates.watch(observer),
   applyAppUpdate: () => appUpdates.apply(),
   parseRubyText,
+  isTargetScript,
   languageModule,
   previewNextDue: (input) => previewNextDue({ clock, scheduler }, input),
   createEntry: (input) => createEntry(entryDependencies, input),

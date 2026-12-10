@@ -50,6 +50,8 @@ export interface AppServices {
   applyAppUpdate: () => Promise<void>;
   /** Ruby segments of text in the language module's notation (ADR 0008); never throws. */
   parseRubyText: (text: string) => RubySegment[];
+  /** Whether text from data is in the module's script, to mark it with its `lang` (ADR 0008). */
+  isTargetScript: (text: string) => boolean;
   /** The validated language module of the target language (ADR 0007), as plain data. */
   languageModule: LanguageModule;
   /** Due date a new card would get for an answer; stores nothing (dev page). */

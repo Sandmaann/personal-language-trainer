@@ -55,6 +55,7 @@ export interface TestServicesOptions {
   languageModule?: LanguageModule;
   /** The UI may not import modules; tests that need readings pass their own parser. */
   parseRubyText?: (text: string) => RubySegment[];
+  isTargetScript?: (text: string) => boolean;
 }
 
 /** The app's use cases wired to in-memory adapters, like main.tsx does with Dexie. */
@@ -70,6 +71,7 @@ export function createTestServices({
   clock = createFixedClock(),
   languageModule = createTestLanguageModule(),
   parseRubyText = plainRubyText,
+  isTargetScript = () => false,
 }: TestServicesOptions = {}): AppServices {
   const idGenerator = createSequentialIdGenerator();
   const settingsDependencies = {
@@ -112,6 +114,7 @@ export function createTestServices({
     watchAppUpdate: (observer) => appUpdates.watch(observer),
     applyAppUpdate: () => appUpdates.apply(),
     parseRubyText,
+    isTargetScript,
     languageModule,
     previewNextDue: (input) => previewNextDue({ clock, scheduler }, input),
     createEntry: (input) => createEntry(entryDependencies, input),
