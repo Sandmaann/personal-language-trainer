@@ -86,6 +86,7 @@ Found during the work:
 - #14: Suspended entries still trigger the duplicate warning; deleted ones do not.
 - #14: After saving an edit in the session, the same card starts again at its question; resuming a suspended entry from the session is not offered (it is not in the queue).
 - #14: A deleted entry cannot be restored from the UI yet.
+- S3.10: Undo is offered on the card, while waiting and on the summary after the queue ran out, but not after "End session". After a reload it still works, because the session start is in the URL. Undoing the only rating of a card turns it back into a new card; the queue may then hold it back if its sibling was rated today.
 
 ## To agree on in the plan
 
