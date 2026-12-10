@@ -125,6 +125,55 @@ describe('EntryPage', () => {
     expect(await cardRepository.listByEntry(ENTRY_ID)).toHaveLength(1);
   });
 
+  it('adds a typed category in the edit dialog', async () => {
+    const { entryRepository, user } = await renderEditable();
+
+    await user.click(await screen.findByRole('button', { name: 'Edit' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Edit entry' });
+    await user.type(
+      within(dialog).getByRole('searchbox', { name: 'Search or add a category' }),
+      'Topic: Doctor{Enter}',
+    );
+    expect(await within(dialog).findByRole('checkbox', { name: 'Doctor' })).toBeChecked();
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByText('Topic: Doctor')).toBeInTheDocument();
+    expect((await entryRepository.get(ENTRY_ID))?.categoryIds).toHaveLength(1);
+  });
+
+  it('marks own categories in the module script with its language', async () => {
+    const entryRepository = createInMemoryEntryRepository();
+    const categoryRepository = createInMemoryCategoryRepository();
+    const food = '00000000-0000-4000-8000-000000000601';
+    await categoryRepository.save({
+      ...record,
+      id: food,
+      name: '料理',
+      group: null,
+      kind: 'own',
+      parentId: null,
+    });
+    await entryRepository.save({
+      ...record,
+      id: ENTRY_ID,
+      entryType: 'word',
+      fields: { term: 'ab', translation: 'one' },
+      categoryIds: [food],
+      media: EMPTY_MEDIA,
+      provenance: { kind: 'manual' },
+    });
+    renderApp({
+      path: `/entries/${ENTRY_ID}`,
+      services: createTestServices({
+        entryRepository,
+        categoryRepository,
+        isTargetScript: (text) => text === '料理',
+      }),
+    });
+
+    expect(await screen.findByText('料理')).toHaveAttribute('lang', 'xx');
+  });
+
   it('asks for a missing required field when saving', async () => {
     const { user } = await renderEditable();
     await user.click(await screen.findByRole('button', { name: 'Edit' }));

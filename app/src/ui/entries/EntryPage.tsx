@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import type { CategoryView } from '../../application/categories/list-categories';
@@ -68,9 +68,7 @@ export function EntryPage() {
   const { entry } = result;
   const entryType = languageModule.entryTypes.find((type) => type.id === entry.entryType);
   const assigned = groups.flatMap((group) =>
-    group.options
-      .filter((option) => entry.categoryIds.includes(option.id))
-      .map((option) => (group.label ? `${group.label}: ${option.label}` : option.label)),
+    group.options.filter((option) => entry.categoryIds.includes(option.id)),
   );
 
   return (
@@ -100,7 +98,14 @@ export function EntryPage() {
         {assigned.length > 0 && (
           <div className={styles.field}>
             <dt>{t('entries.categories')}</dt>
-            <dd>{assigned.join(', ')}</dd>
+            <dd>
+              {assigned.map((option, index) => (
+                <Fragment key={option.id}>
+                  {index > 0 && ', '}
+                  <span lang={option.lang}>{option.fullLabel}</span>
+                </Fragment>
+              ))}
+            </dd>
           </div>
         )}
       </dl>

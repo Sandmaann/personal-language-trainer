@@ -15,6 +15,8 @@ import { createTestServices } from '../testing/services';
 const LEVEL_A1 = '8c1d6a0e-3f52-4b7a-9e21-5d4c3b2a1f01';
 const BASICS = '8c1d6a0e-3f52-4b7a-9e21-5d4c3b2a1f02';
 const OWN = '8c1d6a0e-3f52-4b7a-9e21-5d4c3b2a1f03';
+const HIDDEN = '8c1d6a0e-3f52-4b7a-9e21-5d4c3b2a1f04';
+const JAPANESE = '8c1d6a0e-3f52-4b7a-9e21-5d4c3b2a1f05';
 
 const record = {
   userId: LOCAL_USER_ID,
@@ -44,7 +46,14 @@ function entry(id: string, fields: Record<string, string>, categoryIds: string[]
   };
 }
 
-async function setup({ entries = [] as Entry[], preselect = true } = {}) {
+const neverTargetScript: (text: string) => boolean = () => false;
+
+async function setup({
+  entries = [] as Entry[],
+  preselect = true,
+  extraCategories = [] as Category[],
+  isTargetScript = neverTargetScript,
+} = {}) {
   const entryRepository = createInMemoryEntryRepository();
   const cardRepository = createInMemoryCardRepository();
   const categoryRepository = createInMemoryCategoryRepository();
@@ -53,6 +62,7 @@ async function setup({ entries = [] as Entry[], preselect = true } = {}) {
   await categoryRepository.save(category(LEVEL_A1, 'A1', 'Level', 'system'));
   await categoryRepository.save(category(BASICS, 'Basics', null, 'system'));
   await categoryRepository.save(category(OWN, 'Doctor', 'Topic', 'own'));
+  for (const extra of extraCategories) await categoryRepository.save(extra);
   if (!preselect) {
     await settingsRepository.save({
       ...record,
@@ -71,10 +81,11 @@ async function setup({ entries = [] as Entry[], preselect = true } = {}) {
       categoryRepository,
       settingsRepository,
       parseRubyText: parseBrackets,
+      isTargetScript,
     }),
   });
   await screen.findByRole('heading', { name: 'New entry' });
-  return { user, entryRepository, cardRepository };
+  return { user, entryRepository, cardRepository, categoryRepository };
 }
 
 describe('NewEntryPage', () => {
@@ -196,6 +207,101 @@ describe('NewEntryPage', () => {
     expect(labels).toEqual(['A1', 'Basics', 'Doctor']);
     expect(within(group).getByText('Level')).toBeInTheDocument();
     expect(within(group).getByText('Topic')).toBeInTheDocument();
+  });
+
+  it('filters the categories while typing', async () => {
+    const { user } = await setup();
+    await screen.findByRole('checkbox', { name: 'Doctor' });
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search or add a category' }), 'doc');
+
+    expect(screen.getByRole('checkbox', { name: 'Doctor' })).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: 'A1' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Add "doc"' })).toBeInTheDocument();
+    await user.type(screen.getByRole('searchbox', { name: 'Search or add a category' }), 'tor');
+    expect(screen.queryByRole('button', { name: /^Add/ })).toBeInTheDocument();
+    await user.clear(screen.getByRole('searchbox', { name: 'Search or add a category' }));
+    await user.type(
+      screen.getByRole('searchbox', { name: 'Search or add a category' }),
+      'topic: doctor',
+    );
+    expect(screen.queryByRole('button', { name: /^Add/ })).toBeNull();
+
+    await user.clear(screen.getByRole('searchbox', { name: 'Search or add a category' }));
+    await user.type(screen.getByRole('searchbox', { name: 'Search or add a category' }), 'xyz');
+    expect(screen.getByText('No matching category.')).toBeInTheDocument();
+  });
+
+  it('adds a typed category with Enter, selects it and saves it with the entry', async () => {
+    const { user, entryRepository, categoryRepository } = await setup({ preselect: false });
+    const search = await screen.findByRole('searchbox', { name: 'Search or add a category' });
+
+    await user.type(search, 'Course: Lesson 12{Enter}');
+
+    expect(await screen.findByRole('checkbox', { name: 'Lesson 12' })).toBeChecked();
+    expect(search).toHaveValue('');
+    expect(screen.getByText('Course')).toBeInTheDocument();
+    const created = (await categoryRepository.list()).find((saved) => saved.name === 'Lesson 12');
+    expect(created).toMatchObject({ group: 'Course', kind: 'own' });
+
+    await user.type(screen.getByRole('textbox', { name: 'Term (required)' }), 'aqua');
+    await user.type(screen.getByRole('textbox', { name: 'Translation (required)' }), 'Wasser');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await screen.findByRole('status');
+    expect((await entryRepository.list())[0]?.categoryIds).toEqual([created?.id]);
+  });
+
+  it('selects an existing category instead of adding a duplicate', async () => {
+    const { user, categoryRepository } = await setup({ preselect: false });
+    const search = await screen.findByRole('searchbox', { name: 'Search or add a category' });
+
+    await user.type(search, 'niveau: a1');
+    await user.click(screen.getByRole('button', { name: 'Add "niveau: a1"' }));
+
+    expect(await screen.findByRole('checkbox', { name: 'A1' })).toBeChecked();
+    expect(await categoryRepository.list()).toHaveLength(3);
+  });
+
+  it('offers a hidden system category only once it is assigned', async () => {
+    const { user } = await setup({
+      preselect: false,
+      extraCategories: [{ ...category(HIDDEN, 'N5', 'Level', 'system'), hidden: true }],
+    });
+    await screen.findByRole('checkbox', { name: 'A1' });
+    expect(screen.queryByRole('checkbox', { name: 'N5' })).toBeNull();
+
+    await user.type(
+      screen.getByRole('searchbox', { name: 'Search or add a category' }),
+      'Level: N5{Enter}',
+    );
+
+    expect(await screen.findByRole('checkbox', { name: 'N5' })).toBeChecked();
+  });
+
+  it('explains why a category cannot be added and keeps the text', async () => {
+    const { user, categoryRepository } = await setup({ preselect: false });
+    const search = await screen.findByRole('searchbox', { name: 'Search or add a category' });
+
+    await user.type(search, 'Topic:{Enter}');
+
+    expect(await screen.findByText('Please enter a name.')).toBeInTheDocument();
+    expect(search).toHaveAttribute('aria-invalid', 'true');
+    expect(search).toHaveValue('Topic:');
+    expect(await categoryRepository.list()).toHaveLength(3);
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('marks own categories in the module script with its language', async () => {
+    await setup({
+      extraCategories: [category(JAPANESE, '料理', null, 'own')],
+      isTargetScript: (text) => text === '料理',
+    });
+
+    const food = await screen.findByRole('checkbox', { name: '料理' });
+    expect(food.closest('label')?.querySelector('[lang]')).toHaveAttribute('lang', 'xx');
+    expect(
+      screen.getByRole('checkbox', { name: 'Doctor' }).closest('label')?.querySelector('[lang]'),
+    ).toBeNull();
   });
 
   it('preselects the categories of the last created entry', async () => {

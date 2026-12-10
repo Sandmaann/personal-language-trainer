@@ -4,12 +4,12 @@ import { Link } from 'react-router';
 import { MAX_FIELD_LENGTH } from '../../domain/entry';
 import type { EntryType } from '../../domain/language-module';
 import { Button } from '../components/Button';
-import { Checkbox } from '../components/Checkbox';
 import { FuriganaText } from '../components/FuriganaText';
 import { RadioGroup } from '../components/RadioGroup';
 import { TextField } from '../components/TextField';
 import { useModuleLabel } from '../module-label';
 import type { CategoryGroup } from './category-options';
+import { CategoryPicker } from './CategoryPicker';
 import styles from './EntryForm.module.css';
 
 export interface EntryFormValue {
@@ -31,6 +31,10 @@ export interface EntryFormProps {
   onChange: (value: EntryFormValue) => void;
   onSubmit: () => void;
   categoryGroups: readonly CategoryGroup[];
+  /** Creates or finds a category from `Group: value` and selects it; `false` if it failed. */
+  onCreateCategory: (text: string) => Promise<boolean>;
+  /** Why the last category could not be added, already translated. */
+  categoryError: string | undefined;
   duplicates: readonly DuplicateHint[];
   /** Messages per field ID for missing required fields; shown while the field is empty. */
   errors: Readonly<Record<string, string>>;
@@ -52,6 +56,8 @@ export function EntryForm({
   onChange,
   onSubmit,
   categoryGroups,
+  onCreateCategory,
+  categoryError,
   duplicates,
   errors,
   submitLabel,
@@ -132,28 +138,13 @@ export function EntryForm({
         );
       })}
 
-      {categoryGroups.length > 0 && (
-        <fieldset className={styles.categories}>
-          <legend className={styles.legend}>{t('entries.categories')}</legend>
-          {categoryGroups.map((group) => (
-            <div key={group.label ?? ''} className={styles.group}>
-              {group.label && <p className={styles.groupLabel}>{group.label}</p>}
-              <div className={styles.options}>
-                {group.options.map((option) => (
-                  <Checkbox
-                    key={option.id}
-                    label={option.label}
-                    checked={value.categoryIds.includes(option.id)}
-                    onChange={(checked) => {
-                      toggleCategory(option.id, checked);
-                    }}
-                  />
-                ))}
-              </div>
-            </div>
-          ))}
-        </fieldset>
-      )}
+      <CategoryPicker
+        groups={categoryGroups}
+        selectedIds={value.categoryIds}
+        onToggle={toggleCategory}
+        onCreate={onCreateCategory}
+        error={categoryError}
+      />
 
       {strong.length > 0 && (
         <div className={styles.strong} role="alert">

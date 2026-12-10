@@ -173,6 +173,15 @@
     "furiganaHint": "Readings in brackets after the kanji, e.g. 食[た]べる",
     "preview": "Preview",
     "categories": "Categories",
+    "categoryPicker": {
+      "search": "Search or add a category",
+      "hint": "For example \"Topic: Doctor\" or \"Doctor\".",
+      "create": "Add \"{{text}}\"",
+      "none": "No matching category.",
+      "empty": "Please enter a name.",
+      "too-long": "At most 100 characters, please.",
+      "failed": "Could not add the category. Please try again."
+    },
     "missing": "Please fill in this field.",
     "save": "Save",
     "saveAnyway": "Save anyway",

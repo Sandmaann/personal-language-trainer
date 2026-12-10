@@ -10,6 +10,7 @@ import { useWatch } from '../hooks/use-watch';
 import { JapaneseText } from '../JapaneseText';
 import { useServices } from '../services-context';
 import { useCategoryGroups } from './category-options';
+import { useCreateCategory, withId } from './use-create-category';
 import { EntryForm, type DuplicateHint, type EntryFormValue } from './EntryForm';
 import { fieldErrors } from './field-errors';
 import styles from './NewEntryPage.module.css';
@@ -46,6 +47,11 @@ export function NewEntryPage() {
   const categoriesTouched = useRef(false);
   const categoryGroups = useCategoryGroups(categories, languageModule);
   const preselect = settings.status === 'ready' && preselectsRecentCategories(settings.value);
+  const categoryCreation = useCreateCategory(async (categoryId) => {
+    categoriesTouched.current = true;
+    setCategories((await services.listCategories()).categories);
+    setValue((current) => ({ ...current, categoryIds: withId(current.categoryIds, categoryId) }));
+  });
 
   useEffect(() => {
     let active = true;
@@ -162,6 +168,8 @@ export function NewEntryPage() {
             void submit();
           }}
           categoryGroups={categoryGroups}
+          onCreateCategory={categoryCreation.create}
+          categoryError={categoryCreation.error}
           duplicates={duplicates}
           errors={errors}
           submitLabel={t('entries.save')}

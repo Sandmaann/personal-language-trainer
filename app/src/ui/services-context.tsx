@@ -4,6 +4,10 @@ import type {
   UpdateSettingsInput,
   UpdateSettingsOutput,
 } from '../application/settings/update-settings';
+import type {
+  CreateCategoryInput,
+  CreateCategoryOutput,
+} from '../application/categories/create-category';
 import type { ListCategoriesOutput } from '../application/categories/list-categories';
 import type { CreateEntryInput, CreateEntryOutput } from '../application/entries/create-entry';
 import type {
@@ -61,6 +65,7 @@ export interface AppServices {
   getRecentCategoryIds: () => Promise<GetRecentCategoryIdsOutput>;
   getEntry: (input: GetEntryInput) => Promise<GetEntryOutput>;
   listCategories: () => Promise<ListCategoriesOutput>;
+  createCategory: (input: CreateCategoryInput) => Promise<CreateCategoryOutput>;
   updateEntry: (input: UpdateEntryInput) => Promise<UpdateEntryOutput>;
   deleteEntry: (input: EntryIdInput) => Promise<EntryChangeOutput>;
   setEntrySuspended: (input: SetEntrySuspendedInput) => Promise<EntryChangeOutput>;

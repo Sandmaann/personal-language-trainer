@@ -173,6 +173,15 @@
     "furiganaHint": "Lesungen in Klammern hinter das Kanji, z. B. 食[た]べる",
     "preview": "Vorschau",
     "categories": "Kategorien",
+    "categoryPicker": {
+      "search": "Kategorie suchen oder hinzufügen",
+      "hint": "Zum Beispiel „Thema: Arzt“ oder „Arzt“.",
+      "create": "„{{text}}“ hinzufügen",
+      "none": "Keine passende Kategorie.",
+      "empty": "Bitte gib einen Namen ein.",
+      "too-long": "Bitte höchstens 100 Zeichen.",
+      "failed": "Die Kategorie konnte nicht hinzugefügt werden. Bitte versuch es noch einmal."
+    },
     "missing": "Bitte fülle dieses Feld aus.",
     "save": "Speichern",
     "saveAnyway": "Trotzdem speichern",

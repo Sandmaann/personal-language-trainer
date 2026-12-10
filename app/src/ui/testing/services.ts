@@ -7,6 +7,8 @@ import { createInMemoryEntryRepository } from '../../adapters/in-memory/entry-re
 import { createSequentialIdGenerator } from '../../adapters/in-memory/id-generator';
 import { createInMemoryReviewLog } from '../../adapters/in-memory/review-log';
 import { createInMemorySettingsRepository } from '../../adapters/in-memory/settings-repository';
+import { createCategory } from '../../application/categories/create-category';
+import type { CategoryDependencies } from '../../application/categories/dependencies';
 import { listCategories } from '../../application/categories/list-categories';
 import { createEntry } from '../../application/entries/create-entry';
 import type { EntryDependencies } from '../../application/entries/dependencies';
@@ -91,6 +93,15 @@ export function createTestServices({
     languageModule,
     parseRubyText,
   };
+  const categoryDependencies: CategoryDependencies = {
+    categoryRepository,
+    entryRepository,
+    clock,
+    idGenerator,
+    userId: LOCAL_USER_ID,
+    languagePair: DEFAULT_LANGUAGE_PAIR,
+    languageModule,
+  };
   const reviewDependencies = {
     cardRepository,
     cardStateRepository,
@@ -121,7 +132,8 @@ export function createTestServices({
     findDuplicates: (input) => findDuplicates(entryDependencies, input),
     getRecentCategoryIds: () => getRecentCategoryIds(entryDependencies),
     getEntry: (input) => getEntry(entryDependencies, input),
-    listCategories: () => listCategories({ categoryRepository, entryRepository }),
+    listCategories: () => listCategories(categoryDependencies),
+    createCategory: (input) => createCategory(categoryDependencies, input),
     updateEntry: (input) => updateEntry(entryDependencies, input),
     deleteEntry: (input) => deleteEntry(entryDependencies, input),
     setEntrySuspended: (input) => setEntrySuspended(entryDependencies, input),

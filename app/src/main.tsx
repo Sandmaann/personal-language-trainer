@@ -13,6 +13,8 @@ import { createSystemClock } from './adapters/system/clock';
 import { createCryptoIdGenerator } from './adapters/system/id-generator';
 import { createServiceWorkerUpdates } from './adapters/pwa/service-worker-updates';
 import { registerSW } from 'virtual:pwa-register';
+import { createCategory } from './application/categories/create-category';
+import type { CategoryDependencies } from './application/categories/dependencies';
 import { listCategories } from './application/categories/list-categories';
 import { syncSystemCategories } from './application/categories/sync-system-categories';
 import { createEntry } from './application/entries/create-entry';
@@ -93,6 +95,15 @@ const entryDependencies: EntryDependencies = {
   languageModule,
   parseRubyText,
 };
+const categoryDependencies: CategoryDependencies = {
+  categoryRepository,
+  entryRepository: entryDependencies.entryRepository,
+  clock,
+  idGenerator: entryDependencies.idGenerator,
+  userId: LOCAL_USER_ID,
+  languagePair: DEFAULT_LANGUAGE_PAIR,
+  languageModule,
+};
 
 // Nothing renders categories yet, so the app starts without waiting for the sync.
 syncSystemCategories({
@@ -142,8 +153,8 @@ const services: AppServices = {
   findDuplicates: (input) => findDuplicates(entryDependencies, input),
   getRecentCategoryIds: () => getRecentCategoryIds(entryDependencies),
   getEntry: (input) => getEntry(entryDependencies, input),
-  listCategories: () =>
-    listCategories({ categoryRepository, entryRepository: entryDependencies.entryRepository }),
+  listCategories: () => listCategories(categoryDependencies),
+  createCategory: (input) => createCategory(categoryDependencies, input),
   updateEntry: (input) => updateEntry(entryDependencies, input),
   deleteEntry: (input) => deleteEntry(entryDependencies, input),
   setEntrySuspended: (input) => setEntrySuspended(entryDependencies, input),
