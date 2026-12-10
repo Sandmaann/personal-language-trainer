@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { CategoryView } from '../../application/categories/list-categories';
@@ -26,11 +26,22 @@ export function CategorySettingsPage() {
   const [action, setAction] = useState<Action>(undefined);
   const [done, setDone] = useState<string | undefined>(undefined);
   const groups = useCategoryGroups(categories ?? [], services.languageModule);
+  const heading = useRef<HTMLHeadingElement>(null);
+  // Where focus goes once a dialog has closed: the button that opened it, or the heading
+  // when that button's row is about to disappear (merge, delete).
+  const returnFocus = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (action) return;
+    returnFocus.current?.focus();
+    returnFocus.current = null;
+  }, [action]);
 
   const reload = useCallback(() => {
     services.listCategories().then(
       (result) => {
         setCategories(result.categories);
+        setLoadFailed(false);
       },
       () => {
         setLoadFailed(true);
@@ -51,7 +62,8 @@ export function CategorySettingsPage() {
   const own = rowsOf('own');
   const system = rowsOf('system');
 
-  const finish = (message: string) => {
+  const finish = (message: string, rowRemains: boolean) => {
+    if (!rowRemains) returnFocus.current = heading.current;
     setAction(undefined);
     setDone(message);
     reload();
@@ -69,7 +81,9 @@ export function CategorySettingsPage() {
       <p>
         <Link to="/settings">{t('settings.back')}</Link>
       </p>
-      <h1>{t('categories.heading')}</h1>
+      <h1 ref={heading} tabIndex={-1}>
+        {t('categories.heading')}
+      </h1>
       {loadFailed && <p role="alert">{t('categories.failed')}</p>}
       <p role="status">{done}</p>
 
@@ -90,7 +104,8 @@ export function CategorySettingsPage() {
                   <Button
                     key={kind}
                     aria-label={t(`categories.${kind}.open`, { name: row.fullLabel })}
-                    onClick={() => {
+                    onClick={(event) => {
+                      returnFocus.current = event.currentTarget;
                       setDone(undefined);
                       setAction({ kind, row });
                     }}
@@ -142,7 +157,7 @@ export function CategorySettingsPage() {
             setAction(undefined);
           }}
           onDone={() => {
-            finish(t('categories.rename.done'));
+            finish(t('categories.rename.done'), true);
           }}
         />
       )}
@@ -154,7 +169,7 @@ export function CategorySettingsPage() {
             setAction(undefined);
           }}
           onDone={() => {
-            finish(t('categories.merge.done'));
+            finish(t('categories.merge.done'), false);
           }}
         />
       )}
@@ -165,7 +180,7 @@ export function CategorySettingsPage() {
             setAction(undefined);
           }}
           onDone={() => {
-            finish(t('categories.delete.done'));
+            finish(t('categories.delete.done'), false);
           }}
         />
       )}

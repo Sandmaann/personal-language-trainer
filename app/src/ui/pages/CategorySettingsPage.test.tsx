@@ -182,6 +182,38 @@ describe('CategorySettingsPage', () => {
     expect((await entryRepository.list())[0]?.categoryIds).toEqual([LEVEL_A1]);
   });
 
+  it('returns focus to the opening button, or to the heading when the row is gone', async () => {
+    const { user } = await setup();
+    const rename = await screen.findByRole('button', { name: 'Rename Topic: Doctor' });
+    await user.click(rename);
+    await user.keyboard('{Escape}');
+    expect(rename).toHaveFocus();
+
+    await user.click(screen.getByRole('button', { name: 'Delete Topic: Doctor' }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Delete "Topic: Doctor"?' })).getByRole('button', {
+        name: 'Delete',
+      }),
+    );
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Category deleted.');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+  });
+
+  it('clears a failed hide once a later change works', async () => {
+    const { user, services } = await setup();
+    const setCategoryHidden = services.setCategoryHidden;
+    services.setCategoryHidden = () => Promise.reject(new Error('storage'));
+    await user.click(await screen.findByRole('button', { name: 'Hide Level: A1' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('That did not work.');
+
+    services.setCategoryHidden = setCategoryHidden;
+    await user.click(screen.getByRole('button', { name: 'Hide Level: A1' }));
+
+    expect(await screen.findByRole('button', { name: 'Show Level: A1' })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it('hides a system category and shows it again', async () => {
     const { user, categoryRepository } = await setup();
 
