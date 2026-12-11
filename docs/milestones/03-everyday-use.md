@@ -72,6 +72,7 @@ Agreed in the plan:
 - #12: Mixing in multiple choice stays open until M5.
 - #14: Deleted entries get `deletedAt`, suspended entries `suspended` (per entry); log and card state stay. Editing, suspending and deleting happen in a reusable `EditEntryDialog`; in the session the same card shows the new content after saving. Card keys pause while a dialog is open.
 - #58: Keyboard shortcuts on the subpage `/settings/keyboard`; all actions changeable, including furigana and undo. A key already in use offers "Swap keys" or "Cancel"; nothing is saved before the choice. Esc (cancels capture) and Tab (focus) cannot be assigned. Overrides store only keys that differ from the defaults; reset clears them. The touch-device note is shown via media query. SPEC §12 lists all default keys (maintainer decision).
+- #16: Category management on `/settings/categories`. Hidden is a flag on the category (system categories only); a hidden category stays on its entries and is only left out of the picker. Deleting an own category removes it from all entries (also suspended and deleted ones) and removes the record (hard delete). Only own categories can be renamed, merged away or deleted; a system category can be a merge target. `Group: value` splits at the first colon; matching ignores case and surrounding spaces, and system categories match in every module language. Categories created in the entry form are saved immediately. Renaming to an existing name is refused with a hint to merge. Own categories in Japanese script get `lang="ja"` via a module extension.
 
 Found during the work:
 
@@ -79,7 +80,7 @@ Found during the work:
 - #13: Duplicate links show the main field of the existing entry with its readings. The check runs on every change; data is local, so there is no delay.
 - #13: `watchSettings` now passes every saved value through the settings schema, so new optional settings need no change there.
 - #13: The duplicate check loads all entries on every change. Fine for hand-made data; after a large list import (M4) it may need a short delay or an index.
-- #13: Category checkboxes have no `lang`; own categories in Japanese would lack it. To handle with #16 (creating categories).
+- #13: Category checkboxes have no `lang`; own categories in Japanese would lack it. Solved in #16 with the module extension `isTargetScript`.
 - #12: Reading all cards, states and entries for every queue rebuild is a known cost (maintainer: keep an eye on it); revisit after large imports (M4).
 - #12: A card whose cached state was lost counts as new in the queue until it is rated again; `rateCard` then rebuilds its state from the log.
 - #12: With the FSRS defaults a new card rated Again is due again after 1 minute and Hard later the same day, so both come back at the end of the session; Good and Easy move it to review in days (checked: Good → 4 days, Easy → about 7 weeks).
@@ -91,6 +92,7 @@ Found during the work:
 - #14: A deleted entry cannot be restored from the UI yet.
 - #65: Undo is offered on the card, while waiting and on the summary after the queue ran out, but not after "End session". After a reload it still works, because the session start is in the URL. Undoing the only rating of a card turns it back into a new card; if the queue holds it back (a sibling rated today, entry suspended or deleted since), the first queued card shows instead. Rating and undo run one at a time; input during the other is ignored.
 - #58: Extras are labelled "Extra 1–3 (after flipping)" on the keyboard page, since "Help" names the step before flipping. The page lives in `pages/` like the other settings subpages. A key pressed with Ctrl, Alt or Meta is refused. Space as the new key must not re-activate the button on keyup; jsdom cannot show this, so it needs a check in a real browser. A key that would clash is described by its action only ("already used for Undo last rating"), not by the key name.
+- #16: A category whose group matches a system group (own `Level: X`) is listed in that group in the picker. Typing the name of a hidden system category selects it without unhiding it. Mixed labels such as `Topic: 料理` get `lang` for the whole label. The category list is loaded when the page opens and after each change, not watched.
 
 ## To agree on in the plan
 

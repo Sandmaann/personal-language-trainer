@@ -9,6 +9,10 @@ export function createInMemoryCategoryRepository(): CategoryRepository {
       store.put(category);
       return Promise.resolve();
     },
+    remove: (id) => {
+      store.remove(id);
+      return Promise.resolve();
+    },
     get: (id) => Promise.resolve(store.get(id)),
     list: () => Promise.resolve(store.all()),
     watchAll: (observer) => store.watch(store.all, observer),

@@ -8,6 +8,7 @@ import { Dialog } from '../components/Dialog';
 import { useModuleLabel } from '../module-label';
 import { useServices } from '../services-context';
 import { useCategoryGroups } from './category-options';
+import { useCreateCategory, withId } from './use-create-category';
 import styles from './EditEntryDialog.module.css';
 import { EntryForm, type DuplicateHint, type EntryFormValue } from './EntryForm';
 import { fieldErrors } from './field-errors';
@@ -51,6 +52,12 @@ function EditEntry({ entryId, onSaved, onDeleted, onSuspendedChange }: EditEntry
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const categoryGroups = useCategoryGroups(categories, languageModule);
+  const categoryCreation = useCreateCategory(async (categoryId) => {
+    setCategories((await services.listCategories()).categories);
+    setValue(
+      (current) => current && { ...current, categoryIds: withId(current.categoryIds, categoryId) },
+    );
+  });
 
   useEffect(() => {
     let active = true;
@@ -161,6 +168,8 @@ function EditEntry({ entryId, onSaved, onDeleted, onSuspendedChange }: EditEntry
           void save();
         }}
         categoryGroups={categoryGroups}
+        onCreateCategory={categoryCreation.create}
+        categoryError={categoryCreation.error}
         duplicates={duplicates}
         errors={errors}
         submitLabel={t('entries.save')}

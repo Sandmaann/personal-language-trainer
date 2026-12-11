@@ -3,8 +3,19 @@ import {
   hasRubyReading,
   plainRubyText,
   rubyTextParser,
+  targetScriptDetector,
   type RubySegment,
 } from './language-extensions';
+
+describe('targetScriptDetector', () => {
+  it('uses the module check when there is one', () => {
+    expect(targetScriptDetector({ isTargetScript: (text) => text === 'x' })('x')).toBe(true);
+  });
+
+  it('treats no text as the target language without one', () => {
+    expect(targetScriptDetector({})('料理')).toBe(false);
+  });
+});
 
 describe('rubyTextParser', () => {
   it('uses the module parser when there is one', () => {

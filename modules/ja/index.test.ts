@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rubyTextParser } from '../../app/src/domain/language-extensions';
+import { rubyTextParser, targetScriptDetector } from '../../app/src/domain/language-extensions';
 import { languageModuleSchema } from '../../app/src/domain/language-module';
 import { japaneseModule } from './index';
 
@@ -13,5 +13,10 @@ describe('japaneseModule', () => {
       { kind: 'ruby', base: '食', reading: 'た' },
       { kind: 'text', text: 'べる' },
     ]);
+  });
+
+  it('detects Japanese script', () => {
+    expect(targetScriptDetector(japaneseModule.extensions)('料理')).toBe(true);
+    expect(targetScriptDetector(japaneseModule.extensions)('Food')).toBe(false);
   });
 });

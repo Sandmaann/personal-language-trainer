@@ -7,7 +7,13 @@ import { createInMemoryEntryRepository } from '../../adapters/in-memory/entry-re
 import { createSequentialIdGenerator } from '../../adapters/in-memory/id-generator';
 import { createInMemoryReviewLog } from '../../adapters/in-memory/review-log';
 import { createInMemorySettingsRepository } from '../../adapters/in-memory/settings-repository';
+import { createCategory } from '../../application/categories/create-category';
+import type { CategoryDependencies } from '../../application/categories/dependencies';
 import { listCategories } from '../../application/categories/list-categories';
+import { renameCategory } from '../../application/categories/rename-category';
+import { mergeCategories } from '../../application/categories/merge-categories';
+import { deleteCategory } from '../../application/categories/delete-category';
+import { setCategoryHidden } from '../../application/categories/set-category-hidden';
 import { createEntry } from '../../application/entries/create-entry';
 import type { EntryDependencies } from '../../application/entries/dependencies';
 import { findDuplicates } from '../../application/entries/find-duplicates';
@@ -55,6 +61,7 @@ export interface TestServicesOptions {
   languageModule?: LanguageModule;
   /** The UI may not import modules; tests that need readings pass their own parser. */
   parseRubyText?: (text: string) => RubySegment[];
+  isTargetScript?: (text: string) => boolean;
 }
 
 /** The app's use cases wired to in-memory adapters, like main.tsx does with Dexie. */
@@ -70,6 +77,7 @@ export function createTestServices({
   clock = createFixedClock(),
   languageModule = createTestLanguageModule(),
   parseRubyText = plainRubyText,
+  isTargetScript = () => false,
 }: TestServicesOptions = {}): AppServices {
   const idGenerator = createSequentialIdGenerator();
   const settingsDependencies = {
@@ -88,6 +96,15 @@ export function createTestServices({
     languagePair: DEFAULT_LANGUAGE_PAIR,
     languageModule,
     parseRubyText,
+  };
+  const categoryDependencies: CategoryDependencies = {
+    categoryRepository,
+    entryRepository,
+    clock,
+    idGenerator,
+    userId: LOCAL_USER_ID,
+    languagePair: DEFAULT_LANGUAGE_PAIR,
+    languageModule,
   };
   const reviewDependencies = {
     cardRepository,
@@ -112,13 +129,19 @@ export function createTestServices({
     watchAppUpdate: (observer) => appUpdates.watch(observer),
     applyAppUpdate: () => appUpdates.apply(),
     parseRubyText,
+    isTargetScript,
     languageModule,
     previewNextDue: (input) => previewNextDue({ clock, scheduler }, input),
     createEntry: (input) => createEntry(entryDependencies, input),
     findDuplicates: (input) => findDuplicates(entryDependencies, input),
     getRecentCategoryIds: () => getRecentCategoryIds(entryDependencies),
     getEntry: (input) => getEntry(entryDependencies, input),
-    listCategories: () => listCategories({ categoryRepository }),
+    listCategories: () => listCategories(categoryDependencies),
+    createCategory: (input) => createCategory(categoryDependencies, input),
+    renameCategory: (input) => renameCategory(categoryDependencies, input),
+    mergeCategories: (input) => mergeCategories(categoryDependencies, input),
+    deleteCategory: (input) => deleteCategory(categoryDependencies, input),
+    setCategoryHidden: (input) => setCategoryHidden(categoryDependencies, input),
     updateEntry: (input) => updateEntry(entryDependencies, input),
     deleteEntry: (input) => deleteEntry(entryDependencies, input),
     setEntrySuspended: (input) => setEntrySuspended(entryDependencies, input),

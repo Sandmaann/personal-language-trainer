@@ -29,6 +29,30 @@ export function describeCategoryRepositoryContract(
       expect(await repository.list()).toEqual([makeCategory(1, { name: 'N4' })]);
     });
 
+    it('removes a category and ignores an unknown id', async () => {
+      const repository = await create();
+      await repository.save(makeCategory(1));
+      await repository.save(makeCategory(2, { name: 'Lesson 12', group: null, kind: 'own' }));
+
+      await repository.remove(uuid(2));
+      await repository.remove(uuid(3));
+
+      expect(await repository.get(uuid(2))).toBeUndefined();
+      expect(await repository.list()).toEqual([makeCategory(1)]);
+    });
+
+    it('emits again after a removal', async () => {
+      const repository = await create();
+      await repository.save(makeCategory(1));
+      const observed = observe(repository.watchAll);
+      await untilLatest(observed, [makeCategory(1)]);
+
+      await repository.remove(uuid(1));
+      await untilLatest(observed, []);
+      expect(observed.errors).toEqual([]);
+      observed.unsubscribe();
+    });
+
     it('emits the current categories and again after a change', async () => {
       const repository = await create();
       const observed = observe(repository.watchAll);

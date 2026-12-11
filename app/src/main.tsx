@@ -13,7 +13,13 @@ import { createSystemClock } from './adapters/system/clock';
 import { createCryptoIdGenerator } from './adapters/system/id-generator';
 import { createServiceWorkerUpdates } from './adapters/pwa/service-worker-updates';
 import { registerSW } from 'virtual:pwa-register';
+import { createCategory } from './application/categories/create-category';
+import type { CategoryDependencies } from './application/categories/dependencies';
 import { listCategories } from './application/categories/list-categories';
+import { renameCategory } from './application/categories/rename-category';
+import { mergeCategories } from './application/categories/merge-categories';
+import { deleteCategory } from './application/categories/delete-category';
+import { setCategoryHidden } from './application/categories/set-category-hidden';
 import { syncSystemCategories } from './application/categories/sync-system-categories';
 import { createEntry } from './application/entries/create-entry';
 import type { EntryDependencies } from './application/entries/dependencies';
@@ -33,7 +39,11 @@ import { getStudyCard } from './application/session/get-study-card';
 import type { SettingsDependencies } from './application/settings/dependencies';
 import { updateSettings } from './application/settings/update-settings';
 import { watchSettings } from './application/settings/watch-settings';
-import { rubyTextParser, type LanguageExtensions } from './domain/language-extensions';
+import {
+  rubyTextParser,
+  targetScriptDetector,
+  type LanguageExtensions,
+} from './domain/language-extensions';
 import { languageModuleSchema } from './domain/language-module';
 import { DEFAULT_LANGUAGE_PAIR, LOCAL_USER_ID } from './domain/record';
 import { createScheduler } from './domain/scheduling';
@@ -78,6 +88,7 @@ const settingsDependencies: SettingsDependencies = {
 const appUpdates = createServiceWorkerUpdates(registerSW);
 const categoryRepository = createDexieCategoryRepository(db);
 const parseRubyText = rubyTextParser(selectedModule?.extensions ?? {});
+const isTargetScript = targetScriptDetector(selectedModule?.extensions ?? {});
 const entryDependencies: EntryDependencies = {
   entryRepository: createDexieEntryRepository(db),
   cardRepository: createDexieCardRepository(db),
@@ -87,6 +98,15 @@ const entryDependencies: EntryDependencies = {
   languagePair: DEFAULT_LANGUAGE_PAIR,
   languageModule,
   parseRubyText,
+};
+const categoryDependencies: CategoryDependencies = {
+  categoryRepository,
+  entryRepository: entryDependencies.entryRepository,
+  clock,
+  idGenerator: entryDependencies.idGenerator,
+  userId: LOCAL_USER_ID,
+  languagePair: DEFAULT_LANGUAGE_PAIR,
+  languageModule,
 };
 
 // Nothing renders categories yet, so the app starts without waiting for the sync.
@@ -130,13 +150,19 @@ const services: AppServices = {
   watchAppUpdate: (observer) => appUpdates.watch(observer),
   applyAppUpdate: () => appUpdates.apply(),
   parseRubyText,
+  isTargetScript,
   languageModule,
   previewNextDue: (input) => previewNextDue({ clock, scheduler }, input),
   createEntry: (input) => createEntry(entryDependencies, input),
   findDuplicates: (input) => findDuplicates(entryDependencies, input),
   getRecentCategoryIds: () => getRecentCategoryIds(entryDependencies),
   getEntry: (input) => getEntry(entryDependencies, input),
-  listCategories: () => listCategories({ categoryRepository }),
+  listCategories: () => listCategories(categoryDependencies),
+  createCategory: (input) => createCategory(categoryDependencies, input),
+  renameCategory: (input) => renameCategory(categoryDependencies, input),
+  mergeCategories: (input) => mergeCategories(categoryDependencies, input),
+  deleteCategory: (input) => deleteCategory(categoryDependencies, input),
+  setCategoryHidden: (input) => setCategoryHidden(categoryDependencies, input),
   updateEntry: (input) => updateEntry(entryDependencies, input),
   deleteEntry: (input) => deleteEntry(entryDependencies, input),
   setEntrySuspended: (input) => setEntrySuspended(entryDependencies, input),

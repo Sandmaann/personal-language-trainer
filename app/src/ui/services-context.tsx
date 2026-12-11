@@ -4,7 +4,27 @@ import type {
   UpdateSettingsInput,
   UpdateSettingsOutput,
 } from '../application/settings/update-settings';
+import type {
+  CreateCategoryInput,
+  CreateCategoryOutput,
+} from '../application/categories/create-category';
 import type { ListCategoriesOutput } from '../application/categories/list-categories';
+import type {
+  RenameCategoryInput,
+  RenameCategoryOutput,
+} from '../application/categories/rename-category';
+import type {
+  MergeCategoriesInput,
+  MergeCategoriesOutput,
+} from '../application/categories/merge-categories';
+import type {
+  DeleteCategoryInput,
+  DeleteCategoryOutput,
+} from '../application/categories/delete-category';
+import type {
+  SetCategoryHiddenInput,
+  SetCategoryHiddenOutput,
+} from '../application/categories/set-category-hidden';
 import type { CreateEntryInput, CreateEntryOutput } from '../application/entries/create-entry';
 import type {
   FindDuplicatesInput,
@@ -50,6 +70,8 @@ export interface AppServices {
   applyAppUpdate: () => Promise<void>;
   /** Ruby segments of text in the language module's notation (ADR 0008); never throws. */
   parseRubyText: (text: string) => RubySegment[];
+  /** Whether text from data is in the module's script, to mark it with its `lang` (ADR 0008). */
+  isTargetScript: (text: string) => boolean;
   /** The validated language module of the target language (ADR 0007), as plain data. */
   languageModule: LanguageModule;
   /** Due date a new card would get for an answer; stores nothing (dev page). */
@@ -59,6 +81,11 @@ export interface AppServices {
   getRecentCategoryIds: () => Promise<GetRecentCategoryIdsOutput>;
   getEntry: (input: GetEntryInput) => Promise<GetEntryOutput>;
   listCategories: () => Promise<ListCategoriesOutput>;
+  createCategory: (input: CreateCategoryInput) => Promise<CreateCategoryOutput>;
+  renameCategory: (input: RenameCategoryInput) => Promise<RenameCategoryOutput>;
+  mergeCategories: (input: MergeCategoriesInput) => Promise<MergeCategoriesOutput>;
+  deleteCategory: (input: DeleteCategoryInput) => Promise<DeleteCategoryOutput>;
+  setCategoryHidden: (input: SetCategoryHiddenInput) => Promise<SetCategoryHiddenOutput>;
   updateEntry: (input: UpdateEntryInput) => Promise<UpdateEntryOutput>;
   deleteEntry: (input: EntryIdInput) => Promise<EntryChangeOutput>;
   setEntrySuspended: (input: SetEntrySuspendedInput) => Promise<EntryChangeOutput>;

@@ -7,6 +7,9 @@ export function createDexieCategoryRepository(db: AppDatabase): CategoryReposito
     save: async (category) => {
       await db.categories.put(category);
     },
+    remove: async (id) => {
+      await db.categories.delete(id);
+    },
     get: (id) => db.categories.get(id),
     list: () => db.categories.toArray(),
     watchAll: (observer) => watchQuery(() => db.categories.toArray(), observer),
