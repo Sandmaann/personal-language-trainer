@@ -346,6 +346,11 @@ describe('getTodayOverview', () => {
     });
   });
 
+  it('shows zeros and no wait when there is nothing at all', async () => {
+    const { dependencies } = await setup({ entries: [], cards: [] });
+    expect(await getTodayOverview(dependencies)).toEqual({ due: 0, new: 0, done: 0 });
+  });
+
   it('gives no wait while cards can be shown', async () => {
     const { dependencies, rate, clock } = await setup({
       entries: [1, 2],
