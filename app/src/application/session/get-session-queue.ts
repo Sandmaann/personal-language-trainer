@@ -1,11 +1,8 @@
 import { z } from 'zod';
-import { isStudiedEntry } from '../../domain/entry';
 import { timestampSchema, uuidSchema } from '../../domain/record';
-import type { RatingEvent } from '../../domain/review-event';
-import { buildSessionQueue, waitUntilNext, type SessionStack } from '../../domain/session-queue';
-import { DEFAULT_SETTINGS_VALUES, newCardsPerDay } from '../../domain/settings';
-import { studyDayAt } from '../../domain/study-day';
+import { waitUntilNext } from '../../domain/session-queue';
 import type { SessionDependencies } from './dependencies';
+import { loadTodayQueue } from './load-today-queue';
 
 export const getSessionQueueInputSchema = z
   .object({
@@ -46,40 +43,13 @@ export async function getSessionQueue(
   input: GetSessionQueueInput = {},
 ): Promise<GetSessionQueueOutput> {
   const { since } = getSessionQueueInputSchema.parse(input);
-  const { clock } = dependencies;
-  const now = clock.now();
-  const studyDay = studyDayAt(now, clock.utcOffsetMinutes(now));
-
-  // Reads everything each time; fine for hand-made data, revisit after large imports (ADR 0010).
-  const [cards, states, entries, events, settings] = await Promise.all([
-    dependencies.cardRepository.list(),
-    dependencies.cardStateRepository.list(),
-    dependencies.entryRepository.list(),
-    dependencies.reviewLog.listSince(studyDay.start),
-    dependencies.settingsRepository.get(dependencies.userId),
-  ]);
-  const entryIds = new Set(entries.filter(isStudiedEntry).map((entry) => entry.id));
-  const ratingsToday = events.filter((event): event is RatingEvent => event.type === 'rating');
-
-  const queue = buildSessionQueue({
-    cards: cards.filter((card) => entryIds.has(card.entryId)),
-    states,
-    ratingsToday,
-    now,
-    studyDay,
-    newCardsPerDay: newCardsPerDay(settings ?? DEFAULT_SETTINGS_VALUES),
-  });
-  const count = (stack: SessionStack) => queue.cards.filter((card) => card.stack === stack).length;
+  const { now, studyDay, queue, ratingsToday, counts } = await loadTodayQueue(dependencies);
   const start = sessionStart(since, now, studyDay.start);
   return getSessionQueueOutputSchema.parse({
     since: start,
     canUndo: ratingsToday.some((event) => event.occurredAt >= start),
     cards: queue.cards,
-    counts: {
-      new: count('new'),
-      learning: count('learning') + queue.waiting,
-      review: count('review'),
-    },
+    counts,
     ...(queue.cards.length === 0 && queue.nextDue !== undefined
       ? { waitMs: waitUntilNext(queue.nextDue, now) }
       : {}),
