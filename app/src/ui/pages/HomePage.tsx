@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { GetTodayOverviewOutput } from '../../application/session/get-today-overview';
+import { findEntryType, SENTENCE_ENTRY_TYPE } from '../../domain/language-module';
 import { ButtonLink } from '../components/ButtonLink';
 import { TodayOverview } from '../home/TodayOverview';
 import { useServices } from '../services-context';
@@ -12,7 +13,9 @@ type View =
 
 export function HomePage() {
   const { t } = useTranslation();
+  const { languageModule } = useServices();
   const view = useTodayOverview();
+  const hasSentences = findEntryType(languageModule, SENTENCE_ENTRY_TYPE) !== undefined;
 
   return (
     <>
@@ -20,7 +23,9 @@ export function HomePage() {
       {view.status === 'ready' && <TodayOverview overview={view.overview} />}
       {view.status === 'error' && <p role="alert">{t('home.loadFailed')}</p>}
       <p>
-        <ButtonLink to="/entries/new">{t('home.addSentence')}</ButtonLink>
+        <ButtonLink to={hasSentences ? `/entries/new?type=${SENTENCE_ENTRY_TYPE}` : '/entries/new'}>
+          {t('home.addSentence')}
+        </ButtonLink>
       </p>
     </>
   );

@@ -5,6 +5,8 @@ import { createInMemoryCardRepository } from '../../adapters/in-memory/card-repo
 import { createInMemoryEntryRepository } from '../../adapters/in-memory/entry-repository';
 import { DEFAULT_LANGUAGE_PAIR, LOCAL_USER_ID } from '../../domain/record';
 import { EMPTY_MEDIA } from '../../domain/entry';
+import { at } from '../../domain/testing/at';
+import { createTestLanguageModule } from '../../domain/testing/language-module';
 import type { UiLanguage } from '../../domain/ui-language';
 import { renderApp } from '../testing/render';
 import { createTestServices } from '../testing/services';
@@ -47,7 +49,24 @@ describe('HomePage', () => {
     expect(screen.getByRole('link', { name: 'Start learning' })).toBeInTheDocument();
   });
 
-  it('offers adding an own sentence', async () => {
+  it('offers adding an own sentence with the sentence type preselected', async () => {
+    const module = createTestLanguageModule();
+    const sentence = { ...at(module.entryTypes, 0), id: 'sentence' };
+    const services = {
+      ...createTestServices({
+        languageModule: { ...module, entryTypes: [...module.entryTypes, sentence] },
+      }),
+      getTodayOverview: () => Promise.resolve({ due: 0, new: 0, done: 0 }),
+    };
+    renderApp({ services });
+
+    expect(await screen.findByRole('link', { name: 'Add own sentence' })).toHaveAttribute(
+      'href',
+      '/entries/new?type=sentence',
+    );
+  });
+
+  it('opens the plain entry form if the module has no sentence type', async () => {
     renderWith(() => Promise.resolve({ due: 0, new: 0, done: 0 }));
 
     expect(await screen.findByRole('link', { name: 'Add own sentence' })).toHaveAttribute(

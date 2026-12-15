@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import type { CategoryView } from '../../application/categories/list-categories';
 import { duplicateKeyFields } from '../../domain/duplicate-entries';
-import type { EntryType } from '../../domain/language-module';
+import { requestedEntryType, type EntryType } from '../../domain/language-module';
 import { preselectsRecentCategories } from '../../domain/settings';
 import { FuriganaText } from '../components/FuriganaText';
 import { useWatch } from '../hooks/use-watch';
@@ -27,10 +27,15 @@ export function NewEntryPage() {
   const services = useServices();
   const { languageModule } = services;
   const settings = useWatch(services.watchSettings);
-  const firstType = languageModule.entryTypes[0]?.id ?? '';
+  const [searchParams] = useSearchParams();
+  // `?type=` preselects a type (e.g. "Add own sentence"); unknown values fall back to the first.
+  const initialType =
+    requestedEntryType(languageModule, searchParams.get('type'))?.id ??
+    languageModule.entryTypes[0]?.id ??
+    '';
 
   const [value, setValue] = useState<EntryFormValue>({
-    entryType: firstType,
+    entryType: initialType,
     fields: {},
     categoryIds: [],
   });
