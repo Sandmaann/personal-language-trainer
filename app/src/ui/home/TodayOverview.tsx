@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { GetTodayOverviewOutput } from '../../application/session/get-today-overview';
 import { ButtonLink } from '../components/ButtonLink';
+import { waitMinutes } from '../session/wait-minutes';
 import styles from './TodayOverview.module.css';
 
 /** Today's numbers and the way into a session; renders only, the page loads the data. */
@@ -25,7 +26,7 @@ export function TodayOverview({ overview }: { overview: GetTodayOverviewOutput }
       </dl>
       <div className={styles.start}>
         {overview.waitMs !== undefined && (
-          <p>{t('learn.waiting', { count: Math.max(1, Math.ceil(overview.waitMs / 60_000)) })}</p>
+          <p>{t('learn.waiting', { count: waitMinutes(overview.waitMs) })}</p>
         )}
         {canStart ? (
           <ButtonLink to="/learn" variant="primary" size="large">

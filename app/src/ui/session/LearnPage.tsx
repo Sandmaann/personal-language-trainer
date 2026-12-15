@@ -16,6 +16,7 @@ import { EditEntryDialog } from '../entries/EditEntryDialog';
 import { useWatch } from '../hooks/use-watch';
 import { useServices } from '../services-context';
 import styles from './LearnPage.module.css';
+import { waitMinutes } from './wait-minutes';
 
 type View =
   | { kind: 'loading' }
@@ -454,7 +455,7 @@ function Waiting({
   return (
     <>
       <StackCounters counts={counts} />
-      <p role="status">{t('learn.waiting', { count: Math.max(1, Math.ceil(left / 60_000)) })}</p>
+      <p role="status">{t('learn.waiting', { count: waitMinutes(left) })}</p>
       <div className={styles.actions}>
         <Button onClick={onEnd}>{t('learn.end')}</Button>
       </div>
