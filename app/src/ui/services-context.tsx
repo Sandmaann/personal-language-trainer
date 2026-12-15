@@ -44,6 +44,7 @@ import type {
   GetSessionQueueInput,
   GetSessionQueueOutput,
 } from '../application/session/get-session-queue';
+import type { GetTodayOverviewOutput } from '../application/session/get-today-overview';
 import type {
   GetSessionSummaryInput,
   GetSessionSummaryOutput,
@@ -91,6 +92,7 @@ export interface AppServices {
   setEntrySuspended: (input: SetEntrySuspendedInput) => Promise<EntryChangeOutput>;
   getSessionQueue: (input?: GetSessionQueueInput) => Promise<GetSessionQueueOutput>;
   getStudyCard: (input: GetStudyCardInput) => Promise<GetStudyCardOutput>;
+  getTodayOverview: () => Promise<GetTodayOverviewOutput>;
   getSessionSummary: (input: GetSessionSummaryInput) => Promise<GetSessionSummaryOutput>;
   rateCard: (input: RateCardInput) => Promise<RateCardOutput>;
   undoLastRating: (input: UndoLastRatingInput) => Promise<UndoLastRatingOutput>;

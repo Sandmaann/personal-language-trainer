@@ -9,8 +9,13 @@
     "settings": "Einstellungen"
   },
   "home": {
-    "heading": "Willkommen",
-    "intro": "Hier erscheint dein Lernmaterial."
+    "heading": "Heute",
+    "due": "Fällig",
+    "new": "Neu",
+    "done": "Heute erledigt",
+    "allDone": "Für heute ist alles erledigt.",
+    "addSentence": "Eigenen Satz hinzufügen",
+    "loadFailed": "Die Karten für heute konnten nicht geladen werden. Bitte lade die Seite neu."
   },
   "categories": {
     "heading": "Kategorien",

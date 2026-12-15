@@ -9,8 +9,13 @@
     "settings": "Settings"
   },
   "home": {
-    "heading": "Welcome",
-    "intro": "Your study material will appear here."
+    "heading": "Today",
+    "due": "Due",
+    "new": "New",
+    "done": "Done today",
+    "allDone": "All done for today.",
+    "addSentence": "Add own sentence",
+    "loadFailed": "Could not load today's cards. Please reload the page."
   },
   "categories": {
     "heading": "Categories",

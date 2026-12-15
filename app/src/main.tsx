@@ -34,6 +34,7 @@ import { rateCard } from './application/reviews/rate-card';
 import { undoLastRating } from './application/reviews/undo-last-rating';
 import type { SessionDependencies } from './application/session/dependencies';
 import { getSessionQueue } from './application/session/get-session-queue';
+import { getTodayOverview } from './application/session/get-today-overview';
 import { getSessionSummary } from './application/session/get-session-summary';
 import { getStudyCard } from './application/session/get-study-card';
 import type { SettingsDependencies } from './application/settings/dependencies';
@@ -168,6 +169,7 @@ const services: AppServices = {
   setEntrySuspended: (input) => setEntrySuspended(entryDependencies, input),
   getSessionQueue: (input) => getSessionQueue(sessionDependencies, input),
   getStudyCard: (input) => getStudyCard(sessionDependencies, input),
+  getTodayOverview: () => getTodayOverview(sessionDependencies),
   getSessionSummary: (input) => getSessionSummary(sessionDependencies, input),
   rateCard: (input) => rateCard(reviewDependencies, input),
   undoLastRating: (input) => undoLastRating(reviewDependencies, input),
