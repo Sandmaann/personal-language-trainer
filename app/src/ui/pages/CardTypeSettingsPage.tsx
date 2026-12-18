@@ -1,12 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import type { CategoryView } from '../../application/categories/list-categories';
-import {
-  chosenCardTypes,
-  defaultCardTypes,
-  withCardTypeChoice,
-} from '../../domain/card-type-rules';
+import { chosenCardTypes, defaultCardTypes } from '../../domain/card-type-rules';
 import { cardTypesForEntryType, type EntryType } from '../../domain/language-module';
 import type { SettingsValues } from '../../domain/settings';
 import { Button } from '../components/Button';
@@ -57,9 +53,11 @@ export function CardTypeSettingsPage() {
     (type) => cardTypesForEntryType(languageModule, type.id).length > 1,
   );
 
-  const report = (change: Promise<unknown>, after?: () => void) => {
+  // Changes run one after another, so a quick second click builds on the first.
+  const pending = useRef<Promise<unknown>>(Promise.resolve());
+  const save = (change: () => Promise<unknown>, after?: () => void) => {
     setFailed(false);
-    change.then(after, () => {
+    pending.current = pending.current.then(change).then(after, () => {
       setFailed(true);
     });
   };
@@ -82,15 +80,12 @@ export function CardTypeSettingsPage() {
             settings={settings.value}
             rows={rows}
             onDefaultChange={(cardTypes) => {
-              report(services.updateSettings({ cardTypeDefaults: cardTypes }));
+              save(() => services.setCardTypeDefault({ entryType: entryType.id, cardTypes }));
             }}
             onRuleChange={(categoryId, cardTypes) => {
-              report(
-                services.setCategoryCardTypes({
-                  categoryId,
-                  entryType: entryType.id,
-                  cardTypes,
-                }),
+              save(
+                () =>
+                  services.setCategoryCardTypes({ categoryId, entryType: entryType.id, cardTypes }),
                 reload,
               );
             }}
@@ -104,8 +99,7 @@ interface EntryTypeRulesProps {
   entryType: EntryType;
   settings: SettingsValues;
   rows: readonly CategoryRow[];
-  /** The learner's defaults for all entry types after the change. */
-  onDefaultChange: (cardTypeDefaults: SettingsValues['cardTypeDefaults']) => void;
+  onDefaultChange: (cardTypes: string[]) => void;
   /** `null` removes the rule. */
   onRuleChange: (categoryId: string, cardTypes: string[] | null) => void;
 }
@@ -122,10 +116,6 @@ function EntryTypeRules({
   const { languageModule } = useServices();
   const [newCategoryId, setNewCategoryId] = useState('');
   const cardTypes = cardTypesForEntryType(languageModule, entryType.id);
-  const moduleDefault = defaultCardTypes(languageModule, entryType.id, {
-    settings: {},
-    categories: [],
-  });
   const current = defaultCardTypes(languageModule, entryType.id, { settings, categories: [] });
   const ruled = rows.filter((row) => row.cardTypes[entryType.id] !== undefined);
   // Hidden system categories are left out of the picker, so they get no new rules either.
@@ -139,17 +129,7 @@ function EntryTypeRules({
         legend={t('cardTypeSettings.default')}
         cardTypes={cardTypes}
         selectedIds={current}
-        onChange={(selected) => {
-          // Only differences from the module are stored, so module updates still apply.
-          const same = selected.join() === moduleDefault.join();
-          onDefaultChange(
-            withCardTypeChoice(
-              settings.cardTypeDefaults,
-              entryType.id,
-              same ? undefined : selected,
-            ),
-          );
-        }}
+        onChange={onDefaultChange}
       />
 
       <h3>{t('cardTypeSettings.rules')}</h3>

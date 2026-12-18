@@ -41,6 +41,7 @@ import { getSessionSummary } from './application/session/get-session-summary';
 import { getStudyCard } from './application/session/get-study-card';
 import type { SettingsDependencies } from './application/settings/dependencies';
 import { updateSettings } from './application/settings/update-settings';
+import { setCardTypeDefault } from './application/settings/set-card-type-default';
 import { watchSettings } from './application/settings/watch-settings';
 import {
   rubyTextParser,
@@ -152,6 +153,8 @@ const sessionDependencies: SessionDependencies = {
 const services: AppServices = {
   watchSettings: (observer) => watchSettings(settingsDependencies, observer),
   updateSettings: (input) => updateSettings(settingsDependencies, input),
+  setCardTypeDefault: (input) =>
+    setCardTypeDefault({ ...settingsDependencies, languageModule }, input),
   watchAppUpdate: (observer) => appUpdates.watch(observer),
   applyAppUpdate: () => appUpdates.apply(),
   parseRubyText,

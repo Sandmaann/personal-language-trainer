@@ -4,6 +4,7 @@ import type {
   UpdateSettingsInput,
   UpdateSettingsOutput,
 } from '../application/settings/update-settings';
+import type { SetCardTypeDefaultInput } from '../application/settings/set-card-type-default';
 import type {
   CreateCategoryInput,
   CreateCategoryOutput,
@@ -73,6 +74,7 @@ import type { SettingsValues } from '../domain/settings';
 export interface AppServices {
   watchSettings: (observer: Observer<SettingsValues>) => Unsubscribe;
   updateSettings: (input: UpdateSettingsInput) => Promise<UpdateSettingsOutput>;
+  setCardTypeDefault: (input: SetCardTypeDefaultInput) => Promise<UpdateSettingsOutput>;
   /** Emits `true` once a new app version is ready. */
   watchAppUpdate: (observer: Observer<boolean>) => Unsubscribe;
   /** Activates the new version and reloads; only on the learner's request. */

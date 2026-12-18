@@ -40,6 +40,7 @@ import { getTodayOverview } from '../../application/session/get-today-overview';
 import { getSessionSummary } from '../../application/session/get-session-summary';
 import { getStudyCard } from '../../application/session/get-study-card';
 import { updateSettings } from '../../application/settings/update-settings';
+import { setCardTypeDefault } from '../../application/settings/set-card-type-default';
 import { watchSettings } from '../../application/settings/watch-settings';
 import { plainRubyText, type RubySegment } from '../../domain/language-extensions';
 import type { LanguageModule } from '../../domain/language-module';
@@ -131,6 +132,8 @@ export function createTestServices({
   return {
     watchSettings: (observer) => watchSettings(settingsDependencies, observer),
     updateSettings: (input) => updateSettings(settingsDependencies, input),
+    setCardTypeDefault: (input) =>
+      setCardTypeDefault({ ...settingsDependencies, languageModule }, input),
     watchAppUpdate: (observer) => appUpdates.watch(observer),
     applyAppUpdate: () => appUpdates.apply(),
     parseRubyText,
