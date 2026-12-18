@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { createInMemoryCardRepository } from '../../adapters/in-memory/card-repository';
 import { createInMemoryCardStateRepository } from '../../adapters/in-memory/card-state-repository';
+import { createInMemoryCategoryRepository } from '../../adapters/in-memory/category-repository';
 import { createFixedClock } from '../../adapters/in-memory/clock';
 import { createInMemoryEntryRepository } from '../../adapters/in-memory/entry-repository';
 import { createSequentialIdGenerator } from '../../adapters/in-memory/id-generator';
+import { createInMemorySettingsRepository } from '../../adapters/in-memory/settings-repository';
 import { createInMemoryReviewLog } from '../../adapters/in-memory/review-log';
 import { plainRubyText } from '../../domain/language-extensions';
 import { DEFAULT_LANGUAGE_PAIR, LOCAL_USER_ID } from '../../domain/record';
@@ -22,6 +24,8 @@ async function setup() {
   const dependencies: EntryDependencies = {
     entryRepository: createInMemoryEntryRepository(),
     cardRepository: createInMemoryCardRepository(),
+    categoryRepository: createInMemoryCategoryRepository(),
+    settingsRepository: createInMemorySettingsRepository(),
     clock,
     idGenerator: createSequentialIdGenerator(),
     userId: LOCAL_USER_ID,
@@ -127,6 +131,140 @@ describe('updateEntry', () => {
       }),
     ).rejects.toThrow();
   });
+});
+
+describe('updateEntry card types', () => {
+  const fields = { term: 'aqua', translation: 'Wasser' };
+
+  async function cardsOf(dependencies: EntryDependencies, entryId: string) {
+    const cards = await dependencies.cardRepository.listByEntry(entryId);
+    return cards.map(({ cardType, suspended }) => ({ cardType, suspended: suspended === true }));
+  }
+
+  it('leaves the cards alone when no card types are given', async () => {
+    const { dependencies, entryId } = await setup();
+    await updateEntry(dependencies, { entryId, fields, categoryIds: [] });
+    expect(await cardsOf(dependencies, entryId)).toEqual([
+      { cardType: 'word-forward', suspended: false },
+      { cardType: 'word-backward', suspended: false },
+    ]);
+  });
+
+  it('suspends a removed direction and keeps its state and log', async () => {
+    const { dependencies, clock, entryId, cardIds } = await setup();
+    const reviews = reviewDependencies(dependencies, clock);
+    const backwardId = cardIds[1] ?? '';
+    await rateCard(reviews, {
+      cardId: backwardId,
+      answer: 'good',
+      helpStagesUsed: 0,
+      answerDurationMs: 1,
+    });
+    const stateBefore = await reviews.cardStateRepository.get(backwardId);
+
+    await updateEntry(dependencies, {
+      entryId,
+      fields,
+      categoryIds: [],
+      cardTypes: ['word-forward'],
+    });
+
+    expect(await cardsOf(dependencies, entryId)).toEqual([
+      { cardType: 'word-forward', suspended: false },
+      { cardType: 'word-backward', suspended: true },
+    ]);
+    expect(await reviews.cardStateRepository.get(backwardId)).toEqual(stateBefore);
+    expect(await reviews.reviewLog.listByCard(backwardId)).toHaveLength(1);
+  });
+
+  it('resumes a removed direction with its progress when it is chosen again', async () => {
+    const { dependencies, clock, entryId, cardIds } = await setup();
+    const reviews = reviewDependencies(dependencies, clock);
+    const backwardId = cardIds[1] ?? '';
+    await rateCard(reviews, {
+      cardId: backwardId,
+      answer: 'good',
+      helpStagesUsed: 0,
+      answerDurationMs: 1,
+    });
+    const stateBefore = await reviews.cardStateRepository.get(backwardId);
+    await updateEntry(dependencies, {
+      entryId,
+      fields,
+      categoryIds: [],
+      cardTypes: ['word-forward'],
+    });
+
+    await updateEntry(dependencies, {
+      entryId,
+      fields,
+      categoryIds: [],
+      cardTypes: ['word-forward', 'word-backward'],
+    });
+
+    const cards = await dependencies.cardRepository.listByEntry(entryId);
+    expect(cards.map((card) => card.id)).toEqual(cardIds);
+    expect(await cardsOf(dependencies, entryId)).toEqual([
+      { cardType: 'word-forward', suspended: false },
+      { cardType: 'word-backward', suspended: false },
+    ]);
+    expect(await reviews.cardStateRepository.get(backwardId)).toEqual(stateBefore);
+  });
+
+  it('adds a missing direction as a new card and keeps the progress of the others', async () => {
+    const { dependencies, clock } = await setup();
+    const created = await createEntry(dependencies, {
+      entryType: 'word',
+      fields,
+      categoryIds: [],
+      cardTypes: ['word-forward'],
+    });
+    if (!created.ok) throw new Error('setup failed');
+    const [forwardId = ''] = created.cardIds;
+    const reviews = reviewDependencies(dependencies, clock);
+    await rateCard(reviews, {
+      cardId: forwardId,
+      answer: 'good',
+      helpStagesUsed: 0,
+      answerDurationMs: 1,
+    });
+    const stateBefore = await reviews.cardStateRepository.get(forwardId);
+    clock.set('2026-12-10T09:00:00.000Z');
+
+    await updateEntry(dependencies, {
+      entryId: created.entryId,
+      fields,
+      categoryIds: [],
+      cardTypes: ['word-forward', 'word-backward'],
+    });
+
+    const cards = await dependencies.cardRepository.listByEntry(created.entryId);
+    const added = cards.find((card) => card.cardType === 'word-backward');
+    expect(added).toMatchObject({
+      entryId: created.entryId,
+      createdAt: '2026-12-10T09:00:00.000Z',
+      exerciseVariant: '1',
+    });
+    expect(await reviews.cardStateRepository.get(added?.id ?? '')).toBeUndefined();
+    expect(await reviews.cardStateRepository.get(forwardId)).toEqual(stateBefore);
+  });
+
+  it.each([[['symbol-read']], [['word-removed']], [['word-forward', 'symbol-read']], [[]]])(
+    'throws on the card types %j and changes nothing',
+    async (cardTypes) => {
+      const { dependencies, entryId } = await setup();
+      await expect(
+        updateEntry(dependencies, {
+          entryId,
+          fields: { term: 'changed', translation: 'Wasser' },
+          categoryIds: [],
+          cardTypes,
+        }),
+      ).rejects.toThrow();
+      expect((await dependencies.entryRepository.get(entryId))?.fields.term).toBe('aqua');
+      expect(await cardsOf(dependencies, entryId)).toHaveLength(2);
+    },
+  );
 });
 
 describe('deleteEntry', () => {

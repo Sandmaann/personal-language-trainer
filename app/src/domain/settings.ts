@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { cardTypeChoiceSchema } from './card-type-rules';
 import { keyBindingOverridesSchema } from './key-bindings';
 import { baseRecordSchema } from './record';
 
@@ -27,6 +28,8 @@ export const settingsValuesSchema = z.object({
     .array(z.enum(['answers', 'help', 'time', 'stacks']))
     .max(4)
     .optional(),
+  /** Card types for new entries per entry type; missing entry types use the module default. */
+  cardTypeDefaults: cardTypeChoiceSchema.optional(),
 });
 export type SettingsValues = z.infer<typeof settingsValuesSchema>;
 

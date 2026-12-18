@@ -15,6 +15,7 @@ The app is usable every day: start a session with due and new cards, create and 
 - S6.1 Start page: today and this week
 - S3.10 Undo the last rating
 - S3.9 Configure keyboard shortcuts
+- S4.4 Card types per entry
 
 ## Scope
 
@@ -74,6 +75,7 @@ Agreed in the plan:
 - #58: Keyboard shortcuts on the subpage `/settings/keyboard`; all actions changeable, including furigana and undo. A key already in use offers "Swap keys" or "Cancel"; nothing is saved before the choice. Esc (cancels capture) and Tab (focus) cannot be assigned. Overrides store only keys that differ from the defaults; reset clears them. The touch-device note is shown via media query. SPEC §12 lists all default keys (maintainer decision).
 - #16: Category management on `/settings/categories`. Hidden is a flag on the category (system categories only); a hidden category stays on its entries and is only left out of the picker. Deleting an own category removes it from all entries (also suspended and deleted ones) and removes the record (hard delete). Only own categories can be renamed, merged away or deleted; a system category can be a merge target. `Group: value` splits at the first colon; matching ignores case and surrounding spaces, and system categories match in every module language. Categories created in the entry form are saved immediately. Renaming to an existing name is refused with a hint to merge. Own categories in Japanese script get `lang="ja"` via a module extension.
 - #15: Start page counts come from the session queue (ADR 0010): due = learning (incl. waiting) + reviews, new = the session's new counter; done today = distinct cards rated since the study day started, also if their entry was deleted since. No rhythm section until M6 (S6.2). "Add own sentence" links to `/entries/new`. Nothing due shows "All done for today"; a waiting learning card shows when the next one comes and keeps the button. The page reloads on open and when the tab becomes visible again, no live watching. Extra training outside FSRS is a separate story.
+- #54: Card types come from entry > category > setting per entry type > module default (`createdByDefault` on the card type, missing means on); at least one type. Several categories with different rules: union. The default per entry type lives in settings (only differences), the rule per category on the category record (deleted with it; a merge target keeps its own). Removing a direction suspends its card (`suspended` on the card, log kept); reselecting it resumes that card with its progress; a never-created direction starts fresh. The last direction cannot be removed. Changed rules apply to new entries only. Settings page `/settings/card-types`.
 
 Found during the work:
 
@@ -96,6 +98,10 @@ Found during the work:
 - #15: The start page loads its numbers itself (not watched); `visibilitychange` triggers a reload. "Start learning" and "Add own sentence" are links, so a new base component `ButtonLink` gives them the button look. While a learning card waits, "Start learning" stays because the waiting card counts as due.
 - #15 (maintainer decision after review): "Add own sentence" preselects the sentence type via `/entries/new?type=sentence`. `sentence` is a fixed entry type ID convention across modules, not a module format field; without such a type the plain form opens.
 - #16: A category whose group matches a system group (own `Level: X`) is listed in that group in the picker. Typing the name of a hidden system category selects it without unhiding it. Mixed labels such as `Topic: 料理` get `lang` for the whole label. The category list is loaded when the page opens and after each change, not watched.
+- #54: The Japanese module keeps every card type on by default; `createdByDefault: false` is only used in tests so far. The module schema now requires at least one default card type per entry type.
+- #54: A direction added later gets the time it was added as `createdAt`, so it lines up behind older new cards. A suspended card rated today still keeps its sibling out and counts against the new-card limit.
+- #54: The entry form hides the choice for entry types with a single card type; the last chosen direction is disabled with a hint. The defaults follow type and categories until the learner touches the directions; a new entry type starts over. Directions the learner changed carry over to the next entry after saving, like type and categories.
+- #54: The settings page lists only entry types with more than one card type. A new category rule starts with the current default of the entry type; hidden categories are not offered. A new base component `Select` picks the category.
 
 ## To agree on in the plan
 

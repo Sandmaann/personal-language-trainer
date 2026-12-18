@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import type { CategoryView } from '../../application/categories/list-categories';
+import { chosenCardTypes } from '../../domain/card-type-rules';
 import { duplicateKeyFields } from '../../domain/duplicate-entries';
 import { requestedEntryType, type EntryType } from '../../domain/language-module';
 import { preselectsRecentCategories } from '../../domain/settings';
@@ -38,6 +39,7 @@ export function NewEntryPage() {
     entryType: initialType,
     fields: {},
     categoryIds: [],
+    cardTypes: [],
   });
   const [categories, setCategories] = useState<CategoryView[]>([]);
   const [duplicates, setDuplicates] = useState<DuplicateHint[]>([]);
@@ -50,6 +52,8 @@ export function NewEntryPage() {
   const [loadFailed, setLoadFailed] = useState(false);
   // The preselection arrives asynchronously; it must not overwrite the learner's own choice.
   const categoriesTouched = useRef(false);
+  // The directions follow type and categories until the learner chooses them; a new type resets.
+  const cardTypesTouched = useRef(false);
   const categoryGroups = useCategoryGroups(categories, languageModule);
   const preselect = settings.status === 'ready' && preselectsRecentCategories(settings.value);
   const categoryCreation = useCreateCategory(async (categoryId) => {
@@ -91,6 +95,25 @@ export function NewEntryPage() {
     };
   }, [services, preselect]);
 
+  const { entryType, categoryIds } = value;
+  useEffect(() => {
+    if (cardTypesTouched.current) return;
+    let active = true;
+    services.getCardTypeDefaults({ entryType, categoryIds }).then(
+      (result) => {
+        if (active && !cardTypesTouched.current) {
+          setValue((current) => ({ ...current, cardTypes: result.cardTypes }));
+        }
+      },
+      () => {
+        if (active) setLoadFailed(true);
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [services, entryType, categoryIds]);
+
   // Local data, so the check runs on every change without a delay.
   useEffect(() => {
     let active = true;
@@ -120,7 +143,14 @@ export function NewEntryPage() {
     setBusy(true);
     setFailed(false);
     try {
-      const result = await services.createEntry(value);
+      // Until the defaults arrive, or right after a type change, the use case picks them itself.
+      const cardTypes = chosenCardTypes(languageModule, value.entryType, value.cardTypes);
+      const { entryType, fields, categoryIds } = value;
+      const result = await services.createEntry(
+        cardTypes.length > 0
+          ? { entryType, fields, categoryIds, cardTypes }
+          : { entryType, fields, categoryIds },
+      );
       if (!result.ok) {
         setErrors(fieldErrors(result.errors, t('entries.missing')));
         return;
@@ -164,9 +194,12 @@ export function NewEntryPage() {
       <div ref={formAreaRef}>
         <EntryForm
           entryTypes={languageModule.entryTypes}
+          cardTypes={languageModule.cardTypes}
           value={value}
           onChange={(next) => {
             if (next.categoryIds !== value.categoryIds) categoriesTouched.current = true;
+            if (next.cardTypes !== value.cardTypes) cardTypesTouched.current = true;
+            if (next.entryType !== value.entryType) cardTypesTouched.current = false;
             setValue(next);
           }}
           onSubmit={() => {

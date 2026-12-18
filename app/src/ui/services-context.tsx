@@ -4,6 +4,7 @@ import type {
   UpdateSettingsInput,
   UpdateSettingsOutput,
 } from '../application/settings/update-settings';
+import type { SetCardTypeDefaultInput } from '../application/settings/set-card-type-default';
 import type {
   CreateCategoryInput,
   CreateCategoryOutput,
@@ -25,6 +26,10 @@ import type {
   SetCategoryHiddenInput,
   SetCategoryHiddenOutput,
 } from '../application/categories/set-category-hidden';
+import type {
+  SetCategoryCardTypesInput,
+  SetCategoryCardTypesOutput,
+} from '../application/categories/set-category-card-types';
 import type { CreateEntryInput, CreateEntryOutput } from '../application/entries/create-entry';
 import type {
   FindDuplicatesInput,
@@ -35,6 +40,10 @@ import type { GetEntryInput, GetEntryOutput } from '../application/entries/get-e
 import type { SetEntrySuspendedInput } from '../application/entries/set-entry-suspended';
 import type { UpdateEntryInput, UpdateEntryOutput } from '../application/entries/update-entry';
 import type { GetRecentCategoryIdsOutput } from '../application/entries/get-recent-category-ids';
+import type {
+  GetCardTypeDefaultsInput,
+  GetCardTypeDefaultsOutput,
+} from '../application/entries/card-type-defaults';
 import type { RateCardInput, RateCardOutput } from '../application/reviews/rate-card';
 import type {
   UndoLastRatingInput,
@@ -65,6 +74,7 @@ import type { SettingsValues } from '../domain/settings';
 export interface AppServices {
   watchSettings: (observer: Observer<SettingsValues>) => Unsubscribe;
   updateSettings: (input: UpdateSettingsInput) => Promise<UpdateSettingsOutput>;
+  setCardTypeDefault: (input: SetCardTypeDefaultInput) => Promise<UpdateSettingsOutput>;
   /** Emits `true` once a new app version is ready. */
   watchAppUpdate: (observer: Observer<boolean>) => Unsubscribe;
   /** Activates the new version and reloads; only on the learner's request. */
@@ -80,6 +90,7 @@ export interface AppServices {
   createEntry: (input: CreateEntryInput) => Promise<CreateEntryOutput>;
   findDuplicates: (input: FindDuplicatesInput) => Promise<FindDuplicatesOutput>;
   getRecentCategoryIds: () => Promise<GetRecentCategoryIdsOutput>;
+  getCardTypeDefaults: (input: GetCardTypeDefaultsInput) => Promise<GetCardTypeDefaultsOutput>;
   getEntry: (input: GetEntryInput) => Promise<GetEntryOutput>;
   listCategories: () => Promise<ListCategoriesOutput>;
   createCategory: (input: CreateCategoryInput) => Promise<CreateCategoryOutput>;
@@ -87,6 +98,7 @@ export interface AppServices {
   mergeCategories: (input: MergeCategoriesInput) => Promise<MergeCategoriesOutput>;
   deleteCategory: (input: DeleteCategoryInput) => Promise<DeleteCategoryOutput>;
   setCategoryHidden: (input: SetCategoryHiddenInput) => Promise<SetCategoryHiddenOutput>;
+  setCategoryCardTypes: (input: SetCategoryCardTypesInput) => Promise<SetCategoryCardTypesOutput>;
   updateEntry: (input: UpdateEntryInput) => Promise<UpdateEntryOutput>;
   deleteEntry: (input: EntryIdInput) => Promise<EntryChangeOutput>;
   setEntrySuspended: (input: SetEntrySuspendedInput) => Promise<EntryChangeOutput>;

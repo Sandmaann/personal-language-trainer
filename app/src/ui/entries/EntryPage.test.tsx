@@ -125,6 +125,30 @@ describe('EntryPage', () => {
     expect(await cardRepository.listByEntry(ENTRY_ID)).toHaveLength(1);
   });
 
+  it('adds a missing direction and pauses a removed one in the edit dialog', async () => {
+    const { cardRepository, user } = await renderEditable();
+
+    await user.click(await screen.findByRole('button', { name: 'Edit' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Edit entry' });
+    const directions = within(dialog).getByRole('group', { name: 'Practice directions' });
+    expect(directions).toHaveTextContent(
+      'A new direction starts from the beginning. A removed one pauses and keeps its progress.',
+    );
+    expect(within(directions).getByRole('checkbox', { name: 'Word forward' })).toBeChecked();
+    expect(within(directions).getByRole('checkbox', { name: 'Word backward' })).not.toBeChecked();
+
+    await user.click(within(directions).getByRole('checkbox', { name: 'Word backward' }));
+    await user.click(within(directions).getByRole('checkbox', { name: 'Word forward' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Changes saved.');
+    const cards = await cardRepository.listByEntry(ENTRY_ID);
+    expect(cards.map(({ id, cardType, suspended }) => ({ id, cardType, suspended }))).toEqual([
+      { id: '00000000-0000-4000-8000-000000000501', cardType: 'word-forward', suspended: true },
+      { id: expect.any(String) as string, cardType: 'word-backward', suspended: undefined },
+    ]);
+  });
+
   it('adds a typed category in the edit dialog', async () => {
     const { entryRepository, user } = await renderEditable();
 

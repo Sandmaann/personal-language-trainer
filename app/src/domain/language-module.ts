@@ -51,6 +51,8 @@ export const cardTypeSchema = z.object({
   entryType: moduleIdSchema,
   label: moduleLabelSchema,
   exerciseVariant: exerciseVariantSchema,
+  /** New entries get this card type unless the learner chooses otherwise; missing means yes. */
+  createdByDefault: z.boolean().optional(),
   stages: z.array(stageSchema).min(2),
 });
 export type CardType = z.infer<typeof cardTypeSchema>;
@@ -96,6 +98,13 @@ export const languageModuleSchema = z
       issue,
     );
     module.entryTypes.forEach((type, index) => {
+      // Otherwise a new entry of this type would get no card by default.
+      if (!cardTypesForEntryType(module, type.id).some(isCreatedByDefault)) {
+        issue(`Entry type "${type.id}" needs a card type created by default`, [
+          'entryTypes',
+          index,
+        ]);
+      }
       reportDuplicates(
         type.fields.map((field) => field.id),
         ['entryTypes', index, 'fields'],
@@ -174,7 +183,14 @@ export function requestedEntryType(module: LanguageModule, value: unknown): Entr
   return id.success ? findEntryType(module, id.data) : undefined;
 }
 
-/** Card types created for every entry of the given type, in module order. */
-export function cardTypesForEntryType(module: LanguageModule, entryTypeId: string): CardType[] {
+/** All card types of the given entry type, in module order. */
+export function cardTypesForEntryType(
+  module: { cardTypes: readonly CardType[] },
+  entryTypeId: string,
+): CardType[] {
   return module.cardTypes.filter((type) => type.entryType === entryTypeId);
+}
+
+export function isCreatedByDefault(cardType: Pick<CardType, 'createdByDefault'>): boolean {
+  return cardType.createdByDefault ?? true;
 }

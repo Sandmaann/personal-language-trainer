@@ -23,6 +23,12 @@ export function SettingsPage() {
           <Link to="/settings/categories">{t('categories.link')}</Link>
         </p>
       </section>
+      <section aria-labelledby="settings-card-types">
+        <h2 id="settings-card-types">{t('cardTypeSettings.heading')}</h2>
+        <p>
+          <Link to="/settings/card-types">{t('cardTypeSettings.link')}</Link>
+        </p>
+      </section>
       <section aria-labelledby="settings-keyboard">
         <h2 id="settings-keyboard">{t('settings.keyboard.heading')}</h2>
         <p>

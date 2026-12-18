@@ -214,6 +214,38 @@ describe('buildSessionQueue', () => {
     expect(queue({ cards, newCardsPerDay: 2 })).toEqual([id(1), id(3)]);
   });
 
+  it('never queues a suspended card, whatever its phase', () => {
+    const cards = [
+      card(1, { suspended: true }),
+      card(2, { suspended: true }),
+      card(3, { suspended: true }),
+      card(4, { suspended: true }),
+      card(5),
+    ];
+    const states = [
+      state(2, { phase: 'review', due: '2026-12-10T08:00:00.000Z' }),
+      state(3, { phase: 'learning', due: '2026-12-10T09:00:00.000Z', reps: 1 }),
+      state(4, { phase: 'learning', due: '2026-12-10T15:00:00.000Z', reps: 1 }),
+    ];
+    const result = build({ cards, states });
+    expect(result.cards.map((queued) => queued.cardId)).toEqual([id(5)]);
+    expect(result.waiting).toBe(0);
+  });
+
+  it('keeps a sibling out when a card rated today was suspended since', () => {
+    const entry = id(1000);
+    const cards = [card(1, { entryId: entry, suspended: true }), card(2, { entryId: entry })];
+    expect(queue({ cards, ratingsToday: [rating(1, 1)] })).toEqual([]);
+  });
+
+  it('counts a new card started today against the limit even if suspended since', () => {
+    const cards = [card(1, { suspended: true }), card(2), card(3)];
+    const states = [state(1, { phase: 'learning', due: '2026-12-11T08:00:00.000Z', reps: 1 })];
+    expect(queue({ cards, states, ratingsToday: [rating(1, 1)], newCardsPerDay: 2 })).toEqual([
+      id(2),
+    ]);
+  });
+
   it('ignores ratings of cards it does not know', () => {
     expect(queue({ cards: [card(1)], ratingsToday: [rating(1, 99)] })).toEqual([id(1)]);
   });
