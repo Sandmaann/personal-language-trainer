@@ -15,6 +15,7 @@ The app is usable every day: start a session with due and new cards, create and 
 - S6.1 Start page: today and this week
 - S3.10 Undo the last rating
 - S3.9 Configure keyboard shortcuts
+- S4.4 Card types per entry
 
 ## Scope
 
@@ -74,6 +75,7 @@ Agreed in the plan:
 - #58: Keyboard shortcuts on the subpage `/settings/keyboard`; all actions changeable, including furigana and undo. A key already in use offers "Swap keys" or "Cancel"; nothing is saved before the choice. Esc (cancels capture) and Tab (focus) cannot be assigned. Overrides store only keys that differ from the defaults; reset clears them. The touch-device note is shown via media query. SPEC §12 lists all default keys (maintainer decision).
 - #16: Category management on `/settings/categories`. Hidden is a flag on the category (system categories only); a hidden category stays on its entries and is only left out of the picker. Deleting an own category removes it from all entries (also suspended and deleted ones) and removes the record (hard delete). Only own categories can be renamed, merged away or deleted; a system category can be a merge target. `Group: value` splits at the first colon; matching ignores case and surrounding spaces, and system categories match in every module language. Categories created in the entry form are saved immediately. Renaming to an existing name is refused with a hint to merge. Own categories in Japanese script get `lang="ja"` via a module extension.
 - #15: Start page counts come from the session queue (ADR 0010): due = learning (incl. waiting) + reviews, new = the session's new counter; done today = distinct cards rated since the study day started, also if their entry was deleted since. No rhythm section until M6 (S6.2). "Add own sentence" links to `/entries/new`. Nothing due shows "All done for today"; a waiting learning card shows when the next one comes and keeps the button. The page reloads on open and when the tab becomes visible again, no live watching. Extra training outside FSRS is a separate story.
+- #54: Card types come from entry > category > setting per entry type > module default (`createdByDefault` on the card type, missing means on); at least one type. Several categories with different rules: union. The default per entry type lives in settings (only differences), the rule per category on the category record (deleted with it; a merge target keeps its own). Removing a direction suspends its card (`suspended` on the card, log kept); reselecting it resumes that card with its progress; a never-created direction starts fresh. The last direction cannot be removed. Changed rules apply to new entries only. Settings page `/settings/card-types`.
 
 Found during the work:
 
