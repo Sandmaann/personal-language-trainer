@@ -69,7 +69,9 @@ describe('setCategoryCardTypes', () => {
       cardTypes: null,
     });
 
-    expect(await categoryRepository.get(level.id)).toEqual({ ...level, updatedAt: NOW });
+    const stored = await categoryRepository.get(level.id);
+    expect(stored).toEqual({ ...level, updatedAt: NOW });
+    expect(stored && 'cardTypes' in stored).toBe(false);
   });
 
   it('reports an unknown category', async () => {
@@ -83,7 +85,7 @@ describe('setCategoryCardTypes', () => {
     ).toEqual({ ok: false, error: 'not-found' });
   });
 
-  it.each([[['symbol-read']], [['word-removed']], [[]]])(
+  it.each([[['symbol-read']], [['word-removed']], [['word-forward', 'symbol-read']], [[]]])(
     'throws on the card types %j and changes nothing',
     async (cardTypes) => {
       const { categoryRepository, dependencies } = await setup();

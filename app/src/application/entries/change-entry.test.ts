@@ -249,7 +249,7 @@ describe('updateEntry card types', () => {
     expect(await reviews.cardStateRepository.get(forwardId)).toEqual(stateBefore);
   });
 
-  it.each([[['symbol-read']], [['word-removed']], [[]]])(
+  it.each([[['symbol-read']], [['word-removed']], [['word-forward', 'symbol-read']], [[]]])(
     'throws on the card types %j and changes nothing',
     async (cardTypes) => {
       const { dependencies, entryId } = await setup();

@@ -55,7 +55,7 @@ describe('setCardTypeDefault', () => {
     expect(await stored()).toBeUndefined();
   });
 
-  it.each([[['symbol-read']], [['word-removed']], [[]]])(
+  it.each([[['symbol-read']], [['word-removed']], [['word-forward', 'symbol-read']], [[]]])(
     'throws on the card types %j and stores nothing',
     async (cardTypes) => {
       const { dependencies, stored } = setup();
