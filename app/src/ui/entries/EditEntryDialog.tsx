@@ -70,8 +70,8 @@ function EditEntry({ entryId, onSaved, onDeleted, onSuspendedChange }: EditEntry
           return;
         }
         setEntry(result.entry);
-        const { entryType, fields, categoryIds } = result.entry;
-        setValue({ entryType, fields, categoryIds, cardTypes: [] });
+        const { entryType, fields, categoryIds, cardTypes } = result.entry;
+        setValue({ entryType, fields, categoryIds, cardTypes });
       },
       () => {
         if (active) setFailed(true);
@@ -120,6 +120,8 @@ function EditEntry({ entryId, onSaved, onDeleted, onSuspendedChange }: EditEntry
         entryId,
         fields: value.fields,
         categoryIds: value.categoryIds,
+        // An entry whose cards are all gone keeps it that way instead of failing to save.
+        ...(value.cardTypes.length > 0 ? { cardTypes: value.cardTypes } : {}),
       });
       if (result.ok) {
         onSaved();
@@ -161,7 +163,8 @@ function EditEntry({ entryId, onSaved, onDeleted, onSuspendedChange }: EditEntry
       {entryType && <p className={styles.type}>{label(entryType.label)}</p>}
       {failed && <p role="alert">{t('entries.saveFailed')}</p>}
       <EntryForm
-        cardTypes={[]}
+        cardTypes={languageModule.cardTypes}
+        cardTypeHint={t('entries.cardTypes.editHint')}
         entryTypes={languageModule.entryTypes}
         value={value}
         onChange={setValue}

@@ -272,7 +272,8 @@
     "deleted": "Entry deleted",
     "cardTypes": {
       "legend": "Practice directions",
-      "lastOne": "An entry needs at least one direction."
+      "lastOne": "An entry needs at least one direction.",
+      "editHint": "A new direction starts from the beginning. A removed one pauses and keeps its progress."
     }
   },
   "learn": {

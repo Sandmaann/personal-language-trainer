@@ -272,7 +272,8 @@
     "deleted": "Eintrag gelöscht",
     "cardTypes": {
       "legend": "Abfragerichtungen",
-      "lastOne": "Ein Eintrag braucht mindestens eine Richtung."
+      "lastOne": "Ein Eintrag braucht mindestens eine Richtung.",
+      "editHint": "Eine neue Richtung beginnt von vorn. Eine abgewählte pausiert und behält ihren Fortschritt."
     }
   },
   "learn": {
