@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isActiveCard, type Card } from './card';
 import { cardTypesForEntryType, isCreatedByDefault, type LanguageModule } from './language-module';
 import { moduleIdSchema } from './module-id';
 
@@ -59,4 +60,27 @@ export function chosenCardTypes(
   return cardTypesForEntryType(module, entryType)
     .filter((type) => wanted.has(type.id))
     .map((type) => type.id);
+}
+
+export interface CardChanges<C> {
+  /** Card types the entry has no card for yet; they start without progress. */
+  create: string[];
+  /** Active cards whose direction was removed. */
+  suspend: C[];
+  /** Suspended cards whose direction was chosen again; they keep their progress. */
+  resume: C[];
+}
+
+/** What to change so that exactly the wanted card types of an entry are active. */
+export function planCardChanges<C extends Pick<Card, 'cardType' | 'suspended'>>(
+  existing: readonly C[],
+  wanted: readonly string[],
+): CardChanges<C> {
+  const wantedTypes = new Set(wanted);
+  const existingTypes = new Set(existing.map((card) => card.cardType));
+  return {
+    create: wanted.filter((type) => !existingTypes.has(type)),
+    suspend: existing.filter((card) => isActiveCard(card) && !wantedTypes.has(card.cardType)),
+    resume: existing.filter((card) => !isActiveCard(card) && wantedTypes.has(card.cardType)),
+  };
 }

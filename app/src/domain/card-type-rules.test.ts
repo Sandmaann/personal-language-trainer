@@ -3,6 +3,7 @@ import {
   cardTypeChoiceSchema,
   chosenCardTypes,
   defaultCardTypes,
+  planCardChanges,
   type CardTypeRuleSources,
 } from './card-type-rules';
 import { categorySchema } from './category';
@@ -147,5 +148,59 @@ describe('stored rules', () => {
     ).toBe(true);
     expect(categorySchema.shape.cardTypes.safeParse(undefined).success).toBe(true);
     expect(categorySchema.shape.cardTypes.safeParse({ word: ['word-forward'] }).success).toBe(true);
+  });
+});
+
+describe('planCardChanges', () => {
+  const forward = { id: 'a', cardType: 'word-forward' };
+  const backward = { id: 'b', cardType: 'word-backward' };
+  const suspendedBackward = { ...backward, suspended: true };
+
+  it('changes nothing when the wanted card types are active', () => {
+    expect(planCardChanges([forward, backward], BOTH)).toEqual({
+      create: [],
+      suspend: [],
+      resume: [],
+    });
+  });
+
+  it('creates a card for a direction the entry never had', () => {
+    expect(planCardChanges([forward], BOTH)).toEqual({
+      create: ['word-backward'],
+      suspend: [],
+      resume: [],
+    });
+  });
+
+  it('suspends an active card whose direction was removed', () => {
+    expect(planCardChanges([forward, backward], ['word-forward'])).toEqual({
+      create: [],
+      suspend: [backward],
+      resume: [],
+    });
+  });
+
+  it('resumes a suspended card instead of creating a new one', () => {
+    expect(planCardChanges([forward, suspendedBackward], BOTH)).toEqual({
+      create: [],
+      suspend: [],
+      resume: [suspendedBackward],
+    });
+  });
+
+  it('leaves a suspended card alone while its direction stays removed', () => {
+    expect(planCardChanges([forward, suspendedBackward], ['word-forward'])).toEqual({
+      create: [],
+      suspend: [],
+      resume: [],
+    });
+  });
+
+  it('swaps directions in one go', () => {
+    expect(planCardChanges([forward, suspendedBackward], ['word-backward'])).toEqual({
+      create: [],
+      suspend: [forward],
+      resume: [suspendedBackward],
+    });
   });
 });

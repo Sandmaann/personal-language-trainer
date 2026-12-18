@@ -19,5 +19,15 @@ export const cardSchema = baseRecordSchema.extend({
   /** Card type of the language module; it defines the stages. Cards copy no entry fields. */
   cardType: moduleIdSchema,
   exerciseVariant: exerciseVariantSchema,
+  /**
+   * Set when the learner removes this direction from the entry; the card keeps its progress and
+   * log and comes back when the direction is chosen again.
+   */
+  suspended: z.boolean().optional(),
 });
 export type Card = z.infer<typeof cardSchema>;
+
+/** Cards whose direction the learner keeps; the entry decides separately whether it is studied. */
+export function isActiveCard(card: Pick<Card, 'suspended'>): boolean {
+  return card.suspended !== true;
+}

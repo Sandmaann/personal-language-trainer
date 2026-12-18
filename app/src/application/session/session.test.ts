@@ -156,6 +156,13 @@ describe('getSessionQueue', () => {
     expect(await queuedIds(dependencies)).toEqual([testUuid(11)]);
   });
 
+  it('leaves out suspended cards and studies the other direction instead', async () => {
+    const { dependencies } = await setup({
+      cards: [card(11, 1, { suspended: true }), card(12, 1), card(21, 2), card(31, 3)],
+    });
+    expect(await queuedIds(dependencies)).toEqual([testUuid(12), testUuid(21), testUuid(31)]);
+  });
+
   it('studies a resumed entry again with its old progress', async () => {
     const { dependencies, rate, clock } = await setup({ entries: [1], cards: [card(11, 1)] });
     await rate(testUuid(11), 'good');
@@ -318,6 +325,13 @@ describe('getTodayOverview', () => {
     expect((await getTodayOverview(dependencies)).new).toBe(2);
   });
 
+  it('leaves out suspended cards', async () => {
+    const { dependencies } = await setup({
+      cards: [card(11, 1), card(21, 2, { suspended: true }), card(31, 3)],
+    });
+    expect((await getTodayOverview(dependencies)).new).toBe(2);
+  });
+
   it('drops an undone rating from the done count', async () => {
     const { dependencies, reviews, rate } = await setup();
     await rate(testUuid(21), 'good');
@@ -380,6 +394,14 @@ describe('getStudyCard', () => {
   it('reports a card of a suspended entry as not found', async () => {
     const { dependencies } = await setup();
     await dependencies.entryRepository.save(testEntry(1, { suspended: true }));
+    expect(await getStudyCard(dependencies, { cardId: testUuid(11) })).toEqual({
+      ok: false,
+      error: 'not-found',
+    });
+  });
+
+  it('reports a suspended card as not found', async () => {
+    const { dependencies } = await setup({ cards: [card(11, 1, { suspended: true })] });
     expect(await getStudyCard(dependencies, { cardId: testUuid(11) })).toEqual({
       ok: false,
       error: 'not-found',
