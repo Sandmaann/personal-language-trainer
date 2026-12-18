@@ -7,7 +7,7 @@ describe('routes', () => {
     renderApp();
 
     expect(screen.getByRole('main')).toContainElement(
-      screen.getByRole('heading', { name: 'Welcome' }),
+      screen.getByRole('heading', { name: 'Today' }),
     );
   });
 
@@ -33,7 +33,7 @@ describe('routes', () => {
   it('sends unknown paths to the start page', async () => {
     renderApp({ path: '/does-not-exist' });
 
-    expect(await screen.findByRole('heading', { name: 'Welcome' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Today' })).toBeInTheDocument();
   });
 
   it('shows the navigation in German', () => {

@@ -25,3 +25,14 @@
   background: var(--color-surface);
   color: var(--color-accent);
 }
+
+.large {
+  min-height: calc(var(--size-touch-target) * 1.5);
+  padding: var(--space-3) var(--space-6);
+  font-size: var(--font-size-l);
+}
+
+/* Links styled as buttons keep the button look, without link underline. */
+a.button {
+  text-decoration: none;
+}

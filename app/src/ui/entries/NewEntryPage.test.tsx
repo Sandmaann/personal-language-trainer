@@ -100,6 +100,19 @@ describe('NewEntryPage', () => {
     expect(screen.queryByRole('textbox', { name: /Term/ })).toBeNull();
   });
 
+  it('preselects the entry type given in the URL', async () => {
+    renderApp({ path: '/entries/new?type=symbol', services: createTestServices() });
+
+    expect(await screen.findByRole('radio', { name: 'Symbol' })).toBeChecked();
+    expect(screen.getByRole('textbox', { name: 'Glyph (required)' })).toBeInTheDocument();
+  });
+
+  it('starts with the first entry type for an unknown type in the URL', async () => {
+    renderApp({ path: '/entries/new?type=%3Cb%3E', services: createTestServices() });
+
+    expect(await screen.findByRole('radio', { name: 'Word' })).toBeChecked();
+  });
+
   it('marks target-language fields with their language', async () => {
     await setup();
     expect(screen.getByRole('textbox', { name: 'Term (required)' })).toHaveAttribute('lang', 'xx');

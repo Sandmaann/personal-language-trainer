@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Button } from '../components/Button';
+import { ButtonLink } from '../components/ButtonLink';
 import { Dialog } from '../components/Dialog';
 import { FuriganaText } from '../components/FuriganaText';
 import { List, ListItem } from '../components/List';
@@ -47,6 +48,16 @@ export function ComponentOverviewPage() {
           <Button variant="primary">Primary</Button>
           <Button>Secondary</Button>
           <Button disabled>Disabled</Button>
+        </div>
+      </section>
+
+      <section className={styles.section}>
+        <h2>ButtonLink</h2>
+        <div className={styles.row}>
+          <ButtonLink to="/dev/components" variant="primary" size="large">
+            Primary, large
+          </ButtonLink>
+          <ButtonLink to="/dev/components">Secondary</ButtonLink>
         </div>
       </section>
 

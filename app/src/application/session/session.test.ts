@@ -12,10 +12,12 @@ import { REVIEW_EVENT_SCHEMA_VERSION } from '../../domain/review-event';
 import { createScheduler } from '../../domain/scheduling';
 import { setEntrySuspended } from '../entries/set-entry-suspended';
 import { rateCard } from '../reviews/rate-card';
+import { undoLastRating } from '../reviews/undo-last-rating';
 import { testEntry, testUuid } from '../testing/entries';
 import type { SessionDependencies } from './dependencies';
 import { getSessionQueue } from './get-session-queue';
 import { getSessionSummary } from './get-session-summary';
+import { getTodayOverview } from './get-today-overview';
 import { getStudyCard } from './get-study-card';
 
 const NOW = '2026-12-10T09:00:00.000Z';
@@ -56,7 +58,12 @@ async function setup({
   };
   const rate = (cardId: string, answer: 'again' | 'hard' | 'good' | 'dont-know') =>
     rateCard(reviews, { cardId, answer, helpStagesUsed: 0, answerDurationMs: 2000 });
-  return { dependencies, rate, clock: dependencies.clock as ReturnType<typeof createFixedClock> };
+  return {
+    dependencies,
+    reviews,
+    rate,
+    clock: dependencies.clock as ReturnType<typeof createFixedClock>,
+  };
 }
 
 async function appendRefresh(dependencies: SessionDependencies, cardId: string) {
@@ -249,6 +256,109 @@ describe('getSessionQueue', () => {
     const { dependencies } = await setup();
     await appendRefresh(dependencies, testUuid(12));
     expect(await queuedIds(dependencies)).toEqual([testUuid(11), testUuid(21), testUuid(31)]);
+  });
+});
+
+describe('getTodayOverview', () => {
+  it('counts new cards as the session shows them, one per entry', async () => {
+    const { dependencies } = await setup();
+    expect(await getTodayOverview(dependencies)).toEqual({ due: 0, new: 3, done: 0 });
+  });
+
+  it('matches the session counters after ratings', async () => {
+    const { dependencies, rate, clock } = await setup();
+    await rate(testUuid(11), 'again');
+    await rate(testUuid(21), 'good');
+    clock.set('2026-12-10T09:00:30.000Z');
+
+    const { counts } = await getSessionQueue(dependencies);
+    const overview = await getTodayOverview(dependencies);
+    expect(overview).toEqual({ due: 1, new: 1, done: 2 });
+    expect(overview.due).toBe(counts.learning + counts.review);
+    expect(overview.new).toBe(counts.new);
+  });
+
+  it('counts reviews due today and leaves out the rest', async () => {
+    const { dependencies, rate, clock } = await setup();
+    await rate(testUuid(11), 'good');
+    await rate(testUuid(21), 'good');
+    // Good on a new card moves it to review in 4 days.
+    clock.set('2026-12-20T09:00:00.000Z');
+    expect(await getTodayOverview(dependencies)).toEqual({ due: 2, new: 1, done: 0 });
+  });
+
+  it('counts a card rated several times today once', async () => {
+    const { dependencies, rate, clock } = await setup({ entries: [1], cards: [card(11, 1)] });
+    await rate(testUuid(11), 'again');
+    clock.set('2026-12-10T09:02:00.000Z');
+    await rate(testUuid(11), 'again');
+    expect((await getTodayOverview(dependencies)).done).toBe(1);
+  });
+
+  it('starts counting done cards again at 04:00', async () => {
+    const { dependencies, rate, clock } = await setup();
+    await rate(testUuid(21), 'good');
+    // 03:00 UTC = 04:00 CET: the next study day.
+    clock.set('2026-12-11T02:59:00.000Z');
+    expect((await getTodayOverview(dependencies)).done).toBe(1);
+    clock.set('2026-12-11T03:00:00.000Z');
+    expect((await getTodayOverview(dependencies)).done).toBe(0);
+  });
+
+  it('keeps done cards of an entry deleted since, but no longer counts them as due', async () => {
+    const { dependencies, rate } = await setup();
+    await rate(testUuid(11), 'again');
+    await dependencies.entryRepository.save(testEntry(1, { deletedAt: NOW }));
+    expect(await getTodayOverview(dependencies)).toEqual({ due: 0, new: 2, done: 1 });
+  });
+
+  it('leaves out suspended entries', async () => {
+    const { dependencies } = await setup();
+    await dependencies.entryRepository.save(testEntry(2, { suspended: true }));
+    expect((await getTodayOverview(dependencies)).new).toBe(2);
+  });
+
+  it('drops an undone rating from the done count', async () => {
+    const { dependencies, reviews, rate } = await setup();
+    await rate(testUuid(21), 'good');
+    await undoLastRating(reviews, { since: NOW });
+    expect(await getTodayOverview(dependencies)).toEqual({ due: 0, new: 3, done: 0 });
+  });
+
+  it('ignores refresh events', async () => {
+    const { dependencies } = await setup();
+    await appendRefresh(dependencies, testUuid(21));
+    expect((await getTodayOverview(dependencies)).done).toBe(0);
+  });
+
+  it('says when the next learning card comes if nothing can be shown now', async () => {
+    const { dependencies, rate, clock } = await setup({ entries: [1], cards: [card(11, 1)] });
+    await rate(testUuid(11), 'hard');
+    const now = '2026-12-10T09:00:10.000Z';
+    clock.set(now);
+
+    const due = (await dependencies.cardStateRepository.get(testUuid(11)))?.due ?? '';
+    expect(await getTodayOverview(dependencies)).toEqual({
+      due: 1,
+      new: 0,
+      done: 1,
+      waitMs: Date.parse(due) - 20 * 60 * 1000 - Date.parse(now),
+    });
+  });
+
+  it('shows zeros and no wait when there is nothing at all', async () => {
+    const { dependencies } = await setup({ entries: [], cards: [] });
+    expect(await getTodayOverview(dependencies)).toEqual({ due: 0, new: 0, done: 0 });
+  });
+
+  it('gives no wait while cards can be shown', async () => {
+    const { dependencies, rate, clock } = await setup({
+      entries: [1, 2],
+      cards: [card(11, 1), card(21, 2)],
+    });
+    await rate(testUuid(11), 'hard');
+    clock.set('2026-12-10T09:00:10.000Z');
+    expect((await getTodayOverview(dependencies)).waitMs).toBeUndefined();
   });
 });
 

@@ -3,6 +3,7 @@ import {
   cardTypesForEntryType,
   findEntryType,
   languageModuleSchema,
+  requestedEntryType,
   type LanguageModule,
   type ModuleLabel,
 } from './language-module';
@@ -259,6 +260,13 @@ describe('module lookups', () => {
   it('finds an entry type by id', () => {
     expect(findEntryType(module, 'symbol')?.label.en).toBe('Symbol');
     expect(findEntryType(module, 'missing')).toBeUndefined();
+  });
+
+  it('accepts a requested entry type only if it is a valid id of the module', () => {
+    expect(requestedEntryType(module, 'symbol')?.id).toBe('symbol');
+    expect(requestedEntryType(module, 'missing')).toBeUndefined();
+    expect(requestedEntryType(module, 'Symbol')).toBeUndefined();
+    expect(requestedEntryType(module, null)).toBeUndefined();
   });
 
   it('lists the card types of an entry type in module order', () => {

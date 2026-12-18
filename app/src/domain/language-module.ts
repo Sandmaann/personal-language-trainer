@@ -165,6 +165,15 @@ export function findEntryType(module: LanguageModule, id: string): EntryType | u
   return module.entryTypes.find((type) => type.id === id);
 }
 
+/** Entry type ID for own sentences, shared by all modules; the start page offers it directly. */
+export const SENTENCE_ENTRY_TYPE = 'sentence';
+
+/** The entry type a URL asks for (`?type=`), if it is a valid ID of this module. */
+export function requestedEntryType(module: LanguageModule, value: unknown): EntryType | undefined {
+  const id = moduleIdSchema.safeParse(value);
+  return id.success ? findEntryType(module, id.data) : undefined;
+}
+
 /** Card types created for every entry of the given type, in module order. */
 export function cardTypesForEntryType(module: LanguageModule, entryTypeId: string): CardType[] {
   return module.cardTypes.filter((type) => type.entryType === entryTypeId);
