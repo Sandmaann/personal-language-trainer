@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { cardTypeChoiceSchema } from '../../domain/card-type-rules';
 import { categorySchema } from '../../domain/category';
 import { isDeletedEntry } from '../../domain/entry';
 import type { CategoryRepository } from '../ports/category-repository';
@@ -10,6 +11,8 @@ export const categoryViewSchema = categorySchema
     hidden: z.boolean(),
     /** Entries that are not deleted; what deleting or merging the category would change. */
     entryCount: z.number().int().nonnegative(),
+    /** Card types for new entries per entry type (#54); empty without a rule. */
+    cardTypes: cardTypeChoiceSchema,
   });
 export type CategoryView = z.infer<typeof categoryViewSchema>;
 
@@ -31,13 +34,14 @@ export async function listCategories(dependencies: {
     for (const id of entry.categoryIds) counts.set(id, (counts.get(id) ?? 0) + 1);
   }
   return listCategoriesOutputSchema.parse({
-    categories: categories.map(({ id, name, group, kind, hidden }) => ({
+    categories: categories.map(({ id, name, group, kind, hidden, cardTypes }) => ({
       id,
       name,
       group,
       kind,
       hidden: hidden ?? false,
       entryCount: counts.get(id) ?? 0,
+      cardTypes: cardTypes ?? {},
     })),
   });
 }

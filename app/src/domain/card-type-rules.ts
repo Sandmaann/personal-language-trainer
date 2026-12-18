@@ -84,3 +84,19 @@ export function planCardChanges<C extends Pick<Card, 'cardType' | 'suspended'>>(
     resume: existing.filter((card) => !isActiveCard(card) && wantedTypes.has(card.cardType)),
   };
 }
+
+/**
+ * `choice` with the card types of one entry type replaced, or removed when `cardTypeIds` is
+ * `undefined`. `undefined` once no entry type is left, so records store no empty rule.
+ */
+export function withCardTypeChoice(
+  choice: CardTypeChoice | undefined,
+  entryType: string,
+  cardTypeIds: readonly string[] | undefined,
+): CardTypeChoice | undefined {
+  const next = Object.fromEntries(
+    Object.entries(choice ?? {}).filter(([type]) => type !== entryType),
+  );
+  if (cardTypeIds) next[entryType] = [...cardTypeIds];
+  return Object.keys(next).length > 0 ? next : undefined;
+}

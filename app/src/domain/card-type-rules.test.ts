@@ -4,6 +4,7 @@ import {
   chosenCardTypes,
   defaultCardTypes,
   planCardChanges,
+  withCardTypeChoice,
   type CardTypeRuleSources,
 } from './card-type-rules';
 import { categorySchema } from './category';
@@ -202,5 +203,23 @@ describe('planCardChanges', () => {
       suspend: [forward],
       resume: [suspendedBackward],
     });
+  });
+});
+
+describe('withCardTypeChoice', () => {
+  it('sets the card types of one entry type and keeps the others', () => {
+    expect(withCardTypeChoice({ symbol: ['symbol-read'] }, 'word', ['word-forward'])).toEqual({
+      symbol: ['symbol-read'],
+      word: ['word-forward'],
+    });
+    expect(withCardTypeChoice({ word: ['word-forward'] }, 'word', BOTH)).toEqual({ word: BOTH });
+  });
+
+  it('removes an entry type and leaves nothing once the choice is empty', () => {
+    expect(withCardTypeChoice({ word: BOTH, symbol: ['symbol-read'] }, 'word', undefined)).toEqual({
+      symbol: ['symbol-read'],
+    });
+    expect(withCardTypeChoice({ word: BOTH }, 'word', undefined)).toBeUndefined();
+    expect(withCardTypeChoice(undefined, 'word', undefined)).toBeUndefined();
   });
 });

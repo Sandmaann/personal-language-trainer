@@ -20,6 +20,7 @@ import { renameCategory } from './application/categories/rename-category';
 import { mergeCategories } from './application/categories/merge-categories';
 import { deleteCategory } from './application/categories/delete-category';
 import { setCategoryHidden } from './application/categories/set-category-hidden';
+import { setCategoryCardTypes } from './application/categories/set-category-card-types';
 import { syncSystemCategories } from './application/categories/sync-system-categories';
 import { createEntry } from './application/entries/create-entry';
 import type { EntryDependencies } from './application/entries/dependencies';
@@ -168,6 +169,7 @@ const services: AppServices = {
   mergeCategories: (input) => mergeCategories(categoryDependencies, input),
   deleteCategory: (input) => deleteCategory(categoryDependencies, input),
   setCategoryHidden: (input) => setCategoryHidden(categoryDependencies, input),
+  setCategoryCardTypes: (input) => setCategoryCardTypes(categoryDependencies, input),
   updateEntry: (input) => updateEntry(entryDependencies, input),
   deleteEntry: (input) => deleteEntry(entryDependencies, input),
   setEntrySuspended: (input) => setEntrySuspended(entryDependencies, input),

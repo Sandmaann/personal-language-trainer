@@ -313,5 +313,19 @@
       "stacks": "Cards",
       "stacksValue": "{{newCards}} new · {{reviews}} reviewed · {{repeats}} shown again"
     }
+  },
+  "cardTypeSettings": {
+    "heading": "Practice directions",
+    "link": "Choose practice directions for new entries",
+    "intro": "Which directions new entries get. You can still change them for each entry; existing entries keep theirs.",
+    "nothing": "Every entry type has only one direction, so there is nothing to choose.",
+    "default": "For all entries of this type",
+    "rules": "Rules for categories",
+    "rulesHint": "A category rule wins over the setting above. With several categories, an entry gets every direction one of them asks for.",
+    "addLabel": "New rule for {{type}}",
+    "choose": "Choose a category",
+    "add": "Add rule",
+    "remove": "Remove",
+    "removeLabel": "Remove the rule for {{category}}"
   }
 }

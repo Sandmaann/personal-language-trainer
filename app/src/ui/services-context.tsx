@@ -25,6 +25,10 @@ import type {
   SetCategoryHiddenInput,
   SetCategoryHiddenOutput,
 } from '../application/categories/set-category-hidden';
+import type {
+  SetCategoryCardTypesInput,
+  SetCategoryCardTypesOutput,
+} from '../application/categories/set-category-card-types';
 import type { CreateEntryInput, CreateEntryOutput } from '../application/entries/create-entry';
 import type {
   FindDuplicatesInput,
@@ -92,6 +96,7 @@ export interface AppServices {
   mergeCategories: (input: MergeCategoriesInput) => Promise<MergeCategoriesOutput>;
   deleteCategory: (input: DeleteCategoryInput) => Promise<DeleteCategoryOutput>;
   setCategoryHidden: (input: SetCategoryHiddenInput) => Promise<SetCategoryHiddenOutput>;
+  setCategoryCardTypes: (input: SetCategoryCardTypesInput) => Promise<SetCategoryCardTypesOutput>;
   updateEntry: (input: UpdateEntryInput) => Promise<UpdateEntryOutput>;
   deleteEntry: (input: EntryIdInput) => Promise<EntryChangeOutput>;
   setEntrySuspended: (input: SetEntrySuspendedInput) => Promise<EntryChangeOutput>;

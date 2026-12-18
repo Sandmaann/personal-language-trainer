@@ -12,13 +12,24 @@ export interface CardTypeChoiceProps {
   onChange: (selectedIds: string[]) => void;
   /** Explains what a change does, e.g. for an existing entry. */
   hint?: string | undefined;
+  /** Defaults to "Practice directions". */
+  legend?: string | undefined;
+  /** Language of the legend, e.g. for a Japanese category name. */
+  legendLang?: string | undefined;
 }
 
 /**
  * Practice directions of one entry (SPEC §6). Hidden when the entry type has only one; the last
  * chosen direction cannot be removed, because an entry needs at least one card.
  */
-export function CardTypeChoice({ cardTypes, selectedIds, onChange, hint }: CardTypeChoiceProps) {
+export function CardTypeChoice({
+  cardTypes,
+  selectedIds,
+  onChange,
+  hint,
+  legend,
+  legendLang,
+}: CardTypeChoiceProps) {
   const { t } = useTranslation();
   const label = useModuleLabel();
   if (cardTypes.length < 2) return null;
@@ -34,7 +45,9 @@ export function CardTypeChoice({ cardTypes, selectedIds, onChange, hint }: CardT
 
   return (
     <fieldset className={styles.choice}>
-      <legend className={styles.legend}>{t('entries.cardTypes.legend')}</legend>
+      <legend className={styles.legend} lang={legendLang}>
+        {legend ?? t('entries.cardTypes.legend')}
+      </legend>
       {hint && <p className={styles.hint}>{hint}</p>}
       <div className={styles.options}>
         {cardTypes.map((type) => {

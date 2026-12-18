@@ -14,6 +14,7 @@ import { renameCategory } from '../../application/categories/rename-category';
 import { mergeCategories } from '../../application/categories/merge-categories';
 import { deleteCategory } from '../../application/categories/delete-category';
 import { setCategoryHidden } from '../../application/categories/set-category-hidden';
+import { setCategoryCardTypes } from '../../application/categories/set-category-card-types';
 import { createEntry } from '../../application/entries/create-entry';
 import type { EntryDependencies } from '../../application/entries/dependencies';
 import { findDuplicates } from '../../application/entries/find-duplicates';
@@ -147,6 +148,7 @@ export function createTestServices({
     mergeCategories: (input) => mergeCategories(categoryDependencies, input),
     deleteCategory: (input) => deleteCategory(categoryDependencies, input),
     setCategoryHidden: (input) => setCategoryHidden(categoryDependencies, input),
+    setCategoryCardTypes: (input) => setCategoryCardTypes(categoryDependencies, input),
     updateEntry: (input) => updateEntry(entryDependencies, input),
     deleteEntry: (input) => deleteEntry(entryDependencies, input),
     setEntrySuspended: (input) => setEntrySuspended(entryDependencies, input),
