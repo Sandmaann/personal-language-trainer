@@ -58,6 +58,15 @@ describe('createCardsForEntry', () => {
     expect(cards.map((card) => card.cardType)).toEqual(['symbol-read']);
   });
 
+  it('leaves out card types the module does not create by default', () => {
+    const recognitionOnly = createTestLanguageModule();
+    recognitionOnly.cardTypes = recognitionOnly.cardTypes.map((type) =>
+      type.id === 'word-backward' ? { ...type, createdByDefault: false } : type,
+    );
+    const cards = createCardsForEntry(recognitionOnly, entryOfType('word'), sequentialIds());
+    expect(cards.map((card) => card.cardType)).toEqual(['word-forward']);
+  });
+
   it('creates no card for an entry type without card types', () => {
     expect(createCardsForEntry(module, entryOfType('unknown'), sequentialIds())).toEqual([]);
   });

@@ -66,7 +66,7 @@ Exception for tests: test files in `application` and `ui` may import `app/src/ad
 
 Decisions: [ADR 0007](adr/0007-language-modules-as-validated-json.md).
 
-- `modules/<lang>/module.json` defines entry types (fields), card types (stages) and system categories. The schema is `languageModuleSchema` in `domain/language-module.ts`; besides the shape it checks that stages show only fields of their entry type, follow question → help* → answer → extra*, and that IDs are unique.
+- `modules/<lang>/module.json` defines entry types (fields), card types (stages) and system categories. The schema is `languageModuleSchema` in `domain/language-module.ts`; besides the shape it checks that stages show only fields of their entry type, follow question → help* → answer → extra*, that IDs are unique and that every entry type has a card type created by default (`createdByDefault`, missing means yes).
 - `main.tsx` picks the module for the target language from `LANGUAGE_MODULES`, validates it at start and passes it to the use cases. A new language: add its JSON and one entry there.
 - Entry type, card type and field IDs are stored in entries and cards. Never rename or remove a released ID without a data migration; labels and stages can change freely.
 - Fields declare `language: 'target' | 'source'`; the UI marks target text with `lang`, and furigana are only allowed on target fields. Help and extra stages may have a `label` (required for extras, which get one button each).
