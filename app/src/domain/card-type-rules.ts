@@ -15,9 +15,9 @@ export type CardTypeChoice = z.infer<typeof cardTypeChoiceSchema>;
 
 export interface CardTypeRuleSources {
   /** The learner's default per entry type. */
-  settings: { cardTypeDefaults?: CardTypeChoice };
+  settings: { cardTypeDefaults?: CardTypeChoice | undefined };
   /** The entry's categories; each may carry a rule. */
-  categories: readonly { cardTypes?: CardTypeChoice }[];
+  categories: readonly { cardTypes?: CardTypeChoice | undefined }[];
 }
 
 /**

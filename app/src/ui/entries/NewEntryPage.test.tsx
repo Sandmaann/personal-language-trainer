@@ -53,6 +53,7 @@ async function setup({
   preselect = true,
   extraCategories = [] as Category[],
   isTargetScript = neverTargetScript,
+  cardTypeDefaults = undefined as Record<string, string[]> | undefined,
 } = {}) {
   const entryRepository = createInMemoryEntryRepository();
   const cardRepository = createInMemoryCardRepository();
@@ -63,13 +64,14 @@ async function setup({
   await categoryRepository.save(category(BASICS, 'Basics', null, 'system'));
   await categoryRepository.save(category(OWN, 'Doctor', 'Topic', 'own'));
   for (const extra of extraCategories) await categoryRepository.save(extra);
-  if (!preselect) {
+  if (!preselect || cardTypeDefaults) {
     await settingsRepository.save({
       ...record,
       id: '00000000-0000-4000-8000-000000000999',
       uiLanguage: 'en',
       theme: 'system',
-      preselectRecentCategories: false,
+      preselectRecentCategories: preselect,
+      ...(cardTypeDefaults ? { cardTypeDefaults } : {}),
     });
   }
   const user = userEvent.setup();
@@ -440,5 +442,95 @@ describe('NewEntryPage', () => {
     renderApp({ path: '/entries/new', services: createTestServices({ categoryRepository }) });
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not load your data.');
+  });
+});
+
+describe('NewEntryPage card types', () => {
+  const forward = () => screen.getByRole('checkbox', { name: 'Word forward' });
+  const backward = () => screen.getByRole('checkbox', { name: 'Word backward' });
+
+  async function fillAndSave(user: ReturnType<typeof userEvent.setup>) {
+    await user.type(screen.getByRole('textbox', { name: 'Term (required)' }), 'aqua');
+    await user.type(screen.getByRole('textbox', { name: 'Translation (required)' }), 'Wasser');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await screen.findByRole('status');
+  }
+
+  async function savedCardTypes(
+    entryRepository: ReturnType<typeof createInMemoryEntryRepository>,
+    cardRepository: ReturnType<typeof createInMemoryCardRepository>,
+  ) {
+    const [saved] = await entryRepository.list();
+    const cards = await cardRepository.listByEntry(saved?.id ?? '');
+    return cards.map((card) => card.cardType).sort();
+  }
+
+  it('shows the directions of the module default and creates only the chosen ones', async () => {
+    const { user, entryRepository, cardRepository } = await setup();
+    const group = screen.getByRole('group', { name: 'Practice directions' });
+    await waitFor(() => {
+      expect(forward()).toBeChecked();
+    });
+    expect(backward()).toBeChecked();
+
+    await user.click(within(group).getByRole('checkbox', { name: 'Word backward' }));
+    await fillAndSave(user);
+
+    expect(await savedCardTypes(entryRepository, cardRepository)).toEqual(['word-forward']);
+  });
+
+  it('keeps the last direction and explains why', async () => {
+    const { user } = await setup();
+    await waitFor(() => {
+      expect(backward()).toBeChecked();
+    });
+
+    await user.click(backward());
+
+    expect(forward()).toBeChecked();
+    expect(forward()).toBeDisabled();
+    expect(screen.getByText('An entry needs at least one direction.')).toBeInTheDocument();
+  });
+
+  it('starts with the setting per entry type', async () => {
+    await setup({ cardTypeDefaults: { word: ['word-backward'] } });
+    await waitFor(() => {
+      expect(backward()).toBeChecked();
+    });
+    expect(forward()).not.toBeChecked();
+  });
+
+  it('follows the rule of a chosen category until the learner changes the directions', async () => {
+    const ruled = {
+      ...category(JAPANESE, 'N2', 'Level', 'own'),
+      cardTypes: { word: ['word-forward'] },
+    };
+    const { user, entryRepository, cardRepository } = await setup({
+      preselect: false,
+      extraCategories: [ruled],
+    });
+    await waitFor(() => {
+      expect(backward()).toBeChecked();
+    });
+
+    await user.click(screen.getByRole('checkbox', { name: 'N2' }));
+    await waitFor(() => {
+      expect(backward()).not.toBeChecked();
+    });
+    await user.click(backward());
+    await user.click(screen.getByRole('checkbox', { name: 'N2' }));
+    await user.click(screen.getByRole('checkbox', { name: 'N2' }));
+    await fillAndSave(user);
+
+    expect(await savedCardTypes(entryRepository, cardRepository)).toEqual([
+      'word-backward',
+      'word-forward',
+    ]);
+  });
+
+  it('hides the choice for an entry type with a single direction', async () => {
+    const { user } = await setup();
+    await user.click(screen.getByRole('radio', { name: 'Symbol' }));
+    expect(screen.queryByRole('group', { name: 'Practice directions' })).not.toBeInTheDocument();
   });
 });

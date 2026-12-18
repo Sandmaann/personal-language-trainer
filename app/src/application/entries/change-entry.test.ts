@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { createInMemoryCardRepository } from '../../adapters/in-memory/card-repository';
 import { createInMemoryCardStateRepository } from '../../adapters/in-memory/card-state-repository';
+import { createInMemoryCategoryRepository } from '../../adapters/in-memory/category-repository';
 import { createFixedClock } from '../../adapters/in-memory/clock';
 import { createInMemoryEntryRepository } from '../../adapters/in-memory/entry-repository';
 import { createSequentialIdGenerator } from '../../adapters/in-memory/id-generator';
+import { createInMemorySettingsRepository } from '../../adapters/in-memory/settings-repository';
 import { createInMemoryReviewLog } from '../../adapters/in-memory/review-log';
 import { plainRubyText } from '../../domain/language-extensions';
 import { DEFAULT_LANGUAGE_PAIR, LOCAL_USER_ID } from '../../domain/record';
@@ -22,6 +24,8 @@ async function setup() {
   const dependencies: EntryDependencies = {
     entryRepository: createInMemoryEntryRepository(),
     cardRepository: createInMemoryCardRepository(),
+    categoryRepository: createInMemoryCategoryRepository(),
+    settingsRepository: createInMemorySettingsRepository(),
     clock,
     idGenerator: createSequentialIdGenerator(),
     userId: LOCAL_USER_ID,

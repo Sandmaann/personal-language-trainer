@@ -35,6 +35,10 @@ import type { GetEntryInput, GetEntryOutput } from '../application/entries/get-e
 import type { SetEntrySuspendedInput } from '../application/entries/set-entry-suspended';
 import type { UpdateEntryInput, UpdateEntryOutput } from '../application/entries/update-entry';
 import type { GetRecentCategoryIdsOutput } from '../application/entries/get-recent-category-ids';
+import type {
+  GetCardTypeDefaultsInput,
+  GetCardTypeDefaultsOutput,
+} from '../application/entries/card-type-defaults';
 import type { RateCardInput, RateCardOutput } from '../application/reviews/rate-card';
 import type {
   UndoLastRatingInput,
@@ -80,6 +84,7 @@ export interface AppServices {
   createEntry: (input: CreateEntryInput) => Promise<CreateEntryOutput>;
   findDuplicates: (input: FindDuplicatesInput) => Promise<FindDuplicatesOutput>;
   getRecentCategoryIds: () => Promise<GetRecentCategoryIdsOutput>;
+  getCardTypeDefaults: (input: GetCardTypeDefaultsInput) => Promise<GetCardTypeDefaultsOutput>;
   getEntry: (input: GetEntryInput) => Promise<GetEntryOutput>;
   listCategories: () => Promise<ListCategoriesOutput>;
   createCategory: (input: CreateCategoryInput) => Promise<CreateCategoryOutput>;

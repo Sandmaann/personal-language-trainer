@@ -29,6 +29,7 @@ import { getEntry } from './application/entries/get-entry';
 import { setEntrySuspended } from './application/entries/set-entry-suspended';
 import { updateEntry } from './application/entries/update-entry';
 import { getRecentCategoryIds } from './application/entries/get-recent-category-ids';
+import { getCardTypeDefaults } from './application/entries/card-type-defaults';
 import type { ReviewDependencies } from './application/reviews/dependencies';
 import { rateCard } from './application/reviews/rate-card';
 import { undoLastRating } from './application/reviews/undo-last-rating';
@@ -93,6 +94,8 @@ const isTargetScript = targetScriptDetector(selectedModule?.extensions ?? {});
 const entryDependencies: EntryDependencies = {
   entryRepository: createDexieEntryRepository(db),
   cardRepository: createDexieCardRepository(db),
+  categoryRepository,
+  settingsRepository: settingsDependencies.settingsRepository,
   clock,
   idGenerator: createCryptoIdGenerator(),
   userId: LOCAL_USER_ID,
@@ -157,6 +160,7 @@ const services: AppServices = {
   createEntry: (input) => createEntry(entryDependencies, input),
   findDuplicates: (input) => findDuplicates(entryDependencies, input),
   getRecentCategoryIds: () => getRecentCategoryIds(entryDependencies),
+  getCardTypeDefaults: (input) => getCardTypeDefaults(entryDependencies, input),
   getEntry: (input) => getEntry(entryDependencies, input),
   listCategories: () => listCategories(categoryDependencies),
   createCategory: (input) => createCategory(categoryDependencies, input),

@@ -22,6 +22,7 @@ import { getEntry } from '../../application/entries/get-entry';
 import { setEntrySuspended } from '../../application/entries/set-entry-suspended';
 import { updateEntry } from '../../application/entries/update-entry';
 import { getRecentCategoryIds } from '../../application/entries/get-recent-category-ids';
+import { getCardTypeDefaults } from '../../application/entries/card-type-defaults';
 import type { AppUpdates } from '../../application/ports/app-updates';
 import type { CardRepository } from '../../application/ports/card-repository';
 import type { CategoryRepository } from '../../application/ports/category-repository';
@@ -91,6 +92,8 @@ export function createTestServices({
   const entryDependencies: EntryDependencies = {
     entryRepository,
     cardRepository,
+    categoryRepository,
+    settingsRepository,
     clock,
     idGenerator,
     userId: LOCAL_USER_ID,
@@ -136,6 +139,7 @@ export function createTestServices({
     createEntry: (input) => createEntry(entryDependencies, input),
     findDuplicates: (input) => findDuplicates(entryDependencies, input),
     getRecentCategoryIds: () => getRecentCategoryIds(entryDependencies),
+    getCardTypeDefaults: (input) => getCardTypeDefaults(entryDependencies, input),
     getEntry: (input) => getEntry(entryDependencies, input),
     listCategories: () => listCategories(categoryDependencies),
     createCategory: (input) => createCategory(categoryDependencies, input),

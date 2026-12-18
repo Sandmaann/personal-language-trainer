@@ -71,7 +71,7 @@ function EditEntry({ entryId, onSaved, onDeleted, onSuspendedChange }: EditEntry
         }
         setEntry(result.entry);
         const { entryType, fields, categoryIds } = result.entry;
-        setValue({ entryType, fields, categoryIds });
+        setValue({ entryType, fields, categoryIds, cardTypes: [] });
       },
       () => {
         if (active) setFailed(true);
@@ -161,6 +161,7 @@ function EditEntry({ entryId, onSaved, onDeleted, onSuspendedChange }: EditEntry
       {entryType && <p className={styles.type}>{label(entryType.label)}</p>}
       {failed && <p role="alert">{t('entries.saveFailed')}</p>}
       <EntryForm
+        cardTypes={[]}
         entryTypes={languageModule.entryTypes}
         value={value}
         onChange={setValue}

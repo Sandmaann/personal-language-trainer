@@ -269,7 +269,11 @@
       "saved": "Changes saved.",
       "suspendedNote": "This entry is suspended and does not come up for study."
     },
-    "deleted": "Entry deleted"
+    "deleted": "Entry deleted",
+    "cardTypes": {
+      "legend": "Practice directions",
+      "lastOne": "An entry needs at least one direction."
+    }
   },
   "learn": {
     "start": "Start learning",

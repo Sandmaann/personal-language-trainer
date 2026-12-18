@@ -269,7 +269,11 @@
       "saved": "Änderungen gespeichert.",
       "suspendedNote": "Dieser Eintrag ist ausgesetzt und kommt beim Lernen nicht dran."
     },
-    "deleted": "Eintrag gelöscht"
+    "deleted": "Eintrag gelöscht",
+    "cardTypes": {
+      "legend": "Abfragerichtungen",
+      "lastOne": "Ein Eintrag braucht mindestens eine Richtung."
+    }
   },
   "learn": {
     "start": "Lernen starten",

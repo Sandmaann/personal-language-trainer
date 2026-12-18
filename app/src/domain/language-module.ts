@@ -185,7 +185,7 @@ export function requestedEntryType(module: LanguageModule, value: unknown): Entr
 
 /** All card types of the given entry type, in module order. */
 export function cardTypesForEntryType(
-  module: Pick<LanguageModule, 'cardTypes'>,
+  module: { cardTypes: readonly CardType[] },
   entryTypeId: string,
 ): CardType[] {
   return module.cardTypes.filter((type) => type.entryType === entryTypeId);
