@@ -160,6 +160,25 @@ describe('createEntry', () => {
     expect(cards.map((card) => card.cardType)).toEqual(['word-backward']);
   });
 
+  it("takes the learner's choice over category rules and the setting", async () => {
+    const { cardRepository, settingsRepository, categoryRepository, dependencies } = setup();
+    await settingsRepository.save({
+      ...testSettings(),
+      cardTypeDefaults: { word: ['word-forward'] },
+    });
+    await categoryRepository.save(testCategory({ cardTypes: { word: ['word-forward'] } }));
+
+    await createEntry(dependencies, {
+      entryType: 'word',
+      fields: { term: 'aqua', translation: 'Wasser' },
+      categoryIds: [categoryId],
+      cardTypes: ['word-backward'],
+    });
+
+    const cards = await cardRepository.listByEntry(ENTRY_ID);
+    expect(cards.map((card) => card.cardType)).toEqual(['word-backward']);
+  });
+
   it('ignores the rule of a category the entry does not have', async () => {
     const { cardRepository, categoryRepository, dependencies } = setup();
     await categoryRepository.save(testCategory({ cardTypes: { word: ['word-backward'] } }));

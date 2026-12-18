@@ -100,7 +100,7 @@ Found during the work:
 - #16: A category whose group matches a system group (own `Level: X`) is listed in that group in the picker. Typing the name of a hidden system category selects it without unhiding it. Mixed labels such as `Topic: 料理` get `lang` for the whole label. The category list is loaded when the page opens and after each change, not watched.
 - #54: The Japanese module keeps every card type on by default; `createdByDefault: false` is only used in tests so far. The module schema now requires at least one default card type per entry type.
 - #54: A direction added later gets the time it was added as `createdAt`, so it lines up behind older new cards. A suspended card rated today still keeps its sibling out and counts against the new-card limit.
-- #54: The entry form hides the choice for entry types with a single card type; the last chosen direction is disabled with a hint. The defaults follow type and categories until the learner touches the directions; a new entry type starts over.
+- #54: The entry form hides the choice for entry types with a single card type; the last chosen direction is disabled with a hint. The defaults follow type and categories until the learner touches the directions; a new entry type starts over. Directions the learner changed carry over to the next entry after saving, like type and categories.
 - #54: The settings page lists only entry types with more than one card type. A new category rule starts with the current default of the entry type; hidden categories are not offered. A new base component `Select` picks the category.
 
 ## To agree on in the plan

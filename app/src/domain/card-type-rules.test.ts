@@ -78,6 +78,11 @@ describe('defaultCardTypes', () => {
       expect(defaultCardTypes(module, 'word', sources)).toEqual(['word-forward']);
     });
 
+    it('can switch on a card type the module leaves off', () => {
+      const sources = { settings: {}, categories: [{ cardTypes: { word: ['word-backward'] } }] };
+      expect(defaultCardTypes(moduleWithBackwardOff(), 'word', sources)).toEqual(['word-backward']);
+    });
+
     it('win over the module default', () => {
       const sources = { settings: {}, categories: [{ cardTypes: { word: ['word-backward'] } }] };
       expect(defaultCardTypes(module, 'word', sources)).toEqual(['word-backward']);
