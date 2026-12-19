@@ -2,12 +2,13 @@ import { useEffect, useRef, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { MAX_FIELD_LENGTH } from '../../domain/entry';
-import type { EntryType } from '../../domain/language-module';
+import { cardTypesForEntryType, type CardType, type EntryType } from '../../domain/language-module';
 import { Button } from '../components/Button';
 import { FuriganaText } from '../components/FuriganaText';
 import { RadioGroup } from '../components/RadioGroup';
 import { TextField } from '../components/TextField';
 import { useModuleLabel } from '../module-label';
+import { CardTypeChoice } from './CardTypeChoice';
 import type { CategoryGroup } from './category-options';
 import { CategoryPicker } from './CategoryPicker';
 import styles from './EntryForm.module.css';
@@ -16,6 +17,8 @@ export interface EntryFormValue {
   entryType: string;
   fields: Record<string, string>;
   categoryIds: string[];
+  /** Card types of the entry type that get (or keep) an active card. */
+  cardTypes: string[];
 }
 
 export interface DuplicateHint {
@@ -27,6 +30,10 @@ export interface DuplicateHint {
 
 export interface EntryFormProps {
   entryTypes: readonly EntryType[];
+  /** All card types of the language module; the form shows those of the chosen entry type. */
+  cardTypes: readonly CardType[];
+  /** Explains what changing the directions does, e.g. for an existing entry. */
+  cardTypeHint?: string | undefined;
   value: EntryFormValue;
   onChange: (value: EntryFormValue) => void;
   onSubmit: () => void;
@@ -52,6 +59,8 @@ export interface EntryFormProps {
  */
 export function EntryForm({
   entryTypes,
+  cardTypes,
+  cardTypeHint,
   value,
   onChange,
   onSubmit,
@@ -144,6 +153,15 @@ export function EntryForm({
         onToggle={toggleCategory}
         onCreate={onCreateCategory}
         error={categoryError}
+      />
+
+      <CardTypeChoice
+        cardTypes={cardTypesForEntryType({ cardTypes }, value.entryType)}
+        selectedIds={value.cardTypes}
+        onChange={(selected) => {
+          onChange({ ...value, cardTypes: selected });
+        }}
+        hint={cardTypeHint}
       />
 
       {strong.length > 0 && (

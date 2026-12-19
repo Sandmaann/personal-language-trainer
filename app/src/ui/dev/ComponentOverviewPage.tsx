@@ -5,6 +5,7 @@ import { Dialog } from '../components/Dialog';
 import { FuriganaText } from '../components/FuriganaText';
 import { List, ListItem } from '../components/List';
 import { RadioGroup } from '../components/RadioGroup';
+import { Select } from '../components/Select';
 import { TextField } from '../components/TextField';
 import { JapaneseText } from '../JapaneseText';
 import { ThemeSetting } from '../settings/ThemeSetting';
@@ -22,6 +23,7 @@ const SIZES = [
  */
 export function ComponentOverviewPage() {
   const [size, setSize] = useState<(typeof SIZES)[number]['value']>('m');
+  const [selectSize, setSelectSize] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
   const [showFurigana, setShowFurigana] = useState(true);
 
@@ -66,6 +68,17 @@ export function ComponentOverviewPage() {
         <TextField label="Plain" />
         <TextField label="With hint" hint="A short hint below the label." />
         <TextField label="With error" error="Please enter a meaning." defaultValue="" />
+      </section>
+
+      <section className={styles.section}>
+        <h2>Select</h2>
+        <Select
+          label="Size"
+          placeholder="Choose a size"
+          options={SIZES}
+          value={selectSize}
+          onChange={setSelectSize}
+        />
       </section>
 
       <section className={styles.section}>

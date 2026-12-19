@@ -13,8 +13,12 @@ const base = {
   parentId: null,
 };
 
+function view(n: number, name: string, group: string | null = null, kind = 'own') {
+  return { id: testUuid(n), name, group, kind, hidden: false, entryCount: 0, cardTypes: {} };
+}
+
 describe('listCategories', () => {
-  it('returns every category with name, group, kind, hidden flag and entry count', async () => {
+  it('returns every category with name, group, kind, hidden flag, entry count and rule', async () => {
     const categoryRepository = createInMemoryCategoryRepository();
     const entryRepository = createInMemoryEntryRepository();
     await categoryRepository.save({
@@ -31,6 +35,7 @@ describe('listCategories', () => {
       name: 'Doctor',
       group: null,
       kind: 'own',
+      cardTypes: { word: ['word-forward'] },
     });
     await categoryRepository.save({
       ...base,
@@ -48,9 +53,9 @@ describe('listCategories', () => {
     const { categories } = await listCategories({ categoryRepository, entryRepository });
 
     expect(categories.toSorted((a, b) => a.id.localeCompare(b.id))).toEqual([
-      { id: testUuid(1), name: 'N5', group: 'Level', kind: 'system', hidden: true, entryCount: 1 },
-      { id: testUuid(2), name: 'Doctor', group: null, kind: 'own', hidden: false, entryCount: 2 },
-      { id: testUuid(3), name: 'Food', group: null, kind: 'own', hidden: false, entryCount: 0 },
+      { ...view(1, 'N5', 'Level', 'system'), hidden: true, entryCount: 1 },
+      { ...view(2, 'Doctor'), entryCount: 2, cardTypes: { word: ['word-forward'] } },
+      view(3, 'Food'),
     ]);
   });
 });

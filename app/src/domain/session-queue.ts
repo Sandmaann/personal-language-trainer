@@ -1,11 +1,11 @@
-import type { Card } from './card';
+import { isActiveCard, type Card } from './card';
 import type { Timestamp, Uuid } from './record';
 import type { RatingEvent } from './review-event';
 import type { CardState } from './scheduling';
 import type { StudyDay } from './study-day';
 
 export interface SessionQueueInput {
-  /** Cards that may be studied; the caller leaves out cards of missing entries. */
+  /** Cards of studied entries; the caller leaves out cards of missing, deleted or suspended ones. */
   cards: readonly Card[];
   /** Cached states; a card without state is new. */
   states: readonly CardState[];
@@ -45,7 +45,8 @@ export interface SessionQueue {
  * new cards up to the daily limit, then learning cards due within the learn-ahead window. A
  * learning card due later waits (`nextDue`), so a card with a short interval does not keep
  * coming back ahead of the others. A card is left out if a sibling of the same entry was rated
- * today or is already ahead in the queue.
+ * today or is already ahead in the queue. Suspended cards never come up, but their ratings
+ * today still keep their siblings out and count against the new-card limit.
  */
 export function buildSessionQueue(input: SessionQueueInput): SessionQueue {
   const { cards, states, ratingsToday, now, studyDay, newCardsPerDay } = input;
@@ -67,7 +68,8 @@ export function buildSessionQueue(input: SessionQueueInput): SessionQueue {
     (stateOf.get(a.id)?.due ?? '').localeCompare(stateOf.get(b.id)?.due ?? '') ||
     a.id.localeCompare(b.id);
 
-  const reviews = cards
+  const studied = cards.filter(isActiveCard);
+  const reviews = studied
     .filter((card) => {
       const state = stateOf.get(card.id);
       return state?.phase === 'review' && dueToday(state);
@@ -81,11 +83,11 @@ export function buildSessionQueue(input: SessionQueueInput): SessionQueue {
     return state !== undefined && today > 0 && today >= state.reps;
   }).length;
   const newLimit = Math.max(0, newCardsPerDay - newStartedToday);
-  const fresh = cards
+  const fresh = studied
     .filter((card) => (stateOf.get(card.id)?.phase ?? 'new') === 'new')
     .toSorted((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
 
-  const learning = cards
+  const learning = studied
     .filter((card) => {
       const state = stateOf.get(card.id);
       return (state?.phase === 'learning' || state?.phase === 'relearning') && dueToday(state);

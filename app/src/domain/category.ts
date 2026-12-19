@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { cardTypeChoiceSchema } from './card-type-rules';
 import { moduleLabelSchema, type ModuleLabel, type SystemCategory } from './language-module';
 import { baseRecordSchema } from './record';
 
@@ -15,6 +16,8 @@ export const categorySchema = baseRecordSchema.extend({
   parentId: z.null(),
   /** Left out of the category picker; only system categories are hidden, own ones are deleted. */
   hidden: z.boolean().optional(),
+  /** Card types for new entries with this category, per entry type; wins over the settings. */
+  cardTypes: cardTypeChoiceSchema.optional(),
 });
 export type Category = z.infer<typeof categorySchema>;
 

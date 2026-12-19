@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   cardTypesForEntryType,
   findEntryType,
+  isCreatedByDefault,
   languageModuleSchema,
   requestedEntryType,
   type LanguageModule,
@@ -62,6 +63,47 @@ describe('languageModuleSchema', () => {
         }),
       ),
     ).toEqual([]);
+  });
+
+  it('accepts card types that are not created by default if another one is', () => {
+    expect(
+      issuesOf(
+        withChange((module) => {
+          at(module.cardTypes, 1).createdByDefault = false;
+          at(module.cardTypes, 0).createdByDefault = true;
+        }),
+      ),
+    ).toEqual([]);
+  });
+
+  it('rejects an entry type whose card types are all off by default', () => {
+    expect(
+      issuesOf(
+        withChange((module) => {
+          at(module.cardTypes, 2).createdByDefault = false;
+        }),
+      ),
+    ).toEqual([
+      {
+        message: 'Entry type "symbol" needs a card type created by default',
+        path: ['entryTypes', 1],
+      },
+    ]);
+  });
+
+  it('rejects an entry type without card types', () => {
+    expect(
+      issuesOf(
+        withChange((module) => {
+          module.cardTypes = module.cardTypes.filter((type) => type.entryType !== 'symbol');
+        }),
+      ),
+    ).toEqual([
+      {
+        message: 'Entry type "symbol" needs a card type created by default',
+        path: ['entryTypes', 1],
+      },
+    ]);
   });
 
   it('rejects a card type for an unknown entry type', () => {
@@ -276,5 +318,11 @@ describe('module lookups', () => {
     ]);
     expect(cardTypesForEntryType(module, 'symbol').map((type) => type.id)).toEqual(['symbol-read']);
     expect(cardTypesForEntryType(module, 'missing')).toEqual([]);
+  });
+
+  it('creates a card type by default unless the module says otherwise', () => {
+    expect(isCreatedByDefault({})).toBe(true);
+    expect(isCreatedByDefault({ createdByDefault: true })).toBe(true);
+    expect(isCreatedByDefault({ createdByDefault: false })).toBe(false);
   });
 });

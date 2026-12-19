@@ -20,6 +20,7 @@ import { renameCategory } from './application/categories/rename-category';
 import { mergeCategories } from './application/categories/merge-categories';
 import { deleteCategory } from './application/categories/delete-category';
 import { setCategoryHidden } from './application/categories/set-category-hidden';
+import { setCategoryCardTypes } from './application/categories/set-category-card-types';
 import { syncSystemCategories } from './application/categories/sync-system-categories';
 import { createEntry } from './application/entries/create-entry';
 import type { EntryDependencies } from './application/entries/dependencies';
@@ -29,6 +30,7 @@ import { getEntry } from './application/entries/get-entry';
 import { setEntrySuspended } from './application/entries/set-entry-suspended';
 import { updateEntry } from './application/entries/update-entry';
 import { getRecentCategoryIds } from './application/entries/get-recent-category-ids';
+import { getCardTypeDefaults } from './application/entries/card-type-defaults';
 import type { ReviewDependencies } from './application/reviews/dependencies';
 import { rateCard } from './application/reviews/rate-card';
 import { undoLastRating } from './application/reviews/undo-last-rating';
@@ -39,6 +41,7 @@ import { getSessionSummary } from './application/session/get-session-summary';
 import { getStudyCard } from './application/session/get-study-card';
 import type { SettingsDependencies } from './application/settings/dependencies';
 import { updateSettings } from './application/settings/update-settings';
+import { setCardTypeDefault } from './application/settings/set-card-type-default';
 import { watchSettings } from './application/settings/watch-settings';
 import {
   rubyTextParser,
@@ -93,6 +96,8 @@ const isTargetScript = targetScriptDetector(selectedModule?.extensions ?? {});
 const entryDependencies: EntryDependencies = {
   entryRepository: createDexieEntryRepository(db),
   cardRepository: createDexieCardRepository(db),
+  categoryRepository,
+  settingsRepository: settingsDependencies.settingsRepository,
   clock,
   idGenerator: createCryptoIdGenerator(),
   userId: LOCAL_USER_ID,
@@ -148,6 +153,8 @@ const sessionDependencies: SessionDependencies = {
 const services: AppServices = {
   watchSettings: (observer) => watchSettings(settingsDependencies, observer),
   updateSettings: (input) => updateSettings(settingsDependencies, input),
+  setCardTypeDefault: (input) =>
+    setCardTypeDefault({ ...settingsDependencies, languageModule }, input),
   watchAppUpdate: (observer) => appUpdates.watch(observer),
   applyAppUpdate: () => appUpdates.apply(),
   parseRubyText,
@@ -157,6 +164,7 @@ const services: AppServices = {
   createEntry: (input) => createEntry(entryDependencies, input),
   findDuplicates: (input) => findDuplicates(entryDependencies, input),
   getRecentCategoryIds: () => getRecentCategoryIds(entryDependencies),
+  getCardTypeDefaults: (input) => getCardTypeDefaults(entryDependencies, input),
   getEntry: (input) => getEntry(entryDependencies, input),
   listCategories: () => listCategories(categoryDependencies),
   createCategory: (input) => createCategory(categoryDependencies, input),
@@ -164,6 +172,7 @@ const services: AppServices = {
   mergeCategories: (input) => mergeCategories(categoryDependencies, input),
   deleteCategory: (input) => deleteCategory(categoryDependencies, input),
   setCategoryHidden: (input) => setCategoryHidden(categoryDependencies, input),
+  setCategoryCardTypes: (input) => setCategoryCardTypes(categoryDependencies, input),
   updateEntry: (input) => updateEntry(entryDependencies, input),
   deleteEntry: (input) => deleteEntry(entryDependencies, input),
   setEntrySuspended: (input) => setEntrySuspended(entryDependencies, input),

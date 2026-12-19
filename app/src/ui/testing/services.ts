@@ -14,6 +14,7 @@ import { renameCategory } from '../../application/categories/rename-category';
 import { mergeCategories } from '../../application/categories/merge-categories';
 import { deleteCategory } from '../../application/categories/delete-category';
 import { setCategoryHidden } from '../../application/categories/set-category-hidden';
+import { setCategoryCardTypes } from '../../application/categories/set-category-card-types';
 import { createEntry } from '../../application/entries/create-entry';
 import type { EntryDependencies } from '../../application/entries/dependencies';
 import { findDuplicates } from '../../application/entries/find-duplicates';
@@ -22,6 +23,7 @@ import { getEntry } from '../../application/entries/get-entry';
 import { setEntrySuspended } from '../../application/entries/set-entry-suspended';
 import { updateEntry } from '../../application/entries/update-entry';
 import { getRecentCategoryIds } from '../../application/entries/get-recent-category-ids';
+import { getCardTypeDefaults } from '../../application/entries/card-type-defaults';
 import type { AppUpdates } from '../../application/ports/app-updates';
 import type { CardRepository } from '../../application/ports/card-repository';
 import type { CategoryRepository } from '../../application/ports/category-repository';
@@ -38,6 +40,7 @@ import { getTodayOverview } from '../../application/session/get-today-overview';
 import { getSessionSummary } from '../../application/session/get-session-summary';
 import { getStudyCard } from '../../application/session/get-study-card';
 import { updateSettings } from '../../application/settings/update-settings';
+import { setCardTypeDefault } from '../../application/settings/set-card-type-default';
 import { watchSettings } from '../../application/settings/watch-settings';
 import { plainRubyText, type RubySegment } from '../../domain/language-extensions';
 import type { LanguageModule } from '../../domain/language-module';
@@ -91,6 +94,8 @@ export function createTestServices({
   const entryDependencies: EntryDependencies = {
     entryRepository,
     cardRepository,
+    categoryRepository,
+    settingsRepository,
     clock,
     idGenerator,
     userId: LOCAL_USER_ID,
@@ -127,6 +132,8 @@ export function createTestServices({
   return {
     watchSettings: (observer) => watchSettings(settingsDependencies, observer),
     updateSettings: (input) => updateSettings(settingsDependencies, input),
+    setCardTypeDefault: (input) =>
+      setCardTypeDefault({ ...settingsDependencies, languageModule }, input),
     watchAppUpdate: (observer) => appUpdates.watch(observer),
     applyAppUpdate: () => appUpdates.apply(),
     parseRubyText,
@@ -136,6 +143,7 @@ export function createTestServices({
     createEntry: (input) => createEntry(entryDependencies, input),
     findDuplicates: (input) => findDuplicates(entryDependencies, input),
     getRecentCategoryIds: () => getRecentCategoryIds(entryDependencies),
+    getCardTypeDefaults: (input) => getCardTypeDefaults(entryDependencies, input),
     getEntry: (input) => getEntry(entryDependencies, input),
     listCategories: () => listCategories(categoryDependencies),
     createCategory: (input) => createCategory(categoryDependencies, input),
@@ -143,6 +151,7 @@ export function createTestServices({
     mergeCategories: (input) => mergeCategories(categoryDependencies, input),
     deleteCategory: (input) => deleteCategory(categoryDependencies, input),
     setCategoryHidden: (input) => setCategoryHidden(categoryDependencies, input),
+    setCategoryCardTypes: (input) => setCategoryCardTypes(categoryDependencies, input),
     updateEntry: (input) => updateEntry(entryDependencies, input),
     deleteEntry: (input) => deleteEntry(entryDependencies, input),
     setEntrySuspended: (input) => setEntrySuspended(entryDependencies, input),

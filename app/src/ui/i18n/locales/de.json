@@ -269,7 +269,12 @@
       "saved": "Änderungen gespeichert.",
       "suspendedNote": "Dieser Eintrag ist ausgesetzt und kommt beim Lernen nicht dran."
     },
-    "deleted": "Eintrag gelöscht"
+    "deleted": "Eintrag gelöscht",
+    "cardTypes": {
+      "legend": "Abfragerichtungen",
+      "lastOne": "Ein Eintrag braucht mindestens eine Richtung.",
+      "editHint": "Eine neue Richtung beginnt von vorn. Eine abgewählte pausiert und behält ihren Fortschritt."
+    }
   },
   "learn": {
     "start": "Lernen starten",
@@ -308,5 +313,19 @@
       "stacks": "Karten",
       "stacksValue": "{{newCards}} neu · {{reviews}} wiederholt · {{repeats}} erneut gezeigt"
     }
+  },
+  "cardTypeSettings": {
+    "heading": "Abfragerichtungen",
+    "link": "Abfragerichtungen für neue Einträge festlegen",
+    "intro": "Welche Richtungen neue Einträge bekommen. Du kannst sie für jeden Eintrag noch ändern; bestehende Einträge behalten ihre.",
+    "nothing": "Jeder Eintragstyp hat nur eine Richtung, es gibt also nichts zu wählen.",
+    "default": "Für alle Einträge dieses Typs",
+    "rules": "Regeln für Kategorien",
+    "rulesHint": "Eine Regel für eine Kategorie geht der Einstellung oben vor. Bei mehreren Kategorien bekommt ein Eintrag jede Richtung, die eine davon vorsieht.",
+    "addLabel": "Neue Regel für {{type}}",
+    "choose": "Kategorie wählen",
+    "add": "Regel hinzufügen",
+    "remove": "Entfernen",
+    "removeLabel": "Regel für {{category}} entfernen"
   }
 }
