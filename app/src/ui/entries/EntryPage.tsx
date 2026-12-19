@@ -29,24 +29,28 @@ export function EntryPage() {
   // Bumped after a change in the dialog, so the page reads the entry again.
   const [version, setVersion] = useState(0);
   const [categories, setCategories] = useState<CategoryView[]>([]);
-  const [progress, setProgress] = useState<EntryProgressView | undefined>(undefined);
+  // Loaded on its own: the entry stays usable if only its progress cannot be computed.
+  const [progress, setProgress] = useState<EntryProgressView | 'failed' | undefined>(undefined);
   const groups = useCategoryGroups(categories, languageModule);
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      services.getEntry({ entryId }),
-      services.listCategories(),
-      services.getEntryProgress({ entryId }),
-    ]).then(
-      ([entry, list, loaded]) => {
+    Promise.all([services.getEntry({ entryId }), services.listCategories()]).then(
+      ([entry, list]) => {
         if (!active) return;
         setResult(entry);
         setCategories(list.categories);
-        setProgress(loaded.ok ? loaded.progress : undefined);
       },
       () => {
         if (active) setFailed(true);
+      },
+    );
+    services.getEntryProgress({ entryId }).then(
+      (loaded) => {
+        if (active) setProgress(loaded.ok ? loaded.progress : undefined);
+      },
+      () => {
+        if (active) setProgress('failed');
       },
     );
     return () => {
@@ -121,7 +125,11 @@ export function EntryPage() {
           </div>
         )}
       </dl>
-      {progress && <EntryProgress progress={progress} cardTypeLabel={cardTypeLabel} />}
+      {progress === 'failed' ? (
+        <p role="alert">{t('entries.progress.loadFailed')}</p>
+      ) : (
+        progress && <EntryProgress progress={progress} cardTypeLabel={cardTypeLabel} />
+      )}
       <div className={styles.actions}>
         <Button
           onClick={() => {

@@ -132,6 +132,27 @@ describe('EntryPage', () => {
     expect(within(region).getByRole('heading', { name: 'Word backward' })).toBeVisible();
   });
 
+  it('keeps the entry usable when only its progress cannot be loaded', async () => {
+    const entryRepository = createInMemoryEntryRepository();
+    await entryRepository.save({
+      ...record,
+      id: ENTRY_ID,
+      entryType: 'word',
+      fields: { term: 'ab', translation: 'one' },
+      categoryIds: [],
+      media: EMPTY_MEDIA,
+      provenance: { kind: 'manual' },
+    });
+    const services = createTestServices({ entryRepository });
+    services.getEntryProgress = () => Promise.reject(new Error('log unavailable'));
+    renderApp({ path: `/entries/${ENTRY_ID}`, services });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not load the progress.');
+    expect(screen.getByRole('heading', { name: 'Word' })).toBeInTheDocument();
+    expect(screen.getByText('one')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+  });
+
   it('says when the data cannot be loaded', async () => {
     const entryRepository = createInMemoryEntryRepository();
     entryRepository.get = () => Promise.reject(new Error('storage unavailable'));
