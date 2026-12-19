@@ -104,6 +104,10 @@ Found during the work:
 - #54: A direction added later gets the time it was added as `createdAt`, so it lines up behind older new cards. A suspended card rated today still keeps its sibling out and counts against the new-card limit.
 - #54: The entry form hides the choice for entry types with a single card type; the last chosen direction is disabled with a hint. The defaults follow type and categories until the learner touches the directions; a new entry type starts over. Directions the learner changed carry over to the next entry after saving, like type and categories.
 - #54: The settings page lists only entry types with more than one card type. A new category rule starts with the current default of the entry type; hidden categories are not offered. A new base component `Select` picks the category.
+- #55: Showing progress never writes data: an outdated or missing card state is rebuilt from the log for the view only. If the scheduler cannot load, the cached state is used as it is, and a card without one shows as new.
+- #55: "Known" and "Next review" appear only after the first rating; "Next review" says "Today" when the entry is due before the study day ends (overdue included). Entries with one direction show no details. Removed directions are labelled "paused", like in the edit dialog.
+- #55: The check whether a cached state matches the log moved from `rateCard` to the domain (`matchesLog`), so both use cases share it.
+- #55: Because the queue never shows siblings on the same day, "New" and "Done today" on the start page show the same numbers as before in normal use; they differ only when sibling cards were rated on the same day by another path.
 
 ## To agree on in the plan
 
