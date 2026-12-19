@@ -92,6 +92,22 @@ export function rebuildCardState(
     );
 }
 
+/**
+ * Whether a cached state still matches the card's log; a cache write may fail after the event
+ * was appended, or undo may have removed an event (ADR 0009, ADR 0012).
+ */
+export function matchesLog(
+  cached: CardState | undefined,
+  events: readonly ReviewEvent[],
+): cached is CardState {
+  const ratings = events.filter((event) => event.type === 'rating');
+  return (
+    cached !== undefined &&
+    cached.reps === ratings.length &&
+    cached.lastReview === (ratings.at(-1)?.occurredAt ?? null)
+  );
+}
+
 function toCardState(card: FsrsCard): CardState {
   return cardStateSchema.parse({
     cardId: card.cardId,

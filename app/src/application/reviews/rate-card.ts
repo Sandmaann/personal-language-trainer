@@ -10,6 +10,7 @@ import {
   allowedRatings,
   cardStateSchema,
   ratingAnswerSchema,
+  matchesLog,
   ratingOf,
   rebuildCardState,
   type CardState,
@@ -99,10 +100,5 @@ async function currentState(
     dependencies.cardStateRepository.get(card.id),
     dependencies.reviewLog.listByCard(card.id),
   ]);
-  const ratings = events.filter((event) => event.type === 'rating');
-  const matchesLog =
-    cached !== undefined &&
-    cached.reps === ratings.length &&
-    cached.lastReview === (ratings.at(-1)?.occurredAt ?? null);
-  return matchesLog ? cached : rebuildCardState(scheduler, card, events);
+  return matchesLog(cached, events) ? cached : rebuildCardState(scheduler, card, events);
 }
