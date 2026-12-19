@@ -274,6 +274,23 @@
       "legend": "Abfragerichtungen",
       "lastOne": "Ein Eintrag braucht mindestens eine Richtung.",
       "editHint": "Eine neue Richtung beginnt von vorn. Eine abgewählte pausiert und behält ihren Fortschritt."
+    },
+    "progress": {
+      "heading": "Fortschritt",
+      "status": "Stand",
+      "statusValue": {
+        "new": "Noch nicht geübt",
+        "learning": "Wird gelernt",
+        "learned": "Gelernt"
+      },
+      "reviews": "Wiederholungen",
+      "known": "Gewusst",
+      "knownValue": "{{percent}} %",
+      "nextReview": "Nächste Wiederholung",
+      "today": "Heute",
+      "perDirection": "Je Richtung",
+      "paused": "{{label}} (pausiert)",
+      "loadFailed": "Der Fortschritt konnte nicht geladen werden. Bitte lade die Seite neu."
     }
   },
   "learn": {

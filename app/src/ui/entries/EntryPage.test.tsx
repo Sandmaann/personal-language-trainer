@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { createInMemoryCardRepository } from '../../adapters/in-memory/card-repository';
 import { createInMemoryCategoryRepository } from '../../adapters/in-memory/category-repository';
+import { createFixedClock } from '../../adapters/in-memory/clock';
 import { createInMemoryEntryRepository } from '../../adapters/in-memory/entry-repository';
 import { EMPTY_MEDIA } from '../../domain/entry';
 import { DEFAULT_LANGUAGE_PAIR, LOCAL_USER_ID } from '../../domain/record';
@@ -98,6 +99,37 @@ describe('EntryPage', () => {
     const glyph = await screen.findByText('x[y]');
     expect(glyph).toHaveAttribute('lang', 'ja');
     expect(document.querySelector('rt')).toBeNull();
+  });
+
+  it('shows the progress of the entry, details per direction on request', async () => {
+    const services = createTestServices({
+      clock: createFixedClock('2026-12-10T08:00:00.000Z'),
+    });
+    const created = await services.createEntry({
+      entryType: 'word',
+      fields: { term: 'aqua', translation: 'water' },
+      categoryIds: [],
+    });
+    if (!created.ok) throw new Error('setup failed');
+    const [forwardId = ''] = created.cardIds;
+    await services.rateCard({
+      cardId: forwardId,
+      answer: 'again',
+      helpStagesUsed: 0,
+      answerDurationMs: 1,
+    });
+    const user = userEvent.setup();
+    renderApp({ path: `/entries/${created.entryId}`, services });
+
+    const region = await screen.findByRole('region', { name: 'Progress' });
+    expect(region).toHaveTextContent('StatusLearning');
+    expect(region).toHaveTextContent('Reviews1');
+    expect(region).toHaveTextContent('Known0 %');
+    expect(region).toHaveTextContent('Next reviewToday');
+
+    await user.click(within(region).getByText('Per direction'));
+    expect(within(region).getByRole('heading', { name: 'Word forward' })).toBeVisible();
+    expect(within(region).getByRole('heading', { name: 'Word backward' })).toBeVisible();
   });
 
   it('says when the data cannot be loaded', async () => {

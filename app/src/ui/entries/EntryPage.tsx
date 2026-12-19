@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import type { CategoryView } from '../../application/categories/list-categories';
 import type { GetEntryOutput } from '../../application/entries/get-entry';
+import type { EntryProgressView } from '../../application/entries/get-entry-progress';
 import { Button } from '../components/Button';
 import { FuriganaText } from '../components/FuriganaText';
 import { JapaneseText } from '../JapaneseText';
@@ -10,6 +11,7 @@ import { useModuleLabel } from '../module-label';
 import { useServices } from '../services-context';
 import { useCategoryGroups } from './category-options';
 import { EditEntryDialog } from './EditEntryDialog';
+import { EntryProgress } from './EntryProgress';
 import styles from './EntryPage.module.css';
 
 /** Read view of one entry, the target of duplicate links; editing opens a dialog (#14). */
@@ -27,15 +29,21 @@ export function EntryPage() {
   // Bumped after a change in the dialog, so the page reads the entry again.
   const [version, setVersion] = useState(0);
   const [categories, setCategories] = useState<CategoryView[]>([]);
+  const [progress, setProgress] = useState<EntryProgressView | undefined>(undefined);
   const groups = useCategoryGroups(categories, languageModule);
 
   useEffect(() => {
     let active = true;
-    Promise.all([services.getEntry({ entryId }), services.listCategories()]).then(
-      ([entry, list]) => {
+    Promise.all([
+      services.getEntry({ entryId }),
+      services.listCategories(),
+      services.getEntryProgress({ entryId }),
+    ]).then(
+      ([entry, list, loaded]) => {
         if (!active) return;
         setResult(entry);
         setCategories(list.categories);
+        setProgress(loaded.ok ? loaded.progress : undefined);
       },
       () => {
         if (active) setFailed(true);
@@ -67,6 +75,10 @@ export function EntryPage() {
 
   const { entry } = result;
   const entryType = languageModule.entryTypes.find((type) => type.id === entry.entryType);
+  const cardTypeLabel = (cardType: string) => {
+    const found = languageModule.cardTypes.find((type) => type.id === cardType);
+    return found ? label(found.label) : cardType;
+  };
   const assigned = groups.flatMap((group) =>
     group.options.filter((option) => entry.categoryIds.includes(option.id)),
   );
@@ -109,6 +121,7 @@ export function EntryPage() {
           </div>
         )}
       </dl>
+      {progress && <EntryProgress progress={progress} cardTypeLabel={cardTypeLabel} />}
       <div className={styles.actions}>
         <Button
           onClick={() => {
