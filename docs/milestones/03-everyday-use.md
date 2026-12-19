@@ -16,6 +16,7 @@ The app is usable every day: start a session with due and new cards, create and 
 - S3.10 Undo the last rating
 - S3.9 Configure keyboard shortcuts
 - S4.4 Card types per entry
+- S4.5 Progress per entry
 
 ## Scope
 
@@ -76,6 +77,7 @@ Agreed in the plan:
 - #16: Category management on `/settings/categories`. Hidden is a flag on the category (system categories only); a hidden category stays on its entries and is only left out of the picker. Deleting an own category removes it from all entries (also suspended and deleted ones) and removes the record (hard delete). Only own categories can be renamed, merged away or deleted; a system category can be a merge target. `Group: value` splits at the first colon; matching ignores case and surrounding spaces, and system categories match in every module language. Categories created in the entry form are saved immediately. Renaming to an existing name is refused with a hint to merge. Own categories in Japanese script get `lang="ja"` via a module extension.
 - #15: Start page counts come from the session queue (ADR 0010): due = learning (incl. waiting) + reviews, new = the session's new counter; done today = distinct cards rated since the study day started, also if their entry was deleted since. No rhythm section until M6 (S6.2). "Add own sentence" links to `/entries/new`. Nothing due shows "All done for today"; a waiting learning card shows when the next one comes and keeps the button. The page reloads on open and when the tab becomes visible again, no live watching. Extra training outside FSRS is a separate story.
 - #54: Card types come from entry > category > setting per entry type > module default (`createdByDefault` on the card type, missing means on); at least one type. Several categories with different rules: union. The default per entry type lives in settings (only differences), the rule per category on the category record (deleted with it; a merge target keeps its own). Removing a direction suspends its card (`suspended` on the card, log kept); reselecting it resumes that card with its progress; a never-created direction starts fresh. The last direction cannot be removed. Changed rules apply to new entries only. Settings page `/settings/card-types`.
+- #55: Progress of an entry is computed on request from its cards, cached states and log, never stored. Status: new (no active card rated), learning, learned (all active cards in the review phase; a lapse makes it learning again). Suspended cards are left out of the combined values and listed as paused in the details per direction (collapsed, card type labels from the module). Success rate = share of all ratings not Again or "don't know"; Hard follows `hardCountsAsKnown`; refresh events are ignored. Next review = earliest due date of the active rated cards. Start page: "Reviews due" counts cards, "New" and "Done today" count entries. The session summary stays per card. Shown on the entry page; the search list follows with #30.
 
 Found during the work:
 
