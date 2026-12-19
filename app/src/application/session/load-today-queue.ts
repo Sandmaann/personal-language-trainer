@@ -1,5 +1,5 @@
 import { isStudiedEntry } from '../../domain/entry';
-import type { Timestamp } from '../../domain/record';
+import type { Timestamp, Uuid } from '../../domain/record';
 import type { RatingEvent } from '../../domain/review-event';
 import {
   buildSessionQueue,
@@ -16,6 +16,8 @@ export interface TodayQueue {
   queue: SessionQueue;
   /** Rating events of the current study day. */
   ratingsToday: RatingEvent[];
+  /** Entry of every stored card, also of deleted entries; counts on the start page are per entry. */
+  entryOfCard: ReadonlyMap<Uuid, Uuid>;
   /** Cards per stack; learning includes cards waiting for later today. */
   counts: Record<SessionStack, number>;
 }
@@ -54,6 +56,7 @@ export async function loadTodayQueue(dependencies: SessionDependencies): Promise
     studyDay,
     queue,
     ratingsToday,
+    entryOfCard: new Map(cards.map((card) => [card.id, card.entryId])),
     counts: {
       new: count('new'),
       learning: count('learning') + queue.waiting,

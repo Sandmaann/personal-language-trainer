@@ -30,7 +30,7 @@ describe('HomePage', () => {
 
     const start = await screen.findByRole('link', { name: 'Start learning' });
     expect(start).toHaveAttribute('href', '/learn');
-    expect(count('Due')).toBe('4');
+    expect(count('Reviews due')).toBe('4');
     expect(count('New')).toBe('2');
     expect(count('Done today')).toBe('7');
   });
@@ -95,7 +95,7 @@ describe('HomePage', () => {
     });
 
     expect(await screen.findByText('1')).toBeInTheDocument();
-    expect(count('Due')).toBe('2');
+    expect(count('Reviews due')).toBe('2');
   });
 
   it('says when the numbers cannot be loaded', async () => {
@@ -142,6 +142,6 @@ describe('HomePage', () => {
 
     await screen.findByRole('link', { name: 'Start learning' });
     expect(count('New')).toBe('1');
-    expect(count('Due')).toBe('0');
+    expect(count('Reviews due')).toBe('0');
   });
 });
