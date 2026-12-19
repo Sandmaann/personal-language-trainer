@@ -37,6 +37,10 @@ import type {
 } from '../application/entries/find-duplicates';
 import type { EntryChangeOutput, EntryIdInput } from '../application/entries/delete-entry';
 import type { GetEntryInput, GetEntryOutput } from '../application/entries/get-entry';
+import type {
+  GetEntryProgressInput,
+  GetEntryProgressOutput,
+} from '../application/entries/get-entry-progress';
 import type { SetEntrySuspendedInput } from '../application/entries/set-entry-suspended';
 import type { UpdateEntryInput, UpdateEntryOutput } from '../application/entries/update-entry';
 import type { GetRecentCategoryIdsOutput } from '../application/entries/get-recent-category-ids';
@@ -92,6 +96,7 @@ export interface AppServices {
   getRecentCategoryIds: () => Promise<GetRecentCategoryIdsOutput>;
   getCardTypeDefaults: (input: GetCardTypeDefaultsInput) => Promise<GetCardTypeDefaultsOutput>;
   getEntry: (input: GetEntryInput) => Promise<GetEntryOutput>;
+  getEntryProgress: (input: GetEntryProgressInput) => Promise<GetEntryProgressOutput>;
   listCategories: () => Promise<ListCategoriesOutput>;
   createCategory: (input: CreateCategoryInput) => Promise<CreateCategoryOutput>;
   renameCategory: (input: RenameCategoryInput) => Promise<RenameCategoryOutput>;

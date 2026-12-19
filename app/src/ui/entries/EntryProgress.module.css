@@ -1,0 +1,36 @@
+.progress {
+  margin: 0 0 var(--space-5);
+}
+
+.values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  margin: 0;
+}
+
+.value dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-s);
+}
+
+.value dd {
+  margin: 0;
+}
+
+.details {
+  margin-top: var(--space-4);
+}
+
+.details summary {
+  cursor: pointer;
+}
+
+.direction {
+  margin-top: var(--space-3);
+}
+
+.direction h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-m);
+}

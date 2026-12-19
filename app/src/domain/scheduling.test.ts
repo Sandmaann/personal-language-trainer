@@ -5,6 +5,7 @@ import {
   allowedRatings,
   cardStateSchema,
   createScheduler,
+  matchesLog,
   rebuildCardState,
   type CardState,
   type Scheduler,
@@ -186,5 +187,33 @@ describe('rebuildCardState', () => {
       event('2026-12-10T09:00:00.000Z', { rating: 'again' }, OTHER_CARD_ID),
     ];
     expect(rebuildCardState(scheduler, CARD, mixed)).toEqual(state);
+  });
+});
+
+describe('matchesLog', () => {
+  it('accepts a state that counts every rating up to the last one', () => {
+    const { state, events } = rateInOrder(['good', 'again']);
+    const withRefresh = [...events, event('2026-12-20T09:00:00.000Z', { refresh: 'knew' })];
+    expect(matchesLog(state, withRefresh)).toBe(true);
+  });
+
+  it('accepts the initial state without events', () => {
+    expect(matchesLog(scheduler.initialState(CARD.id, CARD.createdAt), [])).toBe(true);
+  });
+
+  it('rejects a missing state', () => {
+    expect(matchesLog(undefined, [])).toBe(false);
+  });
+
+  it('rejects a state that misses the last rating', () => {
+    const before = rateInOrder(['good']);
+    const after = rateInOrder(['good', 'good']);
+    expect(matchesLog(before.state, after.events)).toBe(false);
+  });
+
+  it('rejects a state with the right count but another last review', () => {
+    const { state, events } = rateInOrder(['good']);
+    const moved = events.map((item) => ({ ...item, occurredAt: '2026-12-10T09:30:00.000Z' }));
+    expect(matchesLog(state, moved)).toBe(false);
   });
 });

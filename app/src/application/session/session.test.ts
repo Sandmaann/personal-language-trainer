@@ -81,6 +81,25 @@ async function appendRefresh(dependencies: SessionDependencies, cardId: string) 
   });
 }
 
+/** A rating whose card record is missing, e.g. after a partial backup import. */
+async function appendRating(dependencies: SessionDependencies, cardId: string) {
+  await dependencies.reviewLog.append({
+    id: testUuid(801),
+    userId: LOCAL_USER_ID,
+    languagePair: DEFAULT_LANGUAGE_PAIR,
+    createdAt: NOW,
+    updatedAt: NOW,
+    type: 'rating',
+    cardId,
+    occurredAt: NOW,
+    eventSchemaVersion: REVIEW_EVENT_SCHEMA_VERSION,
+    rating: 'good',
+    dontKnow: false,
+    helpStagesUsed: 0,
+    answerDurationMs: 2000,
+  });
+}
+
 async function queuedIds(dependencies: SessionDependencies): Promise<string[]> {
   return (await getSessionQueue(dependencies)).cards.map((queued) => queued.cardId);
 }
@@ -300,6 +319,22 @@ describe('getTodayOverview', () => {
     clock.set('2026-12-10T09:02:00.000Z');
     await rate(testUuid(11), 'again');
     expect((await getTodayOverview(dependencies)).done).toBe(1);
+  });
+
+  it('counts entries, not cards, as done', async () => {
+    const { dependencies, rate } = await setup();
+    // The queue never shows siblings on the same day; rating them directly still happens.
+    await rate(testUuid(11), 'good');
+    await rate(testUuid(12), 'good');
+    await rate(testUuid(21), 'good');
+    expect((await getTodayOverview(dependencies)).done).toBe(2);
+  });
+
+  it('counts a rated card without a stored card record as its own entry', async () => {
+    const { dependencies, rate } = await setup({ entries: [1], cards: [card(11, 1)] });
+    await rate(testUuid(11), 'good');
+    await appendRating(dependencies, testUuid(99));
+    expect((await getTodayOverview(dependencies)).done).toBe(2);
   });
 
   it('starts counting done cards again at 04:00', async () => {

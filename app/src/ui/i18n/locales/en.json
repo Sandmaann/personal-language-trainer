@@ -10,7 +10,7 @@
   },
   "home": {
     "heading": "Today",
-    "due": "Due",
+    "due": "Reviews due",
     "new": "New",
     "done": "Done today",
     "allDone": "All done for today.",
@@ -274,6 +274,23 @@
       "legend": "Practice directions",
       "lastOne": "An entry needs at least one direction.",
       "editHint": "A new direction starts from the beginning. A removed one pauses and keeps its progress."
+    },
+    "progress": {
+      "heading": "Progress",
+      "status": "Status",
+      "statusValue": {
+        "new": "Not studied yet",
+        "learning": "Learning",
+        "learned": "Learned"
+      },
+      "reviews": "Reviews",
+      "known": "Known",
+      "knownValue": "{{percent}} %",
+      "nextReview": "Next review",
+      "today": "Today",
+      "perDirection": "Per direction",
+      "paused": "{{label}} (paused)",
+      "loadFailed": "Could not load the progress. Please reload the page."
     }
   },
   "learn": {

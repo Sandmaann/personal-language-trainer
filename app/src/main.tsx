@@ -27,6 +27,7 @@ import type { EntryDependencies } from './application/entries/dependencies';
 import { findDuplicates } from './application/entries/find-duplicates';
 import { deleteEntry } from './application/entries/delete-entry';
 import { getEntry } from './application/entries/get-entry';
+import { getEntryProgress } from './application/entries/get-entry-progress';
 import { setEntrySuspended } from './application/entries/set-entry-suspended';
 import { updateEntry } from './application/entries/update-entry';
 import { getRecentCategoryIds } from './application/entries/get-recent-category-ids';
@@ -166,6 +167,8 @@ const services: AppServices = {
   getRecentCategoryIds: () => getRecentCategoryIds(entryDependencies),
   getCardTypeDefaults: (input) => getCardTypeDefaults(entryDependencies, input),
   getEntry: (input) => getEntry(entryDependencies, input),
+  getEntryProgress: (input) =>
+    getEntryProgress({ ...sessionDependencies, scheduler, languageModule }, input),
   listCategories: () => listCategories(categoryDependencies),
   createCategory: (input) => createCategory(categoryDependencies, input),
   renameCategory: (input) => renameCategory(categoryDependencies, input),
